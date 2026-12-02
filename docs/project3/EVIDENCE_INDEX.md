@@ -22,9 +22,9 @@ A single place to find every grading artifact. Each row links directly to real e
 | `/init` baseline output | [`docs/hw4/evidence/CLAUDE.init-output.md`](../hw4/evidence/CLAUDE.init-output.md) | Exists (HW4, Haomiao) |
 | Permissions | [`.claude/settings.json`](../../.claude/settings.json) | Exists |
 | Auto-memory evidence | `docs/project3/evidence/claude-md-memory.md` | _pending (#18)_ |
-| Skills v1 → v2 + usage (`/add-feature`, `/review-pr`) | `.claude/skills/`, `docs/project3/evidence/skills.md` | _pending (#8, #9)_ |
+| Skills v1 → v2 + usage (`/add-feature`, `/review-pr`) | [`.claude/skills/add-feature/SKILL.md`](../../.claude/skills/add-feature/SKILL.md), [`evidence/skills.md`](evidence/skills.md) | `/add-feature`: v1 `1e7aebb` → v2 `88e374f`, used on #4 and #21 (Haomiao); `/review-pr` _pending (#9)_ |
 | Hooks + firing evidence | `.claude/settings.json`, `.claude/hooks/`, `docs/project3/evidence/hooks.md` | _pending (#12)_ |
-| MCP config + usage (GitHub, Playwright) | `.mcp.json`, `docs/project3/evidence/mcp.md` | _pending (#10)_ |
+| MCP config + usage (GitHub, Playwright) | [`.mcp.json`](../../.mcp.json), [`evidence/mcp.md`](evidence/mcp.md) | GitHub MCP configured (`351ce95`) and used in the #4/#21 runs; Playwright MCP _pending (#10)_ |
 | Sub-agents + output | `.claude/agents/`, `docs/project3/evidence/agents.md` | _pending (#13)_ |
 | Worktree parallel development | `docs/project3/evidence/worktrees.md` | _pending (#7)_ |
 | Writer/reviewer PRs with C.L.E.A.R. + AI disclosure | PR links | _pending (#14)_ |
@@ -33,10 +33,10 @@ A single place to find every grading artifact. Each row links directly to real e
 
 | Artifact | Location | Status |
 |---|---|---|
-| TDD feature 1: Rewards Optimizer (HW4, Haomiao) | RED `044484a` → GREEN `d563392`; RED `568acc0` → GREEN `1d6f0e2`; REFACTOR `6fd9c0d`; logs in [`docs/hw4/evidence/test-runs/`](../hw4/evidence/test-runs/) | Exists |
+| TDD feature 1: Rewards Optimizer (HW4, Haomiao) | RED `044484a` → GREEN `d563392`; RED `568acc0` → GREEN `1d6f0e2`; REFACTOR `6fd9c0d`; logs in [`docs/hw4/evidence/test-runs/`](../hw4/evidence/test-runs/). Wallet slice (#4): `8761956` → `637bbf8` → `661226c` on `feat/4-wallet-service` (PR pending) | Exists |
 | TDD feature 2: Card Comparison | PR for #5 | _pending_ |
 | TDD feature 3: CPP Calculator | PR for #6 | _pending_ |
-| TDD features 4–5 | PRs for #20, #21 | _pending_ |
+| TDD features 4–5 | PRs for #20, #21 | #21 slice: `6c881ed` RED → `85b1905` GREEN → `9b86e2f` REFACTOR on `feat/21-annual-fee-analyzer` (PR pending); #20 _pending_ |
 | Integration tests + coverage ≥70% | CI artifact link | _pending (#23)_ |
 | Playwright E2E | CI run link | _pending (#24)_ |
 
