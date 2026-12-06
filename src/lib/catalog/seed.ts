@@ -1,5 +1,5 @@
 import type { Db } from "@/lib/db";
-import type { SpendCategory } from "@/lib/rewards/types";
+import { ratesToRows } from "./rates";
 import { CATALOG_SEED } from "./seed-data";
 import type { CatalogCard } from "./types";
 
@@ -14,10 +14,7 @@ export async function seedCatalog(db: Db, cards: CatalogCard[] = CATALOG_SEED): 
       benefits: card.benefits,
       asOfDate: new Date(`${card.asOfDate}T00:00:00Z`),
     };
-    const rates = Object.entries(card.rates).map(([category, percent]) => ({
-      category: category as SpendCategory,
-      rateBasisPoints: Math.round(percent * 100),
-    }));
+    const rates = ratesToRows(card.rates);
     await db.$transaction([
       db.cardProduct.upsert({ where: { id: card.id }, create: { id: card.id, ...data }, update: data }),
       db.cardRewardRate.deleteMany({ where: { cardId: card.id } }),
