@@ -15,7 +15,9 @@ export type RouteDecision = { action: "next" } | { action: "redirect"; to: strin
  * Real authorization happens server-side in the guards (`requireUser` / `requireAdmin`).
  */
 export function protectedRouteDecision(pathname: string, hasSession: boolean): RouteDecision {
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isProtected = PROTECTED_PREFIXES.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
   if (!isProtected || hasSession) return { action: "next" };
   return { action: "redirect", to: signInPath(pathname) };
 }

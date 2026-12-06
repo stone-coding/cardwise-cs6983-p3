@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { hasSessionCookie, protectedRouteDecision, safeCallbackUrl } from "@/lib/auth/route-protection";
+import {
+  hasSessionCookie,
+  protectedRouteDecision,
+  safeCallbackUrl,
+} from "@/lib/auth/route-protection";
 
 describe("protectedRouteDecision (optimistic proxy check)", () => {
   it.each(["/wallet", "/wallet/edit", "/optimizer", "/admin", "/admin/cards"])(
@@ -37,9 +41,12 @@ describe("hasSessionCookie", () => {
 });
 
 describe("safeCallbackUrl (no open redirects after sign-in)", () => {
-  it.each(["/wallet", "/optimizer?category=dining", "/admin/cards"])("keeps same-site path %s", (url) => {
-    expect(safeCallbackUrl(url)).toBe(url);
-  });
+  it.each(["/wallet", "/optimizer?category=dining", "/admin/cards"])(
+    "keeps same-site path %s",
+    (url) => {
+      expect(safeCallbackUrl(url)).toBe(url);
+    },
+  );
 
   it.each([
     undefined,
