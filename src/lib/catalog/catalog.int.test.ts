@@ -116,3 +116,45 @@ describe("getCatalogCards", () => {
     );
   });
 });
+
+describe("database constraints (defense in depth for A03)", () => {
+  it("rejects negative annual fees", async () => {
+    await expect(
+      db.cardProduct.update({ where: { id: "cw-starter" }, data: { annualFeeCents: -1 } }),
+    ).rejects.toThrow();
+  });
+
+  it("rejects negative reward rates", async () => {
+    await expect(
+      db.cardRewardRate.update({
+        where: { cardId_category: { cardId: "cw-starter", category: "other" } },
+        data: { rateBasisPoints: -100 },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("rejects non-positive bonus targets and negative spend", async () => {
+    const user = await db.user.create({ data: { email: `${crypto.randomUUID()}@test.invalid` } });
+    const base = { userId: user.id, label: "t", deadline: new Date("2027-01-01") };
+    await expect(
+      db.bonusTracker.create({ data: { ...base, targetSpendCents: 0 } }),
+    ).rejects.toThrow();
+    await expect(
+      db.bonusTracker.create({ data: { ...base, targetSpendCents: 100, spentCents: -1 } }),
+    ).rejects.toThrow();
+    await db.user.delete({ where: { id: user.id } });
+  });
+});
+
+describe("seed never overwrites catalog edits (seed runs on every deploy)", () => {
+  it("keeps an admin-edited value when seeding again", async () => {
+    await db.cardProduct.update({ where: { id: "cw-starter" }, data: { annualFeeCents: 1234 } });
+    try {
+      await seedCatalog(db);
+      const card = await db.cardProduct.findUnique({ where: { id: "cw-starter" } });
+      expect(card?.annualFeeCents).toBe(1234);
+    } finally {
+      await db.cardProduct.update({ where: { id: "cw-starter" }, data: { annualFeeCents: 0 } });
+    }
+  });
+});

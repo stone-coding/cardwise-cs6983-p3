@@ -1,0 +1,18 @@
+$ npx vitest run src/test/test-database-url.test.ts
+      4| describe("assertSafeTestDatabaseUrl (integration setup guard)", () => {
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  09:57:21
+   Duration  103ms (worker 96%, environment 4%)
+$ npm run test:integration
+     × rejects negative annual fees 8ms
+     × rejects negative reward rates 3ms
+     × rejects non-positive bonus targets and negative spend 5ms
+     × keeps an admin-edited value when seeding again 23ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/lib/catalog/catalog.int.test.ts > database constraints (defense in depth for A03) > rejects negative annual fees
+ FAIL  src/lib/catalog/catalog.int.test.ts > database constraints (defense in depth for A03) > rejects negative reward rates
+ FAIL  src/lib/catalog/catalog.int.test.ts > database constraints (defense in depth for A03) > rejects non-positive bonus targets and negative spend
+ FAIL  src/lib/catalog/catalog.int.test.ts > seed never overwrites catalog edits (seed runs on every deploy) > keeps an admin-edited value when seeding again
+      Tests  4 failed | 10 passed (14)
