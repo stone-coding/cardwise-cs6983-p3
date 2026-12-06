@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { formatCents } from "@/app/format";
-import { CARD_CATALOG } from "@/lib/rewards/catalog";
 import { optimizeRewards } from "@/lib/rewards/optimizer";
 import { parseAmount } from "@/lib/rewards/parse-amount";
 import {
@@ -29,16 +28,13 @@ const CATEGORY_LABELS: Record<SpendCategory, string> = {
 };
 
 export type RewardsOptimizerProps = {
-  /**
-   * The signed-in user's wallet cards (catalog details, e.g. from `listWalletCards`).
-   * Defaults to the HW4 static catalog so the demo page keeps working without a session.
-   */
-  walletCards?: CardProduct[];
+  /** The signed-in user's wallet cards (from `listWalletCards`, loaded behind `requireUser()`). */
+  walletCards: CardProduct[];
   /** Where the empty-wallet guidance links to. */
   walletHref?: string;
 };
 
-export function RewardsOptimizer({ walletCards = CARD_CATALOG, walletHref = "/wallet" }: RewardsOptimizerProps) {
+export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: RewardsOptimizerProps) {
   const [amountText, setAmountText] = useState("");
   const [category, setCategory] = useState<SpendCategory>("dining");
   const [wallet, setWallet] = useState<string[]>(walletCards.map((c) => c.id));
