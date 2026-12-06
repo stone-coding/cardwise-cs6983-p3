@@ -22,7 +22,11 @@ describe("optimizeRewards — reward calculation (AC1)", () => {
   });
 
   it("reports the rate used for each card", () => {
-    const result = okResult({ amount: 100, category: "groceries", walletCardIds: ["cw-grocery-saver"] });
+    const result = okResult({
+      amount: 100,
+      category: "groceries",
+      walletCardIds: ["cw-grocery-saver"],
+    });
 
     expect(result.results[0]).toMatchObject({
       cardId: "cw-grocery-saver",
@@ -33,13 +37,21 @@ describe("optimizeRewards — reward calculation (AC1)", () => {
   });
 
   it("handles cents in the amount without floating-point drift", () => {
-    const result = okResult({ amount: 12.34, category: "dining", walletCardIds: ["cw-dining-plus"] });
+    const result = okResult({
+      amount: 12.34,
+      category: "dining",
+      walletCardIds: ["cw-dining-plus"],
+    });
     // 1234 cents * 4% = 49.36 cents -> 49
     expect(result.results[0].rewardCents).toBe(49);
   });
 
   it("rounds half a cent up", () => {
-    const result = okResult({ amount: 0.5, category: "groceries", walletCardIds: ["cw-grocery-saver"] });
+    const result = okResult({
+      amount: 0.5,
+      category: "groceries",
+      walletCardIds: ["cw-grocery-saver"],
+    });
     // 50 cents * 3% = 1.5 cents -> 2
     expect(result.results[0].rewardCents).toBe(2);
   });
@@ -65,7 +77,11 @@ describe("optimizeRewards — ranking and recommendation (AC2)", () => {
 
   it("produces the same ranking regardless of wallet order", () => {
     const forward = okResult({ amount: 100, category: "groceries", walletCardIds: ALL_CARDS });
-    const reversed = okResult({ amount: 100, category: "groceries", walletCardIds: [...ALL_CARDS].reverse() });
+    const reversed = okResult({
+      amount: 100,
+      category: "groceries",
+      walletCardIds: [...ALL_CARDS].reverse(),
+    });
 
     expect(reversed.results).toEqual(forward.results);
   });
@@ -104,7 +120,11 @@ describe("optimizeRewards — invalid amounts (AC4)", () => {
   });
 
   it("accepts exactly the $1,000,000 cap", () => {
-    const result = okResult({ amount: 1_000_000, category: "other", walletCardIds: ["cw-flat-two"] });
+    const result = okResult({
+      amount: 1_000_000,
+      category: "other",
+      walletCardIds: ["cw-flat-two"],
+    });
     expect(result.best[0].rewardCents).toBe(2_000_000);
   });
 });
@@ -119,14 +139,20 @@ describe("optimizeRewards — wallet and category validation (AC5)", () => {
 
   it("rejects a wallet containing a card that is not in the catalog", () => {
     expect(
-      optimizeRewards({ amount: 100, category: "dining", walletCardIds: ["cw-flat-two", "not-a-card"] }),
+      optimizeRewards({
+        amount: 100,
+        category: "dining",
+        walletCardIds: ["cw-flat-two", "not-a-card"],
+      }),
     ).toEqual({ ok: false, error: "UNKNOWN_CARD" });
   });
 
   it("rejects a category outside the allowlist", () => {
-    const input = { amount: 100, category: "fuel", walletCardIds: ALL_CARDS } as unknown as Parameters<
-      typeof optimizeRewards
-    >[0];
+    const input = {
+      amount: 100,
+      category: "fuel",
+      walletCardIds: ALL_CARDS,
+    } as unknown as Parameters<typeof optimizeRewards>[0];
     expect(optimizeRewards(input)).toEqual({ ok: false, error: "INVALID_CATEGORY" });
   });
 });

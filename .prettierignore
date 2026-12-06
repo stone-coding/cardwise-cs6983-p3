@@ -1,0 +1,13 @@
+# Evidence and docs must stay byte-identical.
+docs/**
+*.md
+.claude/skills/**
+
+# Generated / lock files
+package-lock.json
+.next/**
+out/**
+build/**
+coverage/**
+next-env.d.ts
+*.tsbuildinfo
