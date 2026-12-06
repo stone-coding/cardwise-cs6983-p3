@@ -26,7 +26,7 @@ Excellent: production-ready, deployed on Vercel, polished UI, 2+ user roles, rea
 | Persistent data (Postgres + Prisma) | #2 | 1 | Haomiao | Migration + seed; data survives redeploy | IN PROGRESS (merged; redeploy check pending #17) | PR #41: schema, 2 migrations, insert-only seed, CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
 | 2+ user roles (USER/ADMIN) enforced server-side | #3, #22 | 1–2 | Haomiao / Togzhan | Authz tests; admin page demo | IN PROGRESS | PR #42: DB-read roles, `requireAdmin` → 403, IDOR tests ([`evidence/auth.md`](evidence/auth.md)); admin page pending #22 |
 | Polished, responsive, accessible UI; loading/error states | #27 | 2 | Togzhan (lead) | Screenshots at 375px, Lighthouse a11y | PLANNED | |
-| Deployed on Vercel (public production URL) | #26 | 2 | Haomiao | Prod URL | REQUIRES HUMAN ACTION (Vercel project + Neon setup) | Build config in PR #44 |
+| Deployed on Vercel (public production URL) | #26 | 2 | Haomiao | Prod URL | IN PROGRESS | https://cardwise-cs6983-p3.vercel.app; migrations run on deploy via `vercel-build` (#17). Deploy-on-merge stage pending #26 |
 | Real problem, portfolio-worthy | all | — | Both | README + video | PLANNED | |
 
 ## B. Claude Code Mastery — 55 pts
@@ -76,7 +76,7 @@ Excellent: all 8 pipeline stages green; 4+ security gates; OWASP in CLAUDE.md.
 | 4. E2E (Playwright) | #24 | 2 | Togzhan | Green CI run | PLANNED | |
 | 5. Security scan (`npm audit`) | #15 | 1 | Haomiao | Green CI run | VERIFIED | `audit` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662)) |
 | 6. AI PR review (claude-code-action / `claude -p`) | #25 | 2 | Haomiao | AI comment on PR | REQUIRES HUMAN ACTION (API key secret) | |
-| 7. Vercel preview deploy | #17 | 1 | Haomiao | Preview URL on PR | REQUIRES HUMAN ACTION (Vercel + Neon dashboard setup) | Build config in PR #44 |
+| 7. Vercel preview deploy | #17 | 1 | Haomiao | Preview URL on PR | VERIFIED | PR #44 preview `dpl_4DuBAX…`: `vercel-build` migrations and seed on the Neon branch `preview/feat/17-vercel-preview`; manual sign-in, wallet and optimizer check ([`evidence/deployment.md`](evidence/deployment.md)) |
 | 8. Production deploy on merge to main | #26 | 2 | Haomiao | Deploy run + prod URL | PLANNED | |
 | All 8 stages green in one run | #26 | 2 | Haomiao | Run link + screenshot | PLANNED | |
 | Gate: pre-commit secrets detection (Gitleaks) | #16 | 1 | Haomiao | Blocked fake-secret demo | VERIFIED | Local block + [CI block](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681793083) ([`evidence/security-gates.md`](evidence/security-gates.md)) |

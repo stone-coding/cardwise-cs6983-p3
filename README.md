@@ -20,3 +20,17 @@ The three files in `docs/assignments/` are **working checklists user-supplied co
 - Project 3: 2026-12-16 02:59
 
 No application code or fabricated evidence is included. The goal is to prevent scope creep and support a genuine, auditable workflow.
+
+## Environment variables
+Names only. Values live in `.env` (gitignored) for local development and in Vercel → Settings → Environment Variables for Preview and Production. Never commit values.
+
+| Name | Used for | Local | Vercel Preview | Vercel Production |
+|---|---|---|---|---|
+| `DATABASE_URL` | Pooled Postgres URL used by the app at runtime | Docker Postgres | Neon preview branch (integration) | Neon `main` (integration) |
+| `DATABASE_URL_UNPOOLED` | Direct URL for the Prisma CLI (`migrate deploy`, seed) | optional | Neon (integration) | Neon (integration) |
+| `TEST_DATABASE_URL` | Integration tests (local `*_test` DB only) | optional | — | — |
+| `AUTH_SECRET` | Auth.js session and state encryption | own value | **same value as Production** | shared with Preview |
+| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub OAuth | local OAuth app | deployed OAuth app | deployed OAuth app |
+| `AUTH_REDIRECT_PROXY_URL` | Lets preview URLs sign in through the production callback | — | `https://cardwise-cs6983-p3.vercel.app/api/auth` | same |
+
+Deploys run `npm run vercel-build` (`prisma migrate deploy && prisma db seed && next build`). Details: [`docs/project3/evidence/deployment.md`](docs/project3/evidence/deployment.md).

@@ -12,7 +12,9 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
+    // Migrations need a direct (non-pooled) connection; Neon's Vercel integration provides
+    // DATABASE_URL_UNPOOLED. The app itself uses the pooled DATABASE_URL via src/lib/db.ts.
     // Empty only for commands that never connect (e.g. `prisma generate` during install).
-    url: process.env.DATABASE_URL ?? "",
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? "",
   },
 });
