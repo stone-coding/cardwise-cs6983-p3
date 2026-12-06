@@ -5,7 +5,11 @@ export type OAuthSignInAttempt = {
   provider: string;
   providerAccountId: string;
   email: string | null | undefined;
-  /** Google's OIDC `email_verified` claim; GitHub only returns verified emails. */
+  /**
+   * Google's OIDC `email_verified` claim. GitHub has no equivalent claim: Auth.js takes the
+   * public or primary email and may fall back to an unverified one. That is acceptable only
+   * because a matching email is rejected and never merged (see docs/project3/evidence/google-oauth.md).
+   */
   emailVerified?: boolean;
 };
 
@@ -64,4 +68,20 @@ export async function checkOAuthSignIn(
   }
 
   return { ok: true };
+}
+
+type SignInCallbackParams = {
+  user: { email?: string | null };
+  account?: { provider: string; providerAccountId: string } | null;
+  profile?: { email_verified?: unknown } | null;
+};
+
+/** The Auth.js `signIn` callback: `true` to continue, `false` to deny, or a redirect URL. */
+export async function decideSignIn(
+  db: Db,
+  { user, account, profile }: SignInCallbackParams,
+): Promise<boolean | string> {
+  if (!account) return false;
+  const decision = await checkOAuthSignIn(db, toSignInAttempt(user, account, profile));
+  return decision.ok ? true : `/signin?error=${decision.error}`;
 }

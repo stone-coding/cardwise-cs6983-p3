@@ -35,5 +35,6 @@ const GENERIC_ERROR = "Sign-in did not complete. Please try again.";
 /** Maps an Auth.js / CardWise error code from `/signin?error=` to a user-facing message. */
 export function signInErrorMessage(code: string | undefined): string | null {
   if (!code) return null;
-  return ERROR_MESSAGES[code] ?? GENERIC_ERROR;
+  // Own-property lookup only: `?error=__proto__` or `constructor` must not reach React.
+  return Object.hasOwn(ERROR_MESSAGES, code) ? ERROR_MESSAGES[code] : GENERIC_ERROR;
 }

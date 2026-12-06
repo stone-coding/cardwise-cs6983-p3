@@ -1,5 +1,5 @@
 import NextAuth from "next-auth";
-import { checkOAuthSignIn, toSignInAttempt } from "@/lib/auth/account-policy";
+import { decideSignIn } from "@/lib/auth/account-policy";
 import { createAuthAdapter } from "@/lib/auth/adapter";
 import { buildOAuthProviders } from "@/lib/auth/providers";
 import { getDb } from "@/lib/db";
@@ -16,11 +16,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   // Errors (including account conflicts) land on the sign-in page with a friendly message.
   pages: { signIn: "/signin", error: "/signin" },
   callbacks: {
-    async signIn({ user, account, profile }) {
-      if (!account) return false;
-      const decision = await checkOAuthSignIn(getDb(), toSignInAttempt(user, account, profile));
-      return decision.ok ? true : `/signin?error=${decision.error}`;
-    },
+    signIn: (params) => decideSignIn(getDb(), params),
     session({ session, user }) {
       session.user.id = user.id;
       return session;

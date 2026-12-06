@@ -17,7 +17,8 @@ export function createAuthAdapter(db: Db): Adapter {
       const created = await db.user.create({
         data: {
           name: user.name ?? null,
-          email: user.email,
+          // Lower-cased so the unique index also blocks case-variant duplicates.
+          email: user.email ? user.email.toLowerCase() : user.email,
           emailVerified: user.emailVerified ?? null,
           image: user.image ?? null,
         },
