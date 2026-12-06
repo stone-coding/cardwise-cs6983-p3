@@ -1,0 +1,6 @@
+$ npm test
+ Test Files  6 passed (6)
+      Tests  140 passed (140)
+$ npm run test:integration
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
