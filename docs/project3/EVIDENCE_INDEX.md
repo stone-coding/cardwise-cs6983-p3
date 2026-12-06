@@ -21,10 +21,10 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | Artifact | Location | Status |
 |---|---|---|
 | CLAUDE.md (@imports, OWASP) | [`CLAUDE.md`](../../CLAUDE.md) | Exists |
-| CLAUDE.md evolution | `git log --follow -p CLAUDE.md`: `d742903` (/init baseline) → `7264456` (HW4 iteration) → `7d763d6` (P3 planning) → `8be7722` (Prisma, #2) → `1973cf1` (RBAC/A07, #3) → Sprint 1 CI/hooks/agents/merge-policy update (this branch) | Exists (ongoing, #18) |
+| CLAUDE.md evolution | `git log --follow -p CLAUDE.md`: `d742903` (/init baseline) → `7264456` (HW4 iteration) → `7d763d6` (P3 planning) → `8be7722` (Prisma, #2) → `1973cf1` (RBAC/A07, #3) → `57f162f` (Sprint 1 CI/hooks/agents, PR #45) | Exists ([details](evidence/claude-md-memory.md)) |
 | `/init` baseline output | [`docs/hw4/evidence/CLAUDE.init-output.md`](../hw4/evidence/CLAUDE.init-output.md) | Exists (HW4, Haomiao) |
 | Permissions | [`.claude/settings.json`](../../.claude/settings.json) | Exists |
-| Auto-memory evidence | `docs/project3/evidence/claude-md-memory.md` | _pending (#18): needs a real `/memory` screenshot_ |
+| Auto-memory evidence | [`evidence/claude-md-memory.md`](evidence/claude-md-memory.md) ([`/memory` screenshot](evidence/memory/memory-command-2026-12-06.png)) | Exists: auto-memory on, 2 real feedback memories, behaviour after compaction (#18) |
 | Skills v1 → v2 + usage | [`.claude/skills/add-feature/SKILL.md`](../../.claude/skills/add-feature/SKILL.md), [`evidence/skills.md`](evidence/skills.md) | `/add-feature` v1 `1e7aebb` → v2 `88e374f`, used on #4 and #21, merged in PR #34 (#8 closed). `/review-pr` (#9, Togzhan): PR #33 open |
 | Hooks + firing evidence | [`.claude/hooks/`](../../.claude/hooks/), [`evidence/hooks.md`](evidence/hooks.md) | PreToolUse ×2, PostToolUse format/lint, Stop test gate; real `claude -p` sessions. PR #38 (#12 closed) |
 | MCP config + usage | [`.mcp.json`](../../.mcp.json), [`evidence/mcp.md`](evidence/mcp.md) | GitHub MCP used for issue reads (PR #34, #10 closed). Playwright MCP optional per the revised criteria; Playwright E2E stays mandatory (#24) |
