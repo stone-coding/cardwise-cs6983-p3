@@ -61,3 +61,20 @@ describe("safeCallbackUrl (no open redirects after sign-in)", () => {
     expect(safeCallbackUrl(url)).toBe("/");
   });
 });
+
+describe("safeCallbackUrl hardening (security-reviewer finding #4 on #3)", () => {
+  it.each([
+    ["/%252F%252Fevil.example", "double-encoded //"],
+    ["/%255C%255Cevil.example", "double-encoded \\\\"],
+    ["/\t/evil.example", "tab that browsers strip into //"],
+    ["/\n/evil.example", "newline"],
+    ["/ /evil.example", "space"],
+    ["/%09/evil.example", "encoded tab"],
+  ])("rejects %s (%s)", (...[url]) => {
+    expect(safeCallbackUrl(url)).toBe("/");
+  });
+
+  it("still keeps an ordinary encoded query value", () => {
+    expect(safeCallbackUrl("/optimizer?note=a%20b")).toBe("/optimizer?note=a%20b");
+  });
+});
