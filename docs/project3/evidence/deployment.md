@@ -71,4 +71,12 @@ PR #44 was merged with a merge commit (`dff1954`) after lint, typecheck, test, i
 
 **Inference:** the migrations were applied fresh in this production build. That matches §4: preview builds never touched the production branch.
 
-**Not yet verified:** that production data survives a redeploy (the rubric row for #2). That needs a real production wallet row and a later deployment. The #47 merge will provide one.
+## 7. Data survives a redeploy and preview isolation with real data (#47, Confirmed)
+
+- **Redeploy:** `dpl_GpsM5Lf29paUrG7oPNJTmnwvksti` rebuilt commit `d0f571c` without the build cache. Migrations: "No pending migrations to apply". The seed is insert-only.
+  - After it, the owner's Google user still had Dining Plus and the GitHub user still had Grocery Saver (Confirmed, owner).
+- **Fresh Preview:** `dpl_FVwNLZqXmW7okZFZVUtbqbS5afND`.
+  - The Neon branch `preview/docs/47-oauth-verification` started as a copy of production `main`, so its wallets matched production at first.
+  - A Flat Two card added on the Preview did **not** appear in production, and was removed afterwards (Confirmed, owner + Neon console).
+  - The OAuth callback was served by the preview deployment (Confirmed, runtime log).
+- Details are in [`google-oauth.md`](google-oauth.md#manual-verification-2026-12-06-pst).

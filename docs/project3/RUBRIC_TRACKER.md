@@ -23,8 +23,8 @@ Excellent: production-ready, deployed on Vercel, polished UI, 2+ user roles, rea
 | Module 3 CPP Calculator | #6 | 1 | Togzhan | Merged PR, prod URL | IN PROGRESS | Pure logic merged in PR #32 (Togzhan); UI pending |
 | Module 4 Welcome Bonus Tracker | #20 | 2 | Togzhan | Merged PR, prod URL | PLANNED | |
 | Module 5 Annual Fee Analyzer | #21 | 2 | Haomiao | Merged PR, prod URL | IN PROGRESS | Pure calculator slice on branch `feat/21-annual-fee-analyzer` (`6c881ed` → `85b1905` → `9b86e2f`), unmerged; UI and catalog fees wait on #2/#4 |
-| Persistent data (Postgres + Prisma) | #2 | 1 | Haomiao | Migration + seed; data survives redeploy | IN PROGRESS (production migrated and seeded on the #44 merge; survival across a redeploy is checked on the #47 merge) | PR #41: schema, 2 migrations, insert-only seed, CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
-| 2+ user roles (USER/ADMIN) enforced server-side | #3, #22 | 1–2 | Haomiao / Togzhan | Authz tests; admin page demo | IN PROGRESS | PR #42: DB-read roles, `requireAdmin` → 403, IDOR tests ([`evidence/auth.md`](evidence/auth.md)); admin page pending #22 |
+| Persistent data (Postgres + Prisma) | #2 | 1 | Haomiao | Migration + seed; data survives redeploy | VERIFIED | Production wallets survived redeploy `dpl_GpsM…` ([`evidence/deployment.md` §7](evidence/deployment.md)); preview writes isolated on a Neon branch. PR #41: schema, 2 migrations, insert-only seed, CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
+| 2+ user roles (USER/ADMIN) enforced server-side | #3, #22 | 1–2 | Haomiao / Togzhan | Authz tests; admin page demo | IN PROGRESS | PR #42: DB-read roles, `requireAdmin` → 403, IDOR tests ([`evidence/auth.md`](evidence/auth.md)). Google + GitHub OAuth with role-safe provisioning (PR #50, #47 closed; [`evidence/google-oauth.md`](evidence/google-oauth.md)). Admin page pending #22 |
 | Polished, responsive, accessible UI; loading/error states | #27 | 2 | Togzhan (lead) | Screenshots at 375px, Lighthouse a11y | PLANNED | |
 | Deployed on Vercel (public production URL) | #26 | 2 | Haomiao | Prod URL | IN PROGRESS | https://cardwise-cs6983-p3.vercel.app; production deployment `dpl_8Pbo…` @ `dff1954` applied both migrations and the seed to Neon `main` and is healthy ([`evidence/deployment.md` §6](evidence/deployment.md)). #17 closed. Deploy-on-merge stage pending #26 |
 | Real problem, portfolio-worthy | all | — | Both | README + video | PLANNED | |
@@ -60,8 +60,8 @@ Excellent: TDD red-green-refactor for 3+ features visible in git; 70%+ coverage;
 | TDD feature 2: Card Comparison | #5 | 1 | Togzhan | RED→GREEN→REFACTOR commits | PLANNED | |
 | TDD feature 3: CPP Calculator | #6 | 1 | Togzhan | RED→GREEN→REFACTOR commits | IN PROGRESS | PR #32 (Togzhan): `5807a3b` → `c7f9a97`, `03ee9e4` → `0eebb0d` → `496e341`, `5bd659f` → `6ee27fa` → `e5bf4c3` |
 | TDD features 4–5 (Bonus Tracker, Annual Fee), preferred | #20, #21 | 2 | Togzhan / Haomiao | RED→GREEN→REFACTOR commits | IN PROGRESS | #21 Annual Fee: `6c881ed` → `85b1905` → `9b86e2f` (unmerged); #20 not started |
-| Unit tests | all | 1–2 | Both | Vitest | IN PROGRESS | 173 unit tests on `main` (2026-12-06) |
-| Integration tests (DB + authorization, incl. denial paths) | #23 | 2 | Togzhan | Vitest integration suite in CI | IN PROGRESS | 51 integration tests (catalog, authorization incl. IDOR/demoted admin, wallet) in the CI `integration` job; #23 extends them |
+| Unit tests | all | 1–2 | Both | Vitest | IN PROGRESS | 203 unit tests on `main` (2026-12-06) |
+| Integration tests (DB + authorization, incl. denial paths) | #23 | 2 | Togzhan | Vitest integration suite in CI | IN PROGRESS | 70 integration tests on `main` (catalog, authorization incl. IDOR/demoted admin, wallet, OAuth account policy) in the CI `integration` job; #23 extends them |
 | ≥1 Playwright E2E | #24 | 2 | Togzhan | E2E in CI | PLANNED | |
 | ≥70% coverage, enforced in CI | #23 | 2 | Togzhan | Coverage report + threshold failure | IN PROGRESS | Coverage artifact in CI (#15); unit coverage 46.66% lines on `main` (2026-12-06); threshold pending #23 |
 
