@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { CARD_CATALOG } from "@/lib/rewards/catalog";
+import { formatCents } from "@/app/format";
 import { optimizeRewards } from "@/lib/rewards/optimizer";
 import { parseAmount } from "@/lib/rewards/parse-amount";
 import {
   SPEND_CATEGORIES,
+  type CardProduct,
   type OptimizerError,
   type OptimizerResult,
   type SpendCategory,
@@ -25,14 +27,35 @@ const CATEGORY_LABELS: Record<SpendCategory, string> = {
   other: "Everything else",
 };
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const formatCents = (cents: number) => usd.format(cents / 100);
+export type RewardsOptimizerProps = {
+  /** The signed-in user's wallet cards (from `listWalletCards`, loaded behind `requireUser()`). */
+  walletCards: CardProduct[];
+  /** Where the empty-wallet guidance links to. */
+  walletHref?: string;
+};
 
-export function RewardsOptimizer() {
+export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: RewardsOptimizerProps) {
   const [amountText, setAmountText] = useState("");
   const [category, setCategory] = useState<SpendCategory>("dining");
-  const [wallet, setWallet] = useState<string[]>(CARD_CATALOG.map((c) => c.id));
+  const [wallet, setWallet] = useState<string[]>(walletCards.map((c) => c.id));
   const [result, setResult] = useState<OptimizerResult | null>(null);
+
+  if (walletCards.length === 0) {
+    return (
+      <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
+        <p className="font-medium">Your wallet is empty.</p>
+        <p className="text-slate-600">
+          Add the card products you own, then come back to get a rewards estimate.
+        </p>
+        <Link
+          href={walletHref}
+          className="inline-block rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
+        >
+          Go to your wallet
+        </Link>
+      </div>
+    );
+  }
 
   function toggleCard(id: string) {
     setWallet((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -44,7 +67,7 @@ export function RewardsOptimizer() {
     setResult(
       amount === null
         ? { ok: false, error: "INVALID_AMOUNT" }
-        : optimizeRewards({ amount, category, walletCardIds: wallet }),
+        : optimizeRewards({ amount, category, walletCardIds: wallet }, walletCards),
     );
   }
 
@@ -93,7 +116,7 @@ export function RewardsOptimizer() {
         <fieldset>
           <legend className="text-sm font-medium">Cards in your wallet</legend>
           <div className="mt-2 space-y-1">
-            {CARD_CATALOG.map((card) => (
+            {walletCards.map((card) => (
               <label key={card.id} className="flex items-center gap-2">
                 <input
                   type="checkbox"

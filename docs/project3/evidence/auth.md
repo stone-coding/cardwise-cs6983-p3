@@ -28,7 +28,10 @@ Cycle 2 came from a real finding: the original inline check accepted `/\evil.exa
 | User A cannot read or change User B's data (IDOR) | `assertOwner` tests (other user and admin are both denied). Wallet-level IDOR integration tests are in #4. |
 | Session secret comes from env only | Auth.js reads `AUTH_SECRET` / `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` from the environment; [`auth/07-no-hardcoded-secret.txt`](auth/07-no-hardcoded-secret.txt) |
 | Integration tests for anonymous, USER, ADMIN and cross-user access | `src/lib/auth/authorize.int.test.ts` (real PostgreSQL): integration 21/21 |
-| Real sign-in round trip | Manual check with the local OAuth app. Result recorded below once done. |
+| Real sign-in round trip | Passed. Manual check by Haomiao on 2026-12-06 at 09:46 PST: GitHub sign-in, then sign-out, then `/wallet` redirects to sign-in. See [`manual-verification-2026-12-06.md`](manual-verification-2026-12-06.md). |
+
+## Integration fix found while wiring #4
+`b211161` fix(auth): `authorizeRequest` evaluated `getDb()` before awaiting the session, so the build tried to prerender guarded pages and touched the DB at build time. It now awaits the session first and calls `connection()`. The fix lands on `feat/4-wallet-persistence`, which merges after `feat/3-auth`.
 
 ## Environment variables (names only)
 `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, plus `AUTH_REDIRECT_PROXY_URL` on Vercel previews so a single GitHub OAuth callback serves every preview URL (#17).

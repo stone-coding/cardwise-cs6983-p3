@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
+// `connection()` opts the guard out of prerendering (b211161); outside a request it would throw.
+vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, forbidden: mocks.forbidden }));
 vi.mock("./authorize", () => ({ authorize: mocks.authorize }));
 
