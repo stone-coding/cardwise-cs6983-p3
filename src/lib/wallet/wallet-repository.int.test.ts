@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPrismaClient, type Db } from "@/lib/db";
 import { seedCatalog } from "@/lib/catalog/seed";
-import { addWalletCard, listWalletCards, optimizeWallet, removeWalletCard } from "@/lib/wallet/repository";
+import {
+  addWalletCard,
+  listWalletCards,
+  optimizeWallet,
+  removeWalletCard,
+} from "@/lib/wallet/repository";
 
 /**
  * Persistent, user-scoped wallet (#4). Every function takes the AUTHENTICATED user's id
@@ -19,7 +24,10 @@ async function newUser(): Promise<string> {
 }
 
 async function rowsFor(userId: string): Promise<string[]> {
-  const rows = await db.walletCard.findMany({ where: { userId }, orderBy: { cardProductId: "asc" } });
+  const rows = await db.walletCard.findMany({
+    where: { userId },
+    orderBy: { cardProductId: "asc" },
+  });
   return rows.map((r) => r.cardProductId);
 }
 
@@ -110,10 +118,15 @@ describe("listWalletCards", () => {
 
   it("returns the catalog details the UI needs (name, annual fee, as-of date), sorted by name", async () => {
     const alice = await newUser();
-    for (const id of ["cw-travel-elite", "cw-dining-plus", "cw-grocery-saver"]) await addWalletCard(db, alice, id);
+    for (const id of ["cw-travel-elite", "cw-dining-plus", "cw-grocery-saver"])
+      await addWalletCard(db, alice, id);
     const result = await listWalletCards(db, alice);
     if (!result.ok) throw new Error(result.error);
-    expect(result.cards.map((c) => c.name)).toEqual(["Dining Plus", "Grocery Saver", "Travel Elite"]);
+    expect(result.cards.map((c) => c.name)).toEqual([
+      "Dining Plus",
+      "Grocery Saver",
+      "Travel Elite",
+    ]);
     const travelElite = result.cards.find((c) => c.id === "cw-travel-elite")!;
     expect(travelElite.annualFeeCents).toBe(39500);
     expect(travelElite.asOfDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -129,7 +142,10 @@ describe("IDOR: wallets are keyed by the authenticated user id (A01)", () => {
     await addWalletCard(db, alice, "cw-flat-two");
 
     expect(await listWalletCards(db, bob)).toEqual({ ok: true, cards: [] });
-    expect(await removeWalletCard(db, bob, "cw-dining-plus")).toEqual({ ok: true, wallet: { userId: bob, cardIds: [] } });
+    expect(await removeWalletCard(db, bob, "cw-dining-plus")).toEqual({
+      ok: true,
+      wallet: { userId: bob, cardIds: [] },
+    });
     expect(await addWalletCard(db, bob, "cw-dining-plus")).toEqual({
       ok: true,
       wallet: { userId: bob, cardIds: ["cw-dining-plus"] },
@@ -152,13 +168,18 @@ describe("IDOR: wallets are keyed by the authenticated user id (A01)", () => {
 });
 
 describe("invalid user id", () => {
-  it.each(["", "   "])("returns INVALID_USER for a blank user id (%j) from every operation", async (userId) => {
-    const invalid = { ok: false, error: "INVALID_USER" };
-    expect(await addWalletCard(db, userId, "cw-dining-plus")).toEqual(invalid);
-    expect(await removeWalletCard(db, userId, "cw-dining-plus")).toEqual(invalid);
-    expect(await listWalletCards(db, userId)).toEqual(invalid);
-    expect(await optimizeWallet(db, userId, { amount: 100, category: "dining" })).toEqual(invalid);
-  });
+  it.each(["", "   "])(
+    "returns INVALID_USER for a blank user id (%j) from every operation",
+    async (userId) => {
+      const invalid = { ok: false, error: "INVALID_USER" };
+      expect(await addWalletCard(db, userId, "cw-dining-plus")).toEqual(invalid);
+      expect(await removeWalletCard(db, userId, "cw-dining-plus")).toEqual(invalid);
+      expect(await listWalletCards(db, userId)).toEqual(invalid);
+      expect(await optimizeWallet(db, userId, { amount: 100, category: "dining" })).toEqual(
+        invalid,
+      );
+    },
+  );
 
   it("returns INVALID_USER for a user id that does not exist, and writes nothing", async () => {
     const ghost = `ghost-${randomUUID()}`;
@@ -174,7 +195,8 @@ describe("invalid user id", () => {
 describe("optimizeWallet", () => {
   it("ranks the user's wallet cards with DB catalog rates, in exact cents", async () => {
     const alice = await newUser();
-    for (const id of ["cw-flat-two", "cw-grocery-saver", "cw-travel-elite"]) await addWalletCard(db, alice, id);
+    for (const id of ["cw-flat-two", "cw-grocery-saver", "cw-travel-elite"])
+      await addWalletCard(db, alice, id);
     const result = await optimizeWallet(db, alice, { amount: 85.5, category: "travel" });
     expect(result).toEqual({
       ok: true,
@@ -183,7 +205,9 @@ describe("optimizeWallet", () => {
         { cardId: "cw-flat-two", cardName: "Flat Two", ratePercent: 2, rewardCents: 171 },
         { cardId: "cw-grocery-saver", cardName: "Grocery Saver", ratePercent: 1, rewardCents: 86 },
       ],
-      best: [{ cardId: "cw-travel-elite", cardName: "Travel Elite", ratePercent: 5, rewardCents: 428 }],
+      best: [
+        { cardId: "cw-travel-elite", cardName: "Travel Elite", ratePercent: 5, rewardCents: 428 },
+      ],
       isTie: false,
     });
   });
@@ -204,7 +228,11 @@ describe("optimizeWallet", () => {
       ["Dining Plus", 400],
       ["Premium Dining", 400],
     ]);
-    expect(forAlice.results.map((r) => r.cardId)).toEqual(["cw-dining-plus", "cw-premium-dining", "cw-flat-two"]);
+    expect(forAlice.results.map((r) => r.cardId)).toEqual([
+      "cw-dining-plus",
+      "cw-premium-dining",
+      "cw-flat-two",
+    ]);
   });
 
   it("returns EMPTY_WALLET when the user has no cards, so the UI can show guidance", async () => {

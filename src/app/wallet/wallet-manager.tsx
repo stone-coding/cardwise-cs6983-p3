@@ -109,8 +109,9 @@ export function WalletManager({ catalog, walletCardIds, onAdd, onRemove }: Walle
       </section>
 
       <p className="text-xs text-slate-500">
-        CardWise stores only which card products you hold, never card numbers, CVV, or bank details. Card names are
-        fictional; fees and rates are simplified, illustrative estimates as of the date shown.
+        CardWise stores only which card products you hold, never card numbers, CVV, or bank details.
+        Card names are fictional; fees and rates are simplified, illustrative estimates as of the
+        date shown.
       </p>
     </div>
   );

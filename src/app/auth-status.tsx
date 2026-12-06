@@ -18,7 +18,9 @@ export async function AuthStatus() {
         await signOut({ redirectTo: "/" });
       }}
     >
-      <span className="mr-3 text-sm text-slate-600">{user.role === "ADMIN" ? "Admin" : "Signed in"}</span>
+      <span className="mr-3 text-sm text-slate-600">
+        {user.role === "ADMIN" ? "Admin" : "Signed in"}
+      </span>
       <button type="submit" className="text-sm underline">
         Sign out
       </button>

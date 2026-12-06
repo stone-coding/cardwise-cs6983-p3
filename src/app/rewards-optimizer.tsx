@@ -44,7 +44,9 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
     return (
       <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
         <p className="font-medium">Your wallet is empty.</p>
-        <p className="text-slate-600">Add the card products you own, then come back to get a rewards estimate.</p>
+        <p className="text-slate-600">
+          Add the card products you own, then come back to get a rewards estimate.
+        </p>
         <Link
           href={walletHref}
           className="inline-block rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
