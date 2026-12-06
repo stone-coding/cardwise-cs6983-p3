@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPrismaClient, type Db } from "@/lib/db";
-import { checkOAuthSignIn } from "@/lib/auth/account-policy";
+import { checkOAuthSignIn, decideSignIn } from "@/lib/auth/account-policy";
 import { createAuthAdapter } from "@/lib/auth/adapter";
 import { seedCatalog } from "@/lib/catalog/seed";
 
@@ -191,5 +191,61 @@ describe("createAuthAdapter: provisioning never trusts profile data for roles", 
     });
     expect(stored.role).toBe("ADMIN");
     expect(stored.walletCards.map((w) => w.cardProductId)).toEqual(["cw-dining-plus"]);
+  });
+});
+
+describe("decideSignIn: the Auth.js signIn callback result (finding #2 on #47)", () => {
+  it("denies when Auth.js passes no account", async () => {
+    expect(await decideSignIn(db, { user: { email: uniqueEmail() }, account: null })).toBe(false);
+  });
+
+  it("returns true for an allowed first-time sign-in", async () => {
+    expect(
+      await decideSignIn(db, {
+        user: { email: uniqueEmail() },
+        account: { provider: "google", providerAccountId: randomUUID() },
+        profile: { email_verified: true },
+      }),
+    ).toBe(true);
+  });
+
+  it("redirects a cross-provider email conflict to /signin with the error code", async () => {
+    const email = uniqueEmail();
+    await userWithAccount("github", email);
+    expect(
+      await decideSignIn(db, {
+        user: { email },
+        account: { provider: "google", providerAccountId: randomUUID() },
+        profile: { email_verified: true },
+      }),
+    ).toBe("/signin?error=OAuthAccountNotLinked");
+  });
+
+  it("redirects an unverified Google email to /signin with the error code", async () => {
+    expect(
+      await decideSignIn(db, {
+        user: { email: uniqueEmail() },
+        account: { provider: "google", providerAccountId: randomUUID() },
+        profile: { email_verified: false },
+      }),
+    ).toBe("/signin?error=EmailNotVerified");
+  });
+});
+
+describe("createAuthAdapter: email normalisation (finding #3 on #47)", () => {
+  it("stores first-time emails in lower case so the unique index blocks case variants", async () => {
+    const adapter = createAuthAdapter(db);
+    const local = randomUUID();
+    const created = await adapter.createUser!({
+      id: "",
+      email: `${local.toUpperCase()}@Test.Invalid`,
+      emailVerified: null,
+    });
+    createdUserIds.push(created.id);
+    const stored = await db.user.findUniqueOrThrow({ where: { id: created.id } });
+    expect(stored.email).toBe(`${local.toLowerCase()}@test.invalid`);
+    await expect(
+      adapter.createUser!({ id: "", email: `${local}@test.invalid`, emailVerified: null }),
+    ).rejects.toThrow();
   });
 });

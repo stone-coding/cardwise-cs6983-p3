@@ -71,3 +71,12 @@ describe("signInErrorMessage (friendly /signin errors)", () => {
     expect(signInErrorMessage(code)).toBeNull();
   });
 });
+
+describe("signInErrorMessage hardening (security-reviewer finding #1 on #47)", () => {
+  it.each(["__proto__", "constructor", "toString", "hasOwnProperty", "valueOf"])(
+    "returns the generic string for prototype key %s",
+    (code) => {
+      expect(signInErrorMessage(code)).toBe("Sign-in did not complete. Please try again.");
+    },
+  );
+});
