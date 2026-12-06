@@ -3,6 +3,7 @@ import { cache } from "react";
 import { auth } from "@/auth";
 import { getDb } from "@/lib/db";
 import { authorize, type AuthResult, type AuthUser, type Role } from "./authorize";
+import { signInPath } from "./route-protection";
 
 /** Data Access Layer guards. Call these in every protected page, server action, and route handler. */
 const sessionUserId = cache(async (): Promise<string | null> => {
@@ -18,7 +19,7 @@ export async function authorizeRequest(required: Role): Promise<AuthResult> {
 /** For pages: anonymous users are redirected to sign-in. */
 export async function requireUser(callbackUrl = "/"): Promise<AuthUser> {
   const result = await authorizeRequest("USER");
-  if (!result.ok) redirect(`/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  if (!result.ok) redirect(signInPath(callbackUrl));
   return result.user;
 }
 
@@ -26,7 +27,7 @@ export async function requireUser(callbackUrl = "/"): Promise<AuthUser> {
 export async function requireAdmin(callbackUrl = "/admin"): Promise<AuthUser> {
   const result = await authorizeRequest("ADMIN");
   if (!result.ok) {
-    if (result.error === "UNAUTHENTICATED") redirect(`/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+    if (result.error === "UNAUTHENTICATED") redirect(signInPath(callbackUrl));
     forbidden();
   }
   return result.user;

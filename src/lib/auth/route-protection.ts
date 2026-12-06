@@ -3,6 +3,11 @@ export const PROTECTED_PREFIXES = ["/wallet", "/optimizer", "/admin"] as const;
 
 const SESSION_COOKIES = ["authjs.session-token", "__Secure-authjs.session-token"];
 
+/** The sign-in page URL that returns the user to `callbackPath` afterwards. */
+export function signInPath(callbackPath: string): string {
+  return `/signin?callbackUrl=${encodeURIComponent(callbackPath)}`;
+}
+
 export type RouteDecision = { action: "next" } | { action: "redirect"; to: string };
 
 /**
@@ -12,7 +17,7 @@ export type RouteDecision = { action: "next" } | { action: "redirect"; to: strin
 export function protectedRouteDecision(pathname: string, hasSession: boolean): RouteDecision {
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!isProtected || hasSession) return { action: "next" };
-  return { action: "redirect", to: `/signin?callbackUrl=${encodeURIComponent(pathname)}` };
+  return { action: "redirect", to: signInPath(pathname) };
 }
 
 export function hasSessionCookie(cookieNames: string[]): boolean {
