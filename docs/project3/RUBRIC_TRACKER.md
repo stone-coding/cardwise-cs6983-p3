@@ -35,8 +35,8 @@ Excellent: rich CLAUDE.md with @imports and git evolution; 2+ iterated skills wi
 | Criterion | Issue | Sprint | Proposed owner | Required evidence | Status | Actual evidence |
 |---|---|---|---|---|---|---|
 | CLAUDE.md comprehensive, with @imports | #18 | 1–2 | Both | `CLAUDE.md` | IN PROGRESS | `CLAUDE.md` (imports `@docs/MVP_SCOPE.md`, `@docs/PROJECT_PROPOSAL.md`, `@docs/project3/DEFINITION_OF_DONE.md`) |
-| CLAUDE.md evolution visible in git | #18 | 1–2 | Both | `git log -p CLAUDE.md` with ≥3 meaningful revisions | VERIFIED | `d742903` → `7264456` → `7d763d6` → `8be7722` (Prisma) → `1973cf1` (RBAC) → Sprint 1 CI/hooks update |
-| Auto-memory usage | #18 | 1–2 | Both | Memory files / `/memory` screenshots from real sessions | REQUIRES HUMAN ACTION (`/memory` screenshot) | Real memory entries exist in the owner's Claude Code project memory |
+| CLAUDE.md evolution visible in git | #18 | 1–2 | Both | `git log -p CLAUDE.md` with ≥3 meaningful revisions | VERIFIED | `d742903` → `7264456` → `7d763d6` → `8be7722` (Prisma) → `1973cf1` (RBAC) → `57f162f` (Sprint 1 CI/hooks, PR #45) |
+| Auto-memory usage | #18 | 1–2 | Both | Memory files / `/memory` screenshots from real sessions | VERIFIED | [`evidence/claude-md-memory.md`](evidence/claude-md-memory.md): `/memory` screenshot, 2 feedback memories, behaviour after compaction |
 | ≥2 skills in `.claude/skills/` (`/add-feature`, `/review-pr`) | #8, #9 | 1 | Haomiao / Togzhan | SKILL.md files | IN PROGRESS | `/add-feature` merged (PR #34); `/review-pr` PR #33 open (Togzhan) |
 | Skills iterated v1 → v2 (target: both skills) | #8, #9 | 1 | Haomiao / Togzhan | v1 and v2 commits + change rationale | IN PROGRESS | `/add-feature` v1 `1e7aebb` → v2 `88e374f` ([`evidence/skills.md`](evidence/skills.md)); `/review-pr` v1 in PR #33 |
 | Skill usage evidence from both partners | #8, #9 | 1–2 | Both | Session logs/screenshots on real tasks | IN PROGRESS | Haomiao: `/add-feature` on #4 (v1) and #21 (v2), see [`evidence/skills.md`](evidence/skills.md); Togzhan usage pending |
