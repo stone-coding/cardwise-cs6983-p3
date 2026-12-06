@@ -115,7 +115,7 @@ The `gitleaks` job in `.github/workflows/ci.yml`:
 - Downloads the official `gitleaks_8.30.1_linux_x64.tar.gz` release and checks it with `sha256sum --check` against `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb`. That value comes from the release's `gitleaks_8.30.1_checksums.txt`, and the downloaded tarball was re-hashed locally to confirm it. No third-party action is used.
 - Scans `--log-opts=<range>` with `--redact -v`:
   - `pull_request`: `base.sha..head.sha`
-  - `push`: `before..sha`; a new branch (all-zero `before`) scans all reachable history
+  - `push`: `before..sha`; a new branch (all-zero `before`) or a `before` missing from the clone (e.g. after a force-push, checked with `git cat-file -e`) scans all reachable history. The fallback was added in `0e9bedb` after the security-reviewer smoke run (#13) flagged it.
 - Event values reach the script through `env:`, never through inline `${{ }}` in `run:`. Permissions are the workflow-level `contents: read`.
 
 ## Pending (needs the lead to push)
