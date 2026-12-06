@@ -1,0 +1,69 @@
+$ npm run test:integration
+
+> cardwise@0.1.0 test:integration
+> vitest run -c vitest.integration.config.ts --reporter=verbose
+
+
+ RUN  v5.1.1 /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-4
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "cardwise_test", schema "public" at "localhost:5433"
+
+1 migration found in prisma/migrations
+
+
+No pending migrations to apply.
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > persists the card so a new Prisma client (a new session) still sees it 41ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > is idempotent: adding the same card twice keeps one row 12ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > rejects a card id that is not in the DB catalog ("cw-unknown") and writes nothing 5ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > rejects a card id that is not in the DB catalog ("") and writes nothing 3ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > rejects a card id that is not in the DB catalog ("CW-DINING-PLUS") and writes nothing 5ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > rejects a card id that is not in the DB catalog ("cw-dining-plus ") and writes nothing 4ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > rejects a card id that is not in the DB catalog ("<script>") and writes nothing 4ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > addWalletCard > accepts catalog cards that exist only in the database (not the HW4 static catalog) 6ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > removeWalletCard > persists the removal 15ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > removeWalletCard > treats removing a card that is not in the wallet as a successful no-op 10ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > listWalletCards > returns an empty list for a new user 4ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > listWalletCards > returns the catalog details the UI needs (name, annual fee, as-of date), sorted by name 14ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > IDOR: wallets are keyed by the authenticated user id (A01) > user B's add, remove, and list never see or change user A's wallet 19ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > IDOR: wallets are keyed by the authenticated user id (A01) > optimizes only over the authenticated user's own cards 10ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > invalid user id > returns INVALID_USER for a blank user id ("") from every operation 0ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > invalid user id > returns INVALID_USER for a blank user id ("   ") from every operation 0ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > invalid user id > returns INVALID_USER for a user id that does not exist, and writes nothing 5ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > ranks the user's wallet cards with DB catalog rates, in exact cents 12ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > reports every tied top card with a tie flag, independent of the order cards were added 30ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > returns EMPTY_WALLET when the user has no cards, so the UI can show guidance 3ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > returns INVALID_AMOUNT for 0 5ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > returns INVALID_AMOUNT for -5 5ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > returns INVALID_AMOUNT for NaN 5ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > returns INVALID_AMOUNT for Infinity 7ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > returns INVALID_AMOUNT for 1000000.01 6ms
+ ✓ src/lib/wallet/wallet-repository.int.test.ts > optimizeWallet > returns INVALID_CATEGORY for a category outside the allowlist 6ms
+ ✓ src/lib/catalog/catalog.int.test.ts > schema (migrations applied to an empty database) > creates the user, role, catalog, wallet, and bonus-tracker tables 6ms
+ ✓ src/lib/catalog/catalog.int.test.ts > schema (migrations applied to an empty database) > stores no payment-credential columns (A04) 6ms
+ ✓ src/lib/catalog/catalog.int.test.ts > seed > loads about ten curated cards 9ms
+ ✓ src/lib/catalog/catalog.int.test.ts > seed > is idempotent: seeding twice yields identical rows 55ms
+ ✓ src/lib/catalog/catalog.int.test.ts > getCatalogCards > returns every card with an `other` fallback rate and only known categories 2ms
+ ✓ src/lib/catalog/catalog.int.test.ts > getCatalogCards > covers dining, groceries, travel, and other across the catalog 2ms
+ ✓ src/lib/catalog/catalog.int.test.ts > getCatalogCards > keeps the three HW4 cards with identical IDs, names, and rates 1ms
+ ✓ src/lib/catalog/catalog.int.test.ts > getCatalogCards > returns integer-cent annual fees, an as-of date, and a disclaimer-ready issuer label 2ms
+ ✓ src/lib/catalog/catalog.int.test.ts > getCatalogCards > orders cards deterministically by name 9ms
+ ✓ src/lib/catalog/catalog.int.test.ts > getCatalogCards > feeds the unchanged pure optimizer (same result as the HW4 static catalog) 2ms
+
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  09:20:19
+   Duration  1.70s (tests 85%, import 11%, transform 3%, worker 1%)
+
+
+$ npm test
+
+ Test Files  4 passed (4)
+      Tests  119 passed (119)
+   Start at  09:20:21
+   Duration  115ms (import 35%, tests 31%, transform 25%, worker 9%)
+
+
+$ git diff --stat HEAD -- '*.test.ts'  (no test files changed)
