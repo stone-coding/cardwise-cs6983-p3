@@ -6,3 +6,15 @@ export type WalletError = "INVALID_USER" | "UNKNOWN_CARD" | "FORBIDDEN";
 export type WalletResult = { ok: true; wallet: Wallet } | { ok: false; error: WalletError };
 
 export type WalletCardIdsResult = { ok: true; cardIds: string[] } | { ok: false; error: WalletError };
+
+/** Wallet cards with the catalog details the UI shows (name, annual fee, as-of date), sorted by name. */
+export type WalletCardsResult =
+  | { ok: true; cards: import("@/lib/catalog/types").CatalogCard[] }
+  | { ok: false; error: WalletError };
+
+/** `category` is a raw string from the request; `optimizeRewards` checks it against the allowlist. */
+export type WalletOptimizeInput = { amount: number; category: string };
+
+export type WalletOptimizeResult =
+  | import("@/lib/rewards/types").OptimizerResult
+  | { ok: false; error: "INVALID_USER" };
