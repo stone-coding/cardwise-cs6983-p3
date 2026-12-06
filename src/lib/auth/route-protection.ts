@@ -18,3 +18,15 @@ export function protectedRouteDecision(pathname: string, hasSession: boolean): R
 export function hasSessionCookie(cookieNames: string[]): boolean {
   return cookieNames.some((name) => SESSION_COOKIES.includes(name));
 }
+
+/** Only same-site absolute paths survive; anything that could become protocol-relative falls back to "/". */
+export function safeCallbackUrl(value: string | undefined): string {
+  if (!value || !value.startsWith("/")) return "/";
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
+    return "/";
+  }
+  return /^\/[/\\]/.test(value) || /^\/[/\\]/.test(decoded) ? "/" : value;
+}

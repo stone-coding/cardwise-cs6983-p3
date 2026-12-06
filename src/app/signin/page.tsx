@@ -1,8 +1,9 @@
 import { signIn } from "@/auth";
+import { safeCallbackUrl } from "@/lib/auth/route-protection";
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
   const { callbackUrl } = await searchParams;
-  const redirectTo = callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/";
+  const redirectTo = safeCallbackUrl(callbackUrl);
   return (
     <main className="mx-auto max-w-sm p-6">
       <h1 className="text-2xl font-semibold">Sign in to CardWise</h1>
