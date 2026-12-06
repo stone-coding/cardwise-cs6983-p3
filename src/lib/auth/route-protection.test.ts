@@ -78,3 +78,9 @@ describe("safeCallbackUrl hardening (security-reviewer finding #4 on #3)", () =>
     expect(safeCallbackUrl("/optimizer?note=a%20b")).toBe("/optimizer?note=a%20b");
   });
 });
+
+describe("public legal pages (#48)", () => {
+  it.each(["/privacy", "/terms"])("never redirects %s to sign-in", (path) => {
+    expect(protectedRouteDecision(path, false)).toEqual({ action: "next" });
+  });
+});
