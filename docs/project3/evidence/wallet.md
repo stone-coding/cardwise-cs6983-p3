@@ -49,12 +49,14 @@ The tests create their own users with random `@test.invalid` emails and delete o
 ## Auth contract (#3 is not on this branch)
 Every function takes the **authenticated** user's id as `userId`. The server-side `requireUser()` guard from #3 supplies it, and it must never come from the client: no form field, query parameter, or action argument. Because every query is keyed by that id, a user can reach only their own `WalletCard` rows. This branch does not create `src/lib/auth/**` and does not add next-auth.
 
-## What remains for the lead (after #3 merges)
-1. **Server actions**, for example `src/app/wallet/actions.ts` with `"use server"`: `addCardAction(cardId: string)` and `removeCardAction(cardId: string)`. Each calls `const user = await requireUser()`, then `addWalletCard(getDb(), user.id, cardId)` or `removeWalletCard(...)`. Then call `revalidatePath("/wallet")` and `revalidatePath("/")`. Treat `cardId` as untrusted and check that it is a string; the repository checks it against the catalog allowlist.
-2. **`/wallet` page** (`src/app/wallet/page.tsx`, a server component): `requireUser()`, then `getCatalogCards(getDb())` and `listWalletCards(getDb(), user.id)`. Render `<WalletManager catalog={…} walletCardIds={cards.map(c => c.id)} onAdd={addCardAction} onRemove={removeCardAction} />`.
-3. **Optimizer page**: `requireUser()`, then `listWalletCards`, then `<RewardsOptimizer walletCards={cards} />`. An empty wallet shows guidance that links to `/wallet`. Without props, the component still falls back to the HW4 static catalog. Remove that fallback once the page requires sign-in. If you want the computation on the server, `optimizeWallet(getDb(), user.id, { amount: parseAmount(text) ?? NaN, category })` returns the same result objects.
-4. Handle an `INVALID_USER` result (for example a deleted user with a stale session) by redirecting to sign-in.
-5. A Playwright E2E flow (add a card, reload, see it, optimize) belongs to the E2E issue.
+## Wiring (done by the lead after #3)
+- `709246b` merges `feat/3-auth`. `b211161` fixes an auth guard evaluation-order bug that the wiring exposed.
+- `921e034` adds the server actions `addCardAction` and `removeCardAction` (`src/app/wallet/actions.ts`). The user id comes only from `authorizeRequest("USER")`. A non-string `cardId` is rejected, and the repository checks the catalog allowlist.
+- It also adds the `/wallet` and `/optimizer` server pages behind `requireUser()`, each with `loading.tsx` and `error.tsx`. An `INVALID_USER` result redirects to sign-in. The empty wallet shows a link to `/wallet`. The HW4 static-catalog fallback was removed from `RewardsOptimizer`.
+- After wiring: unit 144/144, integration 47/47, `npm run build` passes.
 
-## Not verified here
-- The UI components are type-checked and built (`npm run build`), but no route renders `WalletManager` until the lead wires `/wallet`. A manual browser check is still pending.
+## Manual verification
+Passed on 2026-12-06 at 09:46 PST (Haomiao): sign-in; adding two cards that persist after a refresh; a $100 dining estimate (Dining Plus $4.00, Everyday Cash $3.00, recommends Dining Plus); sign-out then redirect. See [`manual-verification-2026-12-06.md`](manual-verification-2026-12-06.md).
+
+## Still out of scope here
+- A Playwright E2E flow (add a card, reload, optimize) belongs to #24.
