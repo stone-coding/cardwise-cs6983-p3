@@ -10,7 +10,7 @@ _Last updated: 2026-12-06 (Sprint 1)._
 |---|---|
 | Repository | https://github.com/stone-coding/cardwise-cs6983-p3 |
 | Production app | https://cardwise-cs6983-p3.vercel.app (migrated and seeded on the #44 merge, [`evidence/deployment.md` §6](evidence/deployment.md); full production criteria in #26) |
-| Vercel preview | PR #44 previews; [`evidence/deployment.md`](evidence/deployment.md) (Neon preview branch, manual check) |
+| Vercel preview | PR #44 previews and fresh preview `dpl_FVwN…`; [`evidence/deployment.md`](evidence/deployment.md) §4 and §7 (Neon preview branches, write-isolation test) |
 | Blog post | _pending (#29)_ |
 | Video demo | _pending (#30)_ |
 | CI workflow runs | https://github.com/stone-coding/cardwise-cs6983-p3/actions |
@@ -41,7 +41,7 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | TDD feature 2: Card Comparison | PR for #5 | _pending (Togzhan)_ |
 | TDD feature 3: CPP Calculator (pure logic) | PR #32 (Togzhan): `5807a3b` → `c7f9a97`, `03ee9e4` → `0eebb0d` → `496e341`, `5bd659f` → `6ee27fa` → `e5bf4c3` | Logic merged; #6 UI open |
 | TDD features 4–5 | #21 slice `6c881ed` → `85b1905` → `9b86e2f` on `feat/21-annual-fee-analyzer` (unmerged); #20 | _pending_ |
-| Unit + integration tests | 173 unit and 51 integration tests on `main`. Integration runs against Postgres in the CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) | Exists |
+| Unit + integration tests | 203 unit and 70 integration tests on `main`. Integration runs against Postgres in the CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) | Exists |
 | Coverage | `coverage` artifact uploaded by CI ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662)). Unit coverage on `main` is **46.66% lines** (2026-12-06), below the 70% target | _gate pending (#23)_ |
 | Playwright E2E | CI run link | _pending (#24)_ |
 
@@ -56,7 +56,7 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | Gitleaks pre-commit + CI | [`evidence/security-gates.md`](evidence/security-gates.md). CI block: [PR #40 run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681793083) (`generic-api-key`, redacted; demo closed) | Exists (#16 closed) |
 | npm audit gate | CI `audit` job (`--audit-level=high`) | Exists |
 | Security sub-agent output | PR comments on #41, #42, #43 (see above); #47 run in [`agents-runs/security-review-issue-47.md`](evidence/agents-runs/security-review-issue-47.md) | Exists |
-| Google + GitHub OAuth, account-conflict policy (#47) | [`evidence/google-oauth.md`](evidence/google-oauth.md) | Code, tests and security review done; manual verification pending |
+| Google + GitHub OAuth, account-conflict policy (#47) | [`evidence/google-oauth.md`](evidence/google-oauth.md) | Merged (PR #50, #47 closed). Verified locally, in production, after a redeploy, and on a fresh Preview; intermittent conflict documented with its uncertainty. Auth frozen |
 | Security DoD | [`DEFINITION_OF_DONE.md` §3](DEFINITION_OF_DONE.md) | Applied on PRs #41–#43 |
 | Manual sign-in / wallet verification | [`evidence/manual-verification-2026-12-06.md`](evidence/manual-verification-2026-12-06.md) + [screenshots](evidence/manual/) | Exists (Haomiao, local, 2026-12-06) |
 

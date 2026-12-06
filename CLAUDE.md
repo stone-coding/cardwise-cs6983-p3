@@ -54,7 +54,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test (+ coverage artifact)
 - Tailwind CSS 4 via `@tailwindcss/postcss` (`@import "tailwindcss"` in `src/app/globals.css`; there is no `tailwind.config`)
 - Vitest 5 (node environment): unit tests `src/**/*.test.ts`; integration tests `src/**/*.int.test.ts` (separate config, real Postgres)
 - PostgreSQL + Prisma 7.10 (`prisma-client` generator, `@prisma/adapter-pg`, config in `prisma.config.ts`; Prisma 7 does not auto-load `.env`). Neon in deployed environments.
-- Auth.js v5 (`next-auth@5.0.0-beta.32`) with exactly two providers, Google then GitHub (`src/lib/auth/providers.ts`), a role-safe Prisma adapter (`src/lib/auth/adapter.ts`), and database sessions (`src/auth.ts`). No passwords, magic links or other providers: the auth scope is frozen.
+- Auth.js v5 (`next-auth@5.0.0-beta.32`) with exactly two providers, Google then GitHub (`src/lib/auth/providers.ts`), a role-safe Prisma adapter (`src/lib/auth/adapter.ts`), and database sessions (`src/auth.ts`). No passwords, magic links or other providers. **The authentication module is frozen** (owner decision, 2026-12-06, #47): don't add auth features or change auth behaviour without a new owner-approved issue. A known, documented limitation: an active session for another user makes Auth.js show the `OAuthAccountNotLinked` message (see `docs/project3/evidence/google-oauth.md`).
 - ESLint 9 (`eslint-config-next`) + Prettier 3; GitHub Actions CI; Gitleaks.
 - Planned next: Playwright, Vercel (preview + production).
 
