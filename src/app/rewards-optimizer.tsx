@@ -71,7 +71,11 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-5" noValidate>
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-lg border border-slate-200 bg-white p-5"
+        noValidate
+      >
         <div>
           <label htmlFor="amount" className="block text-sm font-medium">
             Purchase amount (USD)
@@ -112,14 +116,21 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
           <div className="mt-2 space-y-1">
             {walletCards.map((card) => (
               <label key={card.id} className="flex items-center gap-2">
-                <input type="checkbox" checked={wallet.includes(card.id)} onChange={() => toggleCard(card.id)} />
+                <input
+                  type="checkbox"
+                  checked={wallet.includes(card.id)}
+                  onChange={() => toggleCard(card.id)}
+                />
                 {card.name}
               </label>
             ))}
           </div>
         </fieldset>
 
-        <button type="submit" className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700">
+        <button
+          type="submit"
+          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
+        >
           Find best card
         </button>
       </form>
@@ -136,13 +147,13 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
             <p className="rounded-md bg-emerald-50 p-3 text-emerald-900">
               {result.isTie ? (
                 <>
-                  <strong>Tie:</strong> {result.best.map((c) => c.cardName).join(" and ")} each earn an estimated{" "}
-                  {formatCents(result.best[0].rewardCents)}.
+                  <strong>Tie:</strong> {result.best.map((c) => c.cardName).join(" and ")} each earn
+                  an estimated {formatCents(result.best[0].rewardCents)}.
                 </>
               ) : (
                 <>
-                  <strong>Use {result.best[0].cardName}</strong>: estimated {formatCents(result.best[0].rewardCents)} in
-                  rewards.
+                  <strong>Use {result.best[0].cardName}</strong>: estimated{" "}
+                  {formatCents(result.best[0].rewardCents)} in rewards.
                 </>
               )}
             </p>
@@ -169,8 +180,8 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
       </section>
 
       <p className="text-xs text-slate-500">
-        Estimates only. Card names are fictional and rates are simplified and illustrative (no caps, activation, or
-        merchant-category nuances). Not financial advice.
+        Estimates only. Card names are fictional and rates are simplified and illustrative (no caps,
+        activation, or merchant-category nuances). Not financial advice.
       </p>
     </div>
   );

@@ -1,0 +1,9 @@
+$ npm test
+ Test Files  4 passed (4)
+      Tests  100 passed (100)
+$ npm run test:integration
+Applying migration `20261206180000_check_constraints`
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+ Test Files  1 passed (1)
+      Tests  14 passed (14)

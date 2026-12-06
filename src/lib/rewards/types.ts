@@ -22,7 +22,8 @@ export type OptimizerInput = {
   walletCardIds: string[];
 };
 
-export type OptimizerError = "INVALID_AMOUNT" | "EMPTY_WALLET" | "UNKNOWN_CARD" | "INVALID_CATEGORY";
+export type OptimizerError =
+  "INVALID_AMOUNT" | "EMPTY_WALLET" | "UNKNOWN_CARD" | "INVALID_CATEGORY";
 
 export type OptimizerResult =
   | { ok: true; results: CardReward[]; best: CardReward[]; isTie: boolean }

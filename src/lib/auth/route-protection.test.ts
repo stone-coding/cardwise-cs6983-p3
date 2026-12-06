@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { hasSessionCookie, protectedRouteDecision, safeCallbackUrl } from "@/lib/auth/route-protection";
+import {
+  hasSessionCookie,
+  protectedRouteDecision,
+  safeCallbackUrl,
+} from "@/lib/auth/route-protection";
 
 describe("protectedRouteDecision (optimistic proxy check)", () => {
   it.each(["/wallet", "/wallet/edit", "/optimizer", "/admin", "/admin/cards"])(
@@ -37,9 +41,12 @@ describe("hasSessionCookie", () => {
 });
 
 describe("safeCallbackUrl (no open redirects after sign-in)", () => {
-  it.each(["/wallet", "/optimizer?category=dining", "/admin/cards"])("keeps same-site path %s", (url) => {
-    expect(safeCallbackUrl(url)).toBe(url);
-  });
+  it.each(["/wallet", "/optimizer?category=dining", "/admin/cards"])(
+    "keeps same-site path %s",
+    (url) => {
+      expect(safeCallbackUrl(url)).toBe(url);
+    },
+  );
 
   it.each([
     undefined,
@@ -52,5 +59,22 @@ describe("safeCallbackUrl (no open redirects after sign-in)", () => {
     "/%2F%2Fevil.example",
   ])("falls back to / for %s", (url) => {
     expect(safeCallbackUrl(url)).toBe("/");
+  });
+});
+
+describe("safeCallbackUrl hardening (security-reviewer finding #4 on #3)", () => {
+  it.each([
+    ["/%252F%252Fevil.example", "double-encoded //"],
+    ["/%255C%255Cevil.example", "double-encoded \\\\"],
+    ["/\t/evil.example", "tab that browsers strip into //"],
+    ["/\n/evil.example", "newline"],
+    ["/ /evil.example", "space"],
+    ["/%09/evil.example", "encoded tab"],
+  ])("rejects %s (%s)", (...[url]) => {
+    expect(safeCallbackUrl(url)).toBe("/");
+  });
+
+  it("still keeps an ordinary encoded query value", () => {
+    expect(safeCallbackUrl("/optimizer?note=a%20b")).toBe("/optimizer?note=a%20b");
   });
 });
