@@ -1,0 +1,16 @@
+$ npx vitest run src/lib/auth/route-protection.test.ts
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl (no open redirects after sign-in) > falls back to / for javascript:alert(1)
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl (no open redirects after sign-in) > falls back to / for /%2F%2Fevil.example
+TypeError: safeCallbackUrl is not a function
+ ❯ src/lib/auth/route-protection.test.ts:54:12
+     52|     "/%2F%2Fevil.example",
+     53|   ])("falls back to / for %s", (url) => {
+     54|     expect(safeCallbackUrl(url)).toBe("/");
+       |            ^
+     55|   });
+     56| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  11 failed | 14 passed (25)
+   Start at  09:20:15
+   Duration  148ms (transform 45%, import 26%, tests 22%, worker 7%)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasSessionCookie, protectedRouteDecision } from "@/lib/auth/route-protection";
+import { hasSessionCookie, protectedRouteDecision, safeCallbackUrl } from "@/lib/auth/route-protection";
 
 describe("protectedRouteDecision (optimistic proxy check)", () => {
   it.each(["/wallet", "/wallet/edit", "/optimizer", "/admin", "/admin/cards"])(
@@ -33,5 +33,24 @@ describe("hasSessionCookie", () => {
   it("ignores unrelated or empty cookies", () => {
     expect(hasSessionCookie([])).toBe(false);
     expect(hasSessionCookie(["authjs.csrf-token", "theme"])).toBe(false);
+  });
+});
+
+describe("safeCallbackUrl (no open redirects after sign-in)", () => {
+  it.each(["/wallet", "/optimizer?category=dining", "/admin/cards"])("keeps same-site path %s", (url) => {
+    expect(safeCallbackUrl(url)).toBe(url);
+  });
+
+  it.each([
+    undefined,
+    "",
+    "wallet",
+    "//evil.example",
+    "/\\evil.example",
+    "https://evil.example/wallet",
+    "javascript:alert(1)",
+    "/%2F%2Fevil.example",
+  ])("falls back to / for %s", (url) => {
+    expect(safeCallbackUrl(url)).toBe("/");
   });
 });
