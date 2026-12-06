@@ -19,7 +19,7 @@ Approved by the owner on 2026-12-06 as a Sprint 1 enhancement to #3, because Car
 | RED | `a6534cb` | [01-red.txt](google-oauth/01-red.txt) (modules missing) |
 | GREEN | `ad68f73` | [02-green.txt](google-oauth/02-green.txt): unit 196, integration 65 |
 | REFACTOR | `0a77289` | [03-refactor.txt](google-oauth/03-refactor.txt) |
-| RED (security review) | see the PR | [04-red-security-review.txt](google-oauth/04-red-security-review.txt): 10 failing |
+| RED (security review) | `ae2118a` | [04-red-security-review.txt](google-oauth/04-red-security-review.txt): 10 failing |
 | GREEN (security review) | `f0a8dd9` | [05-green-security-review.txt](google-oauth/05-green-security-review.txt): unit 201, integration 70 |
 
 ## Security-reviewer run and triage
