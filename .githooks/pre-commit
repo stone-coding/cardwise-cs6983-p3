@@ -1,0 +1,23 @@
+#!/bin/sh
+# CardWise pre-commit hook (#16): block commits that stage secrets.
+# Enabled by `npm install` (package.json "prepare" sets core.hooksPath=.githooks)
+# or manually: git config core.hooksPath .githooks
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so the secret scan cannot run." >&2
+  echo "  Install it:  brew install gitleaks   (macOS)" >&2
+  echo "  Other OSes:  https://github.com/gitleaks/gitleaks#installing" >&2
+  echo "Commit aborted. Do not bypass with --no-verify." >&2
+  exit 1
+fi
+
+# Scan only the staged changes; --redact keeps secret values out of the output.
+# The repo's .gitleaks.toml (extends the default ruleset) is picked up automatically.
+if ! gitleaks git --pre-commit --staged --redact --no-banner -v; then
+  echo "" >&2
+  echo "pre-commit: gitleaks found a potential secret in the staged changes. Commit blocked." >&2
+  echo "  Remove the secret (use .env, which is gitignored) and re-stage." >&2
+  echo "  If it is a confirmed false positive, discuss an allowlist entry in .gitleaks.toml in the PR." >&2
+  exit 1
+fi
