@@ -85,5 +85,7 @@ npx vitest run -t "tie"                             # run tests whose name match
 ## Claude Code workflow & context management
 
 - Permissions: `.claude/settings.json` (shared, committed) allowlists test, build, and read-only Git commands. It denies reading `.env*`, `git push`, `rm -rf`, and network fetch tools. Personal overrides belong in `.claude/settings.local.json` (not committed).
+- Skills: `/add-feature <issue#>` (`.claude/skills/add-feature/SKILL.md`) runs the full issue → TDD commits → PR-ready summary workflow. It is user-invoked only.
+- MCP: the GitHub MCP server is shared through `.mcp.json`. The token comes from the `GITHUB_PAT` environment variable, never a file. Setup: `docs/project3/evidence/mcp.md`. Read issues with `mcp__github__issue_read`; ask before any GitHub write action.
 - Workflow for each feature: **Explore** (Glob, Grep, Read) → **Plan** (Plan Mode, acceptance criteria) → **Implement** (TDD) → **Commit**.
 - Context management strategy: see `docs/hw4/CONTEXT_MANAGEMENT.md`. In short, run `/compact` at phase boundaries, run `/clear` between unrelated tasks, and run `claude --continue` to resume the last session.
