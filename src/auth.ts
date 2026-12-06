@@ -1,5 +1,5 @@
 import NextAuth from "next-auth";
-import { checkOAuthSignIn } from "@/lib/auth/account-policy";
+import { checkOAuthSignIn, toSignInAttempt } from "@/lib/auth/account-policy";
 import { createAuthAdapter } from "@/lib/auth/adapter";
 import { buildOAuthProviders } from "@/lib/auth/providers";
 import { getDb } from "@/lib/db";
@@ -18,13 +18,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   callbacks: {
     async signIn({ user, account, profile }) {
       if (!account) return false;
-      const decision = await checkOAuthSignIn(getDb(), {
-        provider: account.provider,
-        providerAccountId: account.providerAccountId,
-        email: user.email,
-        emailVerified:
-          typeof profile?.email_verified === "boolean" ? profile.email_verified : undefined,
-      });
+      const decision = await checkOAuthSignIn(getDb(), toSignInAttempt(user, account, profile));
       return decision.ok ? true : `/signin?error=${decision.error}`;
     },
     session({ session, user }) {

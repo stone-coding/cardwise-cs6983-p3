@@ -9,6 +9,21 @@ export type OAuthSignInAttempt = {
   emailVerified?: boolean;
 };
 
+/** Maps the Auth.js `signIn` callback arguments to the attempt checked below. */
+export function toSignInAttempt(
+  user: { email?: string | null },
+  account: { provider: string; providerAccountId: string },
+  profile?: { email_verified?: unknown } | null,
+): OAuthSignInAttempt {
+  return {
+    provider: account.provider,
+    providerAccountId: account.providerAccountId,
+    email: user.email,
+    emailVerified:
+      typeof profile?.email_verified === "boolean" ? profile.email_verified : undefined,
+  };
+}
+
 export type OAuthSignInError = "OAuthAccountNotLinked" | "EmailNotVerified" | "AccessDenied";
 export type OAuthSignInDecision = { ok: true } | { ok: false; error: OAuthSignInError };
 
