@@ -3,26 +3,29 @@ import { ratesToRows } from "./rates";
 import { CATALOG_SEED } from "./seed-data";
 import type { CatalogCard } from "./types";
 
-/** Idempotent: upserts every card and replaces its rate rows, so running it twice changes nothing. */
+/**
+ * Idempotent, insert-only bootstrap: creates any missing curated card with its rates and
+ * never touches existing cards. The seed runs on every deploy (`vercel-build`), so admin
+ * catalog edits (#22) must survive it.
+ */
 export async function seedCatalog(db: Db, cards: CatalogCard[] = CATALOG_SEED): Promise<void> {
   for (const card of cards) {
-    const data = {
-      name: card.name,
-      issuer: card.issuer,
-      annualFeeCents: card.annualFeeCents,
-      welcomeBonus: card.welcomeBonus,
-      benefits: card.benefits,
-      asOfDate: new Date(`${card.asOfDate}T00:00:00Z`),
-    };
-    const rates = ratesToRows(card.rates);
-    await db.$transaction([
-      db.cardProduct.upsert({
-        where: { id: card.id },
-        create: { id: card.id, ...data },
-        update: data,
-      }),
-      db.cardRewardRate.deleteMany({ where: { cardId: card.id } }),
-      db.cardRewardRate.createMany({ data: rates.map((r) => ({ cardId: card.id, ...r })) }),
-    ]);
+    const existing = await db.cardProduct.findUnique({
+      where: { id: card.id },
+      select: { id: true },
+    });
+    if (existing) continue;
+    await db.cardProduct.create({
+      data: {
+        id: card.id,
+        name: card.name,
+        issuer: card.issuer,
+        annualFeeCents: card.annualFeeCents,
+        welcomeBonus: card.welcomeBonus,
+        benefits: card.benefits,
+        asOfDate: new Date(`${card.asOfDate}T00:00:00Z`),
+        rewardRates: { create: ratesToRows(card.rates) },
+      },
+    });
   }
 }

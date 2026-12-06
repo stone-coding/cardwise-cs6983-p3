@@ -14,7 +14,7 @@ describe("assertSafeTestDatabaseUrl (integration setup guard)", () => {
     ["postgresql://u:p@localhost:5433/cardwise_dev", "not a _test database"],
     ["postgresql://u:p@db.example.neon.tech/cardwise_test", "remote host"],
     ["postgresql://u:p@localhost.evil.example/cardwise_test", "look-alike host"],
-  ])("rejects %s (%s)", (url) => {
+  ])("rejects %s (%s)", (...[url]) => {
     expect(() => assertSafeTestDatabaseUrl(url)).toThrow();
   });
 });
