@@ -149,7 +149,7 @@ GitHub Issue
 | Togzhan's GitHub username; add as collaborator (Write) | Togzhan → Haomiao | 11-26 | #14, assignments, branch protection |
 | Team approves sprint dates and owners | Both | 11-25 meeting | All assignments |
 | Individual HW5 submissions (own skill, MCP demo, evidence, retrospective) | Each partner | 12-07 02:59 | Not a P3 dependency (#11 reminder) |
-| Supply the course definition of C.L.E.A.R. (W12 materials) | Either | Before first PR | #13, #14, PR template |
+| Supply the course definition of C.L.E.A.R. (Week 11 lecture "Claude Code Extensibility"). Done: see DoD §4 | Either | Before first PR | #13, #14, PR template |
 | Neon (or other Postgres) account; preview and prod databases | Haomiao | 11-28 | #2, #17 |
 | Vercel account/project linked to repo; env vars | Haomiao | 11-30 | #17, #26 |
 | GitHub Actions secrets: `DATABASE_URL` (test), `AUTH_SECRET`, `ANTHROPIC_API_KEY` (AI review), Vercel token/org/project IDs (if deploying via Actions) | Haomiao | 12-01 / 12-08 | #15, #23–#26 |
@@ -171,7 +171,7 @@ GitHub Issue
 | Short Sprint 2 (9 days) with all CI/CD and deliverables | Missed stages or video | Pull CI stages 1–3 and 5 plus preview into Sprint 1; feature freeze 12-13 |
 | AI review / deploy secrets unavailable | Stages 6–8 not green | Request keys in Sprint 1; fall back to `claude -p` with a personal key |
 | Individual HW5 deadline (12-07) competes with Sprint 1 time | Sprint 1 slips | Each partner's HW5 skill and MCP are the same assets P3 needs (#8–#10), so building them on real Sprint 1 tasks serves both, while HW5 evidence stays in individual folders |
-| Undefined C.L.E.A.R. expansion | Reviews don't match course rubric | Get the definition from course materials before the first PR |
+| Undefined C.L.E.A.R. expansion | Reviews don't match course rubric | Resolved: definition from the Week 11 lecture is in DoD §4 |
 | Catalog accuracy (real card names) | Misleading info | As-of dates, "estimate" labels, simplified-rules disclaimer, team decision on real vs fictional names |
 
 ## 10. Bonus (only after required rubric items are secure)

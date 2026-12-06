@@ -31,15 +31,17 @@ An issue or PR is **Done** only when every applicable box is true **and backed b
 - [ ] The `security-reviewer` sub-agent (or a SAST tool) has run on the diff, and its findings are fixed or justified in the PR.
 
 ## 4. C.L.E.A.R. review framework
-> **REQUIRES HUMAN ACTION:** paste the course's official C.L.E.A.R. definition here (W12 materials). The repository does not contain it, and nothing here guesses what the letters stand for.
+A structured approach to reviewing AI-generated code.
 
-| Letter | Course definition (paste verbatim) | What reviewers check in CardWise |
+**Source:** CS 6983 Week 11 lecture "Claude Code Extensibility" (John Alexis Guerra Gómez), section "Code Review for AI-Generated Code".
+
+| Letter | What to check | AI-specific risk |
 |---|---|---|
-| C | _TBD from course materials_ | _TBD_ |
-| L | _TBD_ | _TBD_ |
-| E | _TBD_ | _TBD_ |
-| A | _TBD_ | _TBD_ |
-| R | _TBD_ | _TBD_ |
+| **C — Context** | Does the code fit the project's architecture and conventions? Does it use the right patterns? | AI may invent its own conventions. |
+| **L — Logic** | Is the business logic correct? Are edge cases and error handling covered? | AI often handles only the happy path. |
+| **E — Evidence** | Do tests exist, and do they really verify the behavior? | AI writes tests that pass but don't actually verify behavior. |
+| **A — Architecture** | Does it follow established patterns? Are any new dependencies added? | AI adds unnecessary libraries. |
+| **R — Risk** | Security issues (SQL injection, XSS, auth checks), performance concerns, data exposure. | AI-generated code has more security issues than human-written code (the lecture cites ~1.57x). |
 
 ## 5. AI disclosure (every PR)
 - Estimated % AI-generated code, as an honest estimate.

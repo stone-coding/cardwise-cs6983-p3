@@ -48,7 +48,7 @@ Excellent: rich CLAUDE.md with @imports and git evolution; 2+ iterated skills wi
 | Custom sub-agent(s) in `.claude/agents/` with execution evidence | #13 | 1 | Togzhan | Agent files + output on real PRs | PLANNED | |
 | ≥2 features developed in parallel in worktrees | #7 | 1 | Togzhan (+ Haomiao) | `git worktree list`, overlapping branch history | PLANNED | |
 | ≥2 PRs with writer/reviewer pattern | #14 | 1–2 | Both | PR links | PLANNED | |
-| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both | PR comments | BLOCKED (course C.L.E.A.R. definition not in repo) | |
+| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both | PR comments | PLANNED (definition in DoD §4, from Week 11 lecture) | |
 | AI disclosure metadata in PRs | #14, PR template | 1–2 | Both | PR bodies | IN PROGRESS | `.github/pull_request_template.md` (template only) |
 
 ## C. Testing & TDD — 30 pts
@@ -96,7 +96,7 @@ Excellent: 2+ sprints with planning + retrospectives; branch-per-issue with PR r
 | ≥3 async standups/sprint/partner (≥12 total) | #1, #19 | 1–2 | Both | `STANDUPS.md` | REQUIRES HUMAN ACTION | |
 | GitHub Issues with testable acceptance criteria | — | — | Both | Issues #1–#31 | IN PROGRESS | [Issues](https://github.com/stone-coding/cardwise-cs6983-p3/issues) (created; to be confirmed at planning) |
 | Branch-per-issue with partner PR reviews | #14 | 1–2 | Both | PR history | BLOCKED (Togzhan collaborator access) | |
-| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | PR comments | BLOCKED (C.L.E.A.R. definition) | |
+| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | PR comments | PLANNED (C.L.E.A.R. definition in DoD §4) | |
 | Balanced contributions | all | 1–2 | Both | `git shortlog -sn`, PR counts | PLANNED | |
 
 ## F. Documentation & Demo — 15 pts
