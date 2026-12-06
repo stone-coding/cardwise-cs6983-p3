@@ -26,14 +26,34 @@ export function hasSessionCookie(cookieNames: string[]): boolean {
   return cookieNames.some((name) => SESSION_COOKIES.includes(name));
 }
 
-/** Only same-site absolute paths survive; anything that could become protocol-relative falls back to "/". */
+const MAX_DECODE_PASSES = 3;
+// Browsers strip or reinterpret these (e.g. "/\t/x" -> "//x"). Raw input may contain no whitespace;
+// decoded forms may contain spaces (a legitimate "%20") but never control characters.
+const RAW_UNSAFE = /[\s\x00-\x1f\x7f]/;
+const DECODED_UNSAFE = /[\x00-\x1f\x7f]/;
+const PROTOCOL_RELATIVE = /^\/[/\\]/;
+
+/**
+ * Only same-site absolute paths survive; anything that could become protocol-relative,
+ * at any decoding depth, falls back to "/".
+ */
 export function safeCallbackUrl(value: string | undefined): string {
-  if (!value || !value.startsWith("/")) return "/";
-  let decoded: string;
-  try {
-    decoded = decodeURIComponent(value);
-  } catch {
-    return "/";
+  if (!value || !value.startsWith("/") || RAW_UNSAFE.test(value)) return "/";
+  let current = value;
+  for (let pass = 0; pass <= MAX_DECODE_PASSES; pass++) {
+    if (DECODED_UNSAFE.test(current) || PROTOCOL_RELATIVE.test(current)) return "/";
+    let next: string;
+    try {
+      next = decodeURIComponent(current);
+    } catch {
+      return "/";
+    }
+    if (next === current) break;
+    if (pass === MAX_DECODE_PASSES) return "/"; // still changing: suspiciously deep encoding
+    current = next;
   }
-  return /^\/[/\\]/.test(value) || /^\/[/\\]/.test(decoded) ? "/" : value;
+  // Final belt-and-braces check: resolving against a dummy origin must stay on that origin.
+  return new URL(value, "http://cardwise.invalid").origin === "http://cardwise.invalid"
+    ? value
+    : "/";
 }
