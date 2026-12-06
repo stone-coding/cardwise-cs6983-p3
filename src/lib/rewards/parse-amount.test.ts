@@ -12,10 +12,21 @@ describe("parseAmount (AC7)", () => {
     expect(parseAmount(input)).toBe(expected);
   });
 
-  it.each(["", "   ", "abc", "1e3", "-5", "+5", "12.345", "0x10", "1,000", "12.", ".5", "Infinity", "NaN"])(
-    "rejects %j",
-    (input) => {
-      expect(parseAmount(input)).toBeNull();
-    },
-  );
+  it.each([
+    "",
+    "   ",
+    "abc",
+    "1e3",
+    "-5",
+    "+5",
+    "12.345",
+    "0x10",
+    "1,000",
+    "12.",
+    ".5",
+    "Infinity",
+    "NaN",
+  ])("rejects %j", (input) => {
+    expect(parseAmount(input)).toBeNull();
+  });
 });
