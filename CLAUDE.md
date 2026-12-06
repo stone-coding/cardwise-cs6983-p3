@@ -46,13 +46,15 @@ npm run test:integration # *.int.test.ts against the *_test DB (TEST_DATABASE_UR
 - Tailwind CSS 4 via `@tailwindcss/postcss` (`@import "tailwindcss"` in `src/app/globals.css`; there is no `tailwind.config`)
 - Vitest 5 (node environment): unit tests `src/**/*.test.ts`; integration tests `src/**/*.int.test.ts` (separate config, real Postgres)
 - PostgreSQL + Prisma 7.10 (`prisma-client` generator, `@prisma/adapter-pg`, config in `prisma.config.ts`; Prisma 7 does not auto-load `.env`). Neon in deployed environments.
-- Planned next: Auth.js, Playwright, Vercel.
+- Auth.js v5 (`next-auth@5.0.0-beta.32`) with the GitHub provider, Prisma adapter, and database sessions (`src/auth.ts`).
+- Planned next: Playwright, Vercel.
 
 ## Architecture decisions
 
 - **Pure domain logic in `src/lib/`.** Reward math lives in `src/lib/rewards/` as framework-free, deterministic functions with no I/O. UI and future API routes call into these functions and never duplicate the math.
 - **Catalog in the database, read through a repository.** `getCatalogCards()` (`src/lib/catalog/repository.ts`) returns the HW4 `CardProduct` shape plus metadata (`CatalogCard`), so the pure calculators take it unchanged. Rates are stored as integer basis points. The seed (`src/lib/catalog/seed-data.ts`, 10 fictional cards, as-of dated) is idempotent. `src/lib/rewards/catalog.ts` stays as the fixture for the HW4 unit tests.
 - **DB access only via `src/lib/db.ts`** (`getDb()` lazy singleton; `createPrismaClient(url)` for tests and scripts) and Prisma's parameterized queries. Raw SQL only as tagged templates, never string-built (A03). The generated client in `src/generated/` is gitignored.
+- **Authorization lives in a server-side Data Access Layer (A01).** Every protected page calls `requireUser()` / `requireAdmin()`, and every server action or route handler calls `authorizeRequest()` (`src/lib/auth/guards.ts`). Roles are read from the DB on every call (`authorize()`), never trusted from the client or the session payload. Per-user rows go through `assertOwner()`, and admins get no access to other users' wallets. `src/proxy.ts` (Next 16's renamed middleware) only does an optimistic cookie-presence redirect and is never the authorization check. Non-admins get a real 403 via `forbidden()` (`experimental.authInterrupts`).
 - **Integration tests never reset databases.** Global setup runs `prisma migrate deploy` against a DB whose name ends in `_test`; tests use unique keys and the idempotent seed. Prisma blocks AI-invoked `migrate reset`; leave that to the human.
 - **Money in integer cents.** Convert dollar input to cents once at the boundary; compute rewards in cents; format only for display. Never compare floating-point dollar amounts.
 - **Result objects, not exceptions, for user input errors.** The optimizer returns `{ ok: false, error: <code> }` for invalid amounts, empty wallets, unknown cards, or unknown categories. The UI maps codes to messages.
@@ -91,7 +93,8 @@ npm run test:integration # *.int.test.ts against the *_test DB (TEST_DATABASE_UR
 - **A04 Insecure design:** never collect card numbers (PAN), CVV, bank credentials, or SSNs. That data must not enter forms, logs, or the database.
 - **A05 Misconfiguration / secrets:** secrets live only in `.env` (gitignored). Only `.env.example` with placeholders is tracked. Never read or print `.env*` contents.
 - **A06 Vulnerable components:** use exact-pinned dependencies, and run `npm audit` after any dependency change.
-- **A01 Broken access control (P3):** enforce per-user wallet ownership and admin-only catalog edits on the server, never only in the UI.
+- **A01 Broken access control:** enforce per-user wallet ownership and admin-only catalog edits on the server with the guards above, never only in the UI. Every protected resource needs denial tests (anonymous, USER-on-admin, cross-user).
+- **A07 Identification & authentication failures:** use Auth.js defaults (secure, httpOnly cookies; CSRF on sign-in) and keep `AUTH_SECRET` in the environment only. Sign-in callback URLs go through `safeCallbackUrl()` (no open redirects).
 - **XSS:** render through React's escaping only; no `dangerouslySetInnerHTML`.
 
 ## Claude Code workflow & context management
