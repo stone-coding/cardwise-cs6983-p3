@@ -9,7 +9,7 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | What | URL |
 |---|---|
 | Repository | https://github.com/stone-coding/cardwise-cs6983-p3 |
-| Production app | https://cardwise-cs6983-p3.vercel.app (Sprint 1 build; full production criteria in #26) |
+| Production app | https://cardwise-cs6983-p3.vercel.app (migrated and seeded on the #44 merge, [`evidence/deployment.md` §6](evidence/deployment.md); full production criteria in #26) |
 | Vercel preview | PR #44 previews; [`evidence/deployment.md`](evidence/deployment.md) (Neon preview branch, manual check) |
 | Blog post | _pending (#29)_ |
 | Video demo | _pending (#30)_ |
@@ -55,7 +55,8 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | Run with all 8 stages green | run link + screenshot | _pending (#24, #25, #17, #26)_ |
 | Gitleaks pre-commit + CI | [`evidence/security-gates.md`](evidence/security-gates.md). CI block: [PR #40 run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681793083) (`generic-api-key`, redacted; demo closed) | Exists (#16 closed) |
 | npm audit gate | CI `audit` job (`--audit-level=high`) | Exists |
-| Security sub-agent output | PR comments on #41, #42, #43 (see above) | Exists |
+| Security sub-agent output | PR comments on #41, #42, #43 (see above); #47 run in [`agents-runs/security-review-issue-47.md`](evidence/agents-runs/security-review-issue-47.md) | Exists |
+| Google + GitHub OAuth, account-conflict policy (#47) | [`evidence/google-oauth.md`](evidence/google-oauth.md) | Code, tests and security review done; manual verification pending |
 | Security DoD | [`DEFINITION_OF_DONE.md` §3](DEFINITION_OF_DONE.md) | Applied on PRs #41–#43 |
 | Manual sign-in / wallet verification | [`evidence/manual-verification-2026-12-06.md`](evidence/manual-verification-2026-12-06.md) + [screenshots](evidence/manual/) | Exists (Haomiao, local, 2026-12-06) |
 

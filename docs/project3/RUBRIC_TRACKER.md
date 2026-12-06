@@ -23,10 +23,10 @@ Excellent: production-ready, deployed on Vercel, polished UI, 2+ user roles, rea
 | Module 3 CPP Calculator | #6 | 1 | Togzhan | Merged PR, prod URL | IN PROGRESS | Pure logic merged in PR #32 (Togzhan); UI pending |
 | Module 4 Welcome Bonus Tracker | #20 | 2 | Togzhan | Merged PR, prod URL | PLANNED | |
 | Module 5 Annual Fee Analyzer | #21 | 2 | Haomiao | Merged PR, prod URL | IN PROGRESS | Pure calculator slice on branch `feat/21-annual-fee-analyzer` (`6c881ed` → `85b1905` → `9b86e2f`), unmerged; UI and catalog fees wait on #2/#4 |
-| Persistent data (Postgres + Prisma) | #2 | 1 | Haomiao | Migration + seed; data survives redeploy | IN PROGRESS (merged; redeploy check pending #17) | PR #41: schema, 2 migrations, insert-only seed, CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
+| Persistent data (Postgres + Prisma) | #2 | 1 | Haomiao | Migration + seed; data survives redeploy | IN PROGRESS (production migrated and seeded on the #44 merge; survival across a redeploy is checked on the #47 merge) | PR #41: schema, 2 migrations, insert-only seed, CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
 | 2+ user roles (USER/ADMIN) enforced server-side | #3, #22 | 1–2 | Haomiao / Togzhan | Authz tests; admin page demo | IN PROGRESS | PR #42: DB-read roles, `requireAdmin` → 403, IDOR tests ([`evidence/auth.md`](evidence/auth.md)); admin page pending #22 |
 | Polished, responsive, accessible UI; loading/error states | #27 | 2 | Togzhan (lead) | Screenshots at 375px, Lighthouse a11y | PLANNED | |
-| Deployed on Vercel (public production URL) | #26 | 2 | Haomiao | Prod URL | IN PROGRESS | https://cardwise-cs6983-p3.vercel.app; migrations run on deploy via `vercel-build` (#17). Deploy-on-merge stage pending #26 |
+| Deployed on Vercel (public production URL) | #26 | 2 | Haomiao | Prod URL | IN PROGRESS | https://cardwise-cs6983-p3.vercel.app; production deployment `dpl_8Pbo…` @ `dff1954` applied both migrations and the seed to Neon `main` and is healthy ([`evidence/deployment.md` §6](evidence/deployment.md)). #17 closed. Deploy-on-merge stage pending #26 |
 | Real problem, portfolio-worthy | all | — | Both | README + video | PLANNED | |
 
 ## B. Claude Code Mastery — 55 pts
