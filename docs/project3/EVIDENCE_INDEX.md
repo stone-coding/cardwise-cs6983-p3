@@ -9,8 +9,8 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | What | URL |
 |---|---|
 | Repository | https://github.com/stone-coding/cardwise-cs6983-p3 |
-| Production app | _pending (#26)_ |
-| Vercel preview | _pending (#17, PR #44)_ |
+| Production app | https://cardwise-cs6983-p3.vercel.app (Sprint 1 build; full production criteria in #26) |
+| Vercel preview | PR #44 previews; [`evidence/deployment.md`](evidence/deployment.md) (Neon preview branch, manual check) |
 | Blog post | _pending (#29)_ |
 | Video demo | _pending (#30)_ |
 | CI workflow runs | https://github.com/stone-coding/cardwise-cs6983-p3/actions |
