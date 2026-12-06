@@ -80,7 +80,10 @@ describe("calculateCpp — input validation (cycle 2)", () => {
     ["0.004 (rounds to 0 cents)", 0.004],
     ["a non-numeric string", "100" as unknown as number],
   ])("2.1 rejects cashPrice = %s with INVALID_CASH_PRICE", (_label, cashPrice) => {
-    expect(calculateCpp({ ...VALID, cashPrice })).toEqual({ ok: false, error: "INVALID_CASH_PRICE" });
+    expect(calculateCpp({ ...VALID, cashPrice })).toEqual({
+      ok: false,
+      error: "INVALID_CASH_PRICE",
+    });
   });
 
   it.each([
@@ -102,7 +105,10 @@ describe("calculateCpp — input validation (cycle 2)", () => {
     ["over the 10,000,000 cap", 10_000_001],
     ["a non-numeric string", "100" as unknown as number],
   ])("2.3 rejects pointsRequired = %s with INVALID_POINTS", (_label, pointsRequired) => {
-    expect(calculateCpp({ ...VALID, pointsRequired })).toEqual({ ok: false, error: "INVALID_POINTS" });
+    expect(calculateCpp({ ...VALID, pointsRequired })).toEqual({
+      ok: false,
+      error: "INVALID_POINTS",
+    });
   });
 
   it("2.4 rejects fees equal to the cash price with FEES_EXCEED_CASH", () => {
@@ -257,7 +263,10 @@ describe("calculateCpp — baseline verdict (cycle 3)", () => {
     ["0.004 (rounds to 0.00)", 0.004],
     ["a non-numeric string", "1" as unknown as number],
   ])("3.12 rejects baselineCpp = %s with INVALID_BASELINE", (_label, baselineCpp) => {
-    expect(calculateCpp({ ...BASE_A, baselineCpp })).toEqual({ ok: false, error: "INVALID_BASELINE" });
+    expect(calculateCpp({ ...BASE_A, baselineCpp })).toEqual({
+      ok: false,
+      error: "INVALID_BASELINE",
+    });
   });
 
   it("3.13 reports invalid points before an invalid baseline", () => {
