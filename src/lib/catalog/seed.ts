@@ -16,7 +16,11 @@ export async function seedCatalog(db: Db, cards: CatalogCard[] = CATALOG_SEED): 
     };
     const rates = ratesToRows(card.rates);
     await db.$transaction([
-      db.cardProduct.upsert({ where: { id: card.id }, create: { id: card.id, ...data }, update: data }),
+      db.cardProduct.upsert({
+        where: { id: card.id },
+        create: { id: card.id, ...data },
+        update: data,
+      }),
       db.cardRewardRate.deleteMany({ where: { cardId: card.id } }),
       db.cardRewardRate.createMany({ data: rates.map((r) => ({ cardId: card.id, ...r })) }),
     ]);

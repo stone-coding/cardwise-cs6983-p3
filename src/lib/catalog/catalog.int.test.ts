@@ -22,7 +22,15 @@ describe("schema (migrations applied to an empty database)", () => {
     const rows = await db.$queryRaw<{ table_name: string }[]>`
       SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`;
     const tables = rows.map((r) => r.table_name);
-    for (const t of ["User", "Account", "Session", "CardProduct", "CardRewardRate", "WalletCard", "BonusTracker"]) {
+    for (const t of [
+      "User",
+      "Account",
+      "Session",
+      "CardProduct",
+      "CardRewardRate",
+      "WalletCard",
+      "BonusTracker",
+    ]) {
       expect(tables).toContain(t);
     }
   });
@@ -98,7 +106,13 @@ describe("getCatalogCards", () => {
   });
 
   it("feeds the unchanged pure optimizer (same result as the HW4 static catalog)", async () => {
-    const input = { amount: 100, category: "dining" as const, walletCardIds: CARD_CATALOG.map((c) => c.id) };
-    expect(optimizeRewards(input, await getCatalogCards(db))).toEqual(optimizeRewards(input, CARD_CATALOG));
+    const input = {
+      amount: 100,
+      category: "dining" as const,
+      walletCardIds: CARD_CATALOG.map((c) => c.id),
+    };
+    expect(optimizeRewards(input, await getCatalogCards(db))).toEqual(
+      optimizeRewards(input, CARD_CATALOG),
+    );
   });
 });
