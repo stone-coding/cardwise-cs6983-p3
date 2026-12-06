@@ -60,3 +60,14 @@ Passed on 2026-12-06 at 09:46 PST (Haomiao): sign-in; adding two cards that pers
 
 ## Still out of scope here
 - A Playwright E2E flow (add a card, reload, optimize) belongs to #24.
+
+## Security-reviewer run and triage (#13 / #14)
+Full report: [`agents-runs/security-review-issue-4.md`](agents-runs/security-review-issue-4.md). No Critical or High findings. The verdict was "approve, conditional on the server-action denial test" (#1), which has been added.
+
+| # | Finding | Triage |
+|---|---|---|
+| 1 | No test that the wallet server actions deny unauthenticated calls | **Fixed:** `src/app/wallet/actions.test.ts` (8 tests) covers `INVALID_USER` with no DB write or revalidation, the user id taken only from the session, a non-string card id rejected before the DB, and no revalidation on rejection. These are characterization tests of existing behaviour. |
+| 2 | `optimizeWallet` relies on `optimizeRewards` for amount and category bounds | **Verified:** `optimizeRewards` returns `INVALID_AMOUNT` and `INVALID_CATEGORY` and enforces the $1,000,000 cap. The HW4 suite covers 0, negative, NaN, Infinity, over the cap and unknown categories. The UI parses with the strict `parseAmount`. |
+| 3 | `removeCard` has no allowlist check | **Accepted as recommended:** the delete is owner-scoped, so an unknown id is a no-op |
+| 4 | `isOwner` redundant on the repository path | **Accepted:** defense in depth. The cross-user integration test is kept. |
+| 5 | No rate limiting on the actions | **Deferred** past the MVP; the inputs are allowlisted |
