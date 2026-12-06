@@ -1,21 +1,32 @@
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
-import GitHub from "next-auth/providers/github";
+import { checkOAuthSignIn } from "@/lib/auth/account-policy";
+import { createAuthAdapter } from "@/lib/auth/adapter";
+import { buildOAuthProviders } from "@/lib/auth/providers";
 import { getDb } from "@/lib/db";
 
 /**
- * Auth.js v5. Secrets come only from the environment (AUTH_SECRET, AUTH_GITHUB_ID,
- * AUTH_GITHUB_SECRET), read by Auth.js itself. Database sessions via the Prisma adapter.
- * Lazy config so the DB client is created on first request, not at build time.
+ * Auth.js v5 with Google and GitHub. Secrets come only from the environment (AUTH_SECRET,
+ * AUTH_GOOGLE_ID/SECRET, AUTH_GITHUB_ID/SECRET), read by Auth.js itself. Database sessions
+ * via the role-safe Prisma adapter. Lazy config so the DB client is created on first request.
  */
 export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
-  // The adapter is typed against the default @prisma/client export; our client is generated
-  // by the Prisma 7 `prisma-client` generator with the same model delegates.
-  adapter: PrismaAdapter(getDb() as unknown as Parameters<typeof PrismaAdapter>[0]),
-  providers: [GitHub],
+  adapter: createAuthAdapter(getDb()),
+  providers: buildOAuthProviders(),
   session: { strategy: "database" },
-  pages: { signIn: "/signin" },
+  // Errors (including account conflicts) land on the sign-in page with a friendly message.
+  pages: { signIn: "/signin", error: "/signin" },
   callbacks: {
+    async signIn({ user, account, profile }) {
+      if (!account) return false;
+      const decision = await checkOAuthSignIn(getDb(), {
+        provider: account.provider,
+        providerAccountId: account.providerAccountId,
+        email: user.email,
+        emailVerified:
+          typeof profile?.email_verified === "boolean" ? profile.email_verified : undefined,
+      });
+      return decision.ok ? true : `/signin?error=${decision.error}`;
+    },
     session({ session, user }) {
       session.user.id = user.id;
       return session;
