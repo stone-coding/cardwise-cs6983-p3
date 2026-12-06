@@ -29,19 +29,31 @@ npm test                 # vitest run (all *.test.ts under src/)
 npm run test:watch       # vitest watch mode
 npx vitest run src/lib/rewards/optimizer.test.ts   # run a single test file
 npx vitest run -t "tie"                             # run tests whose name matches
+
+# Database (Prisma 7 + PostgreSQL). Local Postgres runs in Docker on port 5433:
+docker run -d --name cardwise-pg -e POSTGRES_USER=cardwise -e POSTGRES_PASSWORD=cardwise \
+  -e POSTGRES_DB=cardwise_dev -p 5433:5432 postgres:17-alpine
+docker exec cardwise-pg psql -U cardwise -d cardwise_dev -c "CREATE DATABASE cardwise_test;"
+npm run db:migrate       # prisma migrate dev (reads DATABASE_URL from .env)
+npm run db:seed          # idempotent curated-catalog seed
+npm run db:generate      # regenerate the client into src/generated/prisma (also runs on postinstall)
+npm run test:integration # *.int.test.ts against the *_test DB (TEST_DATABASE_URL overrides the local default)
 ```
 
 ## Tech stack
 
 - Next.js 16 (App Router) + React 19 + TypeScript 5 (`strict`)
 - Tailwind CSS 4 via `@tailwindcss/postcss` (`@import "tailwindcss"` in `src/app/globals.css`; there is no `tailwind.config`)
-- Vitest 5 (node environment, `src/**/*.test.ts`)
-- Planned later (do **not** add for HW4): PostgreSQL (Neon) + Prisma, Auth.js, Playwright, GitHub Actions, Vercel.
+- Vitest 5 (node environment): unit tests `src/**/*.test.ts`; integration tests `src/**/*.int.test.ts` (separate config, real Postgres)
+- PostgreSQL + Prisma 7.10 (`prisma-client` generator, `@prisma/adapter-pg`, config in `prisma.config.ts`; Prisma 7 does not auto-load `.env`). Neon in deployed environments.
+- Planned next: Auth.js, Playwright, Vercel.
 
 ## Architecture decisions
 
 - **Pure domain logic in `src/lib/`.** Reward math lives in `src/lib/rewards/` as framework-free, deterministic functions with no I/O. UI and future API routes call into these functions and never duplicate the math.
-- **Catalog as static data for now.** The HW4 card catalog is a typed constant in `src/lib/rewards/catalog.ts` (3 illustrative cards with fictional names). In P3 it moves to Prisma `CardProduct`; keep the `CardProduct` type shape so the swap is mechanical.
+- **Catalog in the database, read through a repository.** `getCatalogCards()` (`src/lib/catalog/repository.ts`) returns the HW4 `CardProduct` shape plus metadata (`CatalogCard`), so the pure calculators take it unchanged. Rates are stored as integer basis points. The seed (`src/lib/catalog/seed-data.ts`, 10 fictional cards, as-of dated) is idempotent. `src/lib/rewards/catalog.ts` stays as the fixture for the HW4 unit tests.
+- **DB access only via `src/lib/db.ts`** (`getDb()` lazy singleton; `createPrismaClient(url)` for tests and scripts) and Prisma's parameterized queries. Raw SQL only as tagged templates, never string-built (A03). The generated client in `src/generated/` is gitignored.
+- **Integration tests never reset databases.** Global setup runs `prisma migrate deploy` against a DB whose name ends in `_test`; tests use unique keys and the idempotent seed. Prisma blocks AI-invoked `migrate reset`; leave that to the human.
 - **Money in integer cents.** Convert dollar input to cents once at the boundary; compute rewards in cents; format only for display. Never compare floating-point dollar amounts.
 - **Result objects, not exceptions, for user input errors.** The optimizer returns `{ ok: false, error: <code> }` for invalid amounts, empty wallets, unknown cards, or unknown categories. The UI maps codes to messages.
 - **Deterministic ordering.** Results are sorted by reward descending, then card name ascending. Every card that ties for the top reward is reported, along with an explicit tie flag. The recommendation never depends on input order.
@@ -85,5 +97,7 @@ npx vitest run -t "tie"                             # run tests whose name match
 ## Claude Code workflow & context management
 
 - Permissions: `.claude/settings.json` (shared, committed) allowlists test, build, and read-only Git commands. It denies reading `.env*`, `git push`, `rm -rf`, and network fetch tools. Personal overrides belong in `.claude/settings.local.json` (not committed).
+- Skills: `/add-feature <issue#>` (`.claude/skills/add-feature/SKILL.md`) runs the full issue → TDD commits → PR-ready summary workflow. It is user-invoked only.
+- MCP: the GitHub MCP server is shared through `.mcp.json`. The token comes from the `GITHUB_PAT` environment variable, never a file. Setup: `docs/project3/evidence/mcp.md`. Read issues with `mcp__github__issue_read`; ask before any GitHub write action.
 - Workflow for each feature: **Explore** (Glob, Grep, Read) → **Plan** (Plan Mode, acceptance criteria) → **Implement** (TDD) → **Commit**.
 - Context management strategy: see `docs/hw4/CONTEXT_MANAGEMENT.md`. In short, run `/compact` at phase boundaries, run `/clear` between unrelated tasks, and run `claude --continue` to resume the last session.
