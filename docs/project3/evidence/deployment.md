@@ -57,5 +57,18 @@ Haomiao verified this on the git-triggered preview https://cardwise-cs6983-p3-gi
 
 Haomiao captured screenshots locally. They are not committed here.
 
-## 6. Production after merge
-Recorded in a comment on PR #44 after the merge, then copied here in the next docs PR (the production build only exists once #44 is merged).
+## 6. Production after merge (Confirmed, API)
+
+PR #44 was merged with a merge commit (`dff1954`) after lint, typecheck, test, integration, audit, gitleaks and Vercel all passed on `f669165`. The same evidence was first posted on [PR #44](https://github.com/stone-coding/cardwise-cs6983-p3/pull/44#issuecomment-7463635082).
+
+| Check | Result |
+|---|---|
+| Deployment | `dpl_8PboKvhPGPm9yU72MWnDqFJ1H4pj` @ `dff1954`, target production, created 11:31:54 and READY at 11:32:28, aliased to https://cardwise-cs6983-p3.vercel.app |
+| Migrations (Neon `main`, db `neondb`) | `Running "npm run vercel-build"` → "2 migrations found"; applied `20261206171205_init` and `20261206180000_check_constraints`; "All migrations have been successfully applied." |
+| Seed | "Seeded curated card catalog" (insert-only) |
+| Runtime health | `GET /` → 200; `GET /api/auth/providers` → 200 with GitHub and the production callback URL |
+| Runtime errors | None in the deployment's error/fatal logs |
+
+**Inference:** the migrations were applied fresh in this production build. That matches §4: preview builds never touched the production branch.
+
+**Not yet verified:** that production data survives a redeploy (the rubric row for #2). That needs a real production wallet row and a later deployment. The #47 merge will provide one.

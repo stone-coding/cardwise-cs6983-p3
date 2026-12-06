@@ -1,0 +1,10 @@
+$ npx vitest run src/lib/auth/providers.test.ts
+ FAIL  src/lib/auth/providers.test.ts [ src/lib/auth/providers.test.ts ]
+Error: Cannot find package '@/lib/auth/providers' imported from /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-47/src/lib/auth/providers.test.ts
+ Test Files  1 failed (1)
+      Tests  no tests
+$ npm run test:integration
+      Tests  51 passed (51)
+ FAIL  src/lib/auth/account-policy.int.test.ts [ src/lib/auth/account-policy.int.test.ts ]
+ Test Files  1 failed | 3 passed (4)
+Error: Cannot find package '@/lib/auth/account-policy' imported from /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-47/src/lib/auth/account-policy.int.test.ts

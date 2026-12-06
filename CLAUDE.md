@@ -54,7 +54,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test (+ coverage artifact)
 - Tailwind CSS 4 via `@tailwindcss/postcss` (`@import "tailwindcss"` in `src/app/globals.css`; there is no `tailwind.config`)
 - Vitest 5 (node environment): unit tests `src/**/*.test.ts`; integration tests `src/**/*.int.test.ts` (separate config, real Postgres)
 - PostgreSQL + Prisma 7.10 (`prisma-client` generator, `@prisma/adapter-pg`, config in `prisma.config.ts`; Prisma 7 does not auto-load `.env`). Neon in deployed environments.
-- Auth.js v5 (`next-auth@5.0.0-beta.32`) with the GitHub provider, Prisma adapter, and database sessions (`src/auth.ts`).
+- Auth.js v5 (`next-auth@5.0.0-beta.32`) with exactly two providers, Google then GitHub (`src/lib/auth/providers.ts`), a role-safe Prisma adapter (`src/lib/auth/adapter.ts`), and database sessions (`src/auth.ts`). No passwords, magic links or other providers: the auth scope is frozen.
 - ESLint 9 (`eslint-config-next`) + Prettier 3; GitHub Actions CI; Gitleaks.
 - Planned next: Playwright, Vercel (preview + production).
 
@@ -104,7 +104,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test (+ coverage artifact)
 - **A05 Misconfiguration / secrets:** secrets live only in `.env` (gitignored). Only `.env.example` with placeholders is tracked. Never read or print `.env*` contents.
 - **A06 Vulnerable components:** use exact-pinned dependencies, and run `npm audit` after any dependency change.
 - **A01 Broken access control:** enforce per-user wallet ownership and admin-only catalog edits on the server with the guards above, never only in the UI. Every protected resource needs denial tests (anonymous, USER-on-admin, cross-user).
-- **A07 Identification & authentication failures:** use Auth.js defaults (secure, httpOnly cookies; CSRF on sign-in) and keep `AUTH_SECRET` in the environment only. Sign-in callback URLs go through `safeCallbackUrl()` (no open redirects).
+- **A07 Identification & authentication failures:** use Auth.js defaults (secure, httpOnly cookies; CSRF on sign-in) and keep `AUTH_SECRET` in the environment only. Sign-in callback URLs go through `safeCallbackUrl()` (no open redirects). Never enable `allowDangerousEmailAccountLinking`: a new provider account whose email already exists is rejected in `decideSignIn()` (`OAuthAccountNotLinked`), and accounts are never merged by email. New users are provisioned only through `createAuthAdapter()`, which never takes a role from OAuth data.
 - **XSS:** render through React's escaping only; no `dangerouslySetInnerHTML`.
 
 ## Claude Code workflow & context management
