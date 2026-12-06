@@ -35,3 +35,16 @@ Cycle 2 came from a real finding: the original inline check accepted `/\evil.exa
 
 ## Environment variables (names only)
 `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, plus `AUTH_REDIRECT_PROXY_URL` on Vercel previews so a single GitHub OAuth callback serves every preview URL (#17).
+
+## Security-reviewer run and triage (#13 / #14)
+Full report: [`agents-runs/security-review-issue-3.md`](agents-runs/security-review-issue-3.md). No Critical or High findings.
+
+| # | Finding | Triage |
+|---|---|---|
+| 1 | Guard wrappers (`requireUser`, `requireAdmin`, `authorizeRequest`) untested | **Fixed** in `209d965`: `guards.test.ts` covers the anonymous redirect, 403 for a non-admin, pass-through of the session id, and `getOptionalUser`. These are characterization tests and passed on first run, as the commit says. The underlying `authorize()` is covered by integration tests. |
+| 2 | Confirm no sign-in path creates an ADMIN | **Verified:** `User.role` is `@default(USER)` in `prisma/schema.prisma`, and no code path sets `ADMIN`. Admins are promoted manually in the DB (#22). `allowDangerousEmailAccountLinking` stays off. |
+| 3 | `PrismaAdapter` double cast | **Justified.** The cast works around a type mismatch between Prisma 7's generated client and the adapter's declared type. The adapter's runtime create-user, create-account and create-session flow was exercised end-to-end by the real GitHub sign-in on 2026-12-06 (see the manual verification on #4). An adapter integration test would need a mocked OAuth provider and is out of Sprint 1 scope. |
+| 4 | `safeCallbackUrl` decoded only once and ignored control characters | **Fixed:** RED `209d965` ([output](auth/08-red-security-review.txt)) then GREEN ([output](auth/09-green-security-review.txt)) |
+| 5 | Proxy trusts cookie presence | **By design** (an optimistic redirect only). Every protected page and action calls a server guard. |
+| 6 | `next-auth` is a beta | **Justified.** Auth.js v5 is distributed only as `5.0.0-beta.x`, and it is the version that supports the Next.js 16 App Router. It is exact-pinned, and `npm audit --audit-level=high` reports 0 vulnerabilities. |
+| 7 | `experimental.authInterrupts`; no security headers | `authInterrupts` is required for `forbidden()`. **Security headers are deferred** to the hardening issue in a later sprint. |

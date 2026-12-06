@@ -16,7 +16,8 @@ export default async function WalletPage() {
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="text-2xl font-semibold">Your wallet</h1>
       <p className="mt-2 mb-6 text-slate-600">
-        Add the card <em>products</em> you own. CardWise never asks for card numbers, CVV, or bank details.
+        Add the card <em>products</em> you own. CardWise never asks for card numbers, CVV, or bank
+        details.
       </p>
       <WalletManager
         catalog={catalog}

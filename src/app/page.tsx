@@ -7,17 +7,27 @@ export default async function Home() {
     <main className="mx-auto max-w-xl p-6">
       <h1 className="text-2xl font-semibold">CardWise</h1>
       <p className="mt-2 text-slate-600">
-        Estimate which credit card in your wallet earns the most. Rates are illustrative estimates, not guaranteed
-        rewards.
+        Estimate which credit card in your wallet earns the most. Rates are illustrative estimates,
+        not guaranteed rewards.
       </p>
       <nav className="mt-6 grid gap-3" aria-label="Modules">
-        <Link className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400" href="/optimizer">
+        <Link
+          className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
+          href="/optimizer"
+        >
           <span className="font-medium">Rewards Optimizer</span>
-          <span className="block text-sm text-slate-600">Best card in your wallet for a purchase</span>
+          <span className="block text-sm text-slate-600">
+            Best card in your wallet for a purchase
+          </span>
         </Link>
-        <Link className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400" href="/wallet">
+        <Link
+          className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
+          href="/wallet"
+        >
           <span className="font-medium">Your wallet</span>
-          <span className="block text-sm text-slate-600">Add or remove the card products you own</span>
+          <span className="block text-sm text-slate-600">
+            Add or remove the card products you own
+          </span>
         </Link>
       </nav>
       {!user && (

@@ -69,7 +69,11 @@ describe("addCard — catalog allowlist (A03)", () => {
 
 describe("removeCard", () => {
   it("removes a card from the owner's wallet", () => {
-    const result = removeCard(wallet(ALICE, ["cw-flat-two", "cw-dining-plus"]), ALICE, "cw-flat-two");
+    const result = removeCard(
+      wallet(ALICE, ["cw-flat-two", "cw-dining-plus"]),
+      ALICE,
+      "cw-flat-two",
+    );
     expect(result).toEqual({ ok: true, wallet: { userId: ALICE, cardIds: ["cw-dining-plus"] } });
   });
 
@@ -94,7 +98,10 @@ describe("ownership — another user's wallet is never used or visible (A01)", (
   const alicesWallet = wallet(ALICE, ["cw-dining-plus"]);
 
   it("lets the owner read their card ids", () => {
-    expect(getWalletCardIds(alicesWallet, ALICE)).toEqual({ ok: true, cardIds: ["cw-dining-plus"] });
+    expect(getWalletCardIds(alicesWallet, ALICE)).toEqual({
+      ok: true,
+      cardIds: ["cw-dining-plus"],
+    });
   });
 
   it("forbids another user from reading the wallet", () => {
@@ -106,7 +113,10 @@ describe("ownership — another user's wallet is never used or visible (A01)", (
   });
 
   it("forbids another user from removing a card", () => {
-    expect(removeCard(alicesWallet, BOB, "cw-dining-plus")).toEqual({ ok: false, error: "FORBIDDEN" });
+    expect(removeCard(alicesWallet, BOB, "cw-dining-plus")).toEqual({
+      ok: false,
+      error: "FORBIDDEN",
+    });
   });
 
   it.each(["", "   "])("forbids a blank requester id (%j)", (requesterId) => {

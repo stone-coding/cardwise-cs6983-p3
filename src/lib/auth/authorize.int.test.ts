@@ -24,19 +24,34 @@ afterAll(async () => {
 });
 
 describe("authorize: anonymous", () => {
-  it.each([null, undefined, ""])("rejects %s as UNAUTHENTICATED for USER and ADMIN", async (sessionUserId) => {
-    expect(await authorize(db, sessionUserId, "USER")).toEqual({ ok: false, error: "UNAUTHENTICATED" });
-    expect(await authorize(db, sessionUserId, "ADMIN")).toEqual({ ok: false, error: "UNAUTHENTICATED" });
-  });
+  it.each([null, undefined, ""])(
+    "rejects %s as UNAUTHENTICATED for USER and ADMIN",
+    async (sessionUserId) => {
+      expect(await authorize(db, sessionUserId, "USER")).toEqual({
+        ok: false,
+        error: "UNAUTHENTICATED",
+      });
+      expect(await authorize(db, sessionUserId, "ADMIN")).toEqual({
+        ok: false,
+        error: "UNAUTHENTICATED",
+      });
+    },
+  );
 
   it("rejects a session whose user no longer exists", async () => {
-    expect(await authorize(db, "deleted-user-id", "USER")).toEqual({ ok: false, error: "UNAUTHENTICATED" });
+    expect(await authorize(db, "deleted-user-id", "USER")).toEqual({
+      ok: false,
+      error: "UNAUTHENTICATED",
+    });
   });
 });
 
 describe("authorize: roles are enforced server-side", () => {
   it("allows a USER to reach user features", async () => {
-    expect(await authorize(db, userId, "USER")).toEqual({ ok: true, user: { id: userId, role: "USER" } });
+    expect(await authorize(db, userId, "USER")).toEqual({
+      ok: true,
+      user: { id: userId, role: "USER" },
+    });
   });
 
   it("denies a USER calling an admin action (FORBIDDEN)", async () => {
@@ -44,8 +59,14 @@ describe("authorize: roles are enforced server-side", () => {
   });
 
   it("allows an ADMIN to reach admin and user features", async () => {
-    expect(await authorize(db, adminId, "ADMIN")).toEqual({ ok: true, user: { id: adminId, role: "ADMIN" } });
-    expect(await authorize(db, adminId, "USER")).toEqual({ ok: true, user: { id: adminId, role: "ADMIN" } });
+    expect(await authorize(db, adminId, "ADMIN")).toEqual({
+      ok: true,
+      user: { id: adminId, role: "ADMIN" },
+    });
+    expect(await authorize(db, adminId, "USER")).toEqual({
+      ok: true,
+      user: { id: adminId, role: "ADMIN" },
+    });
   });
 
   it("reads the role from the database on every call (a demoted admin loses access)", async () => {
@@ -62,10 +83,16 @@ describe("assertOwner: per-user resources (IDOR)", () => {
   });
 
   it("denies another user", () => {
-    expect(assertOwner({ id: userId, role: "USER" }, adminId)).toEqual({ ok: false, error: "FORBIDDEN" });
+    expect(assertOwner({ id: userId, role: "USER" }, adminId)).toEqual({
+      ok: false,
+      error: "FORBIDDEN",
+    });
   });
 
   it("denies an admin too: admins manage the catalog, not other users' wallets", () => {
-    expect(assertOwner({ id: adminId, role: "ADMIN" }, userId)).toEqual({ ok: false, error: "FORBIDDEN" });
+    expect(assertOwner({ id: adminId, role: "ADMIN" }, userId)).toEqual({
+      ok: false,
+      error: "FORBIDDEN",
+    });
   });
 });

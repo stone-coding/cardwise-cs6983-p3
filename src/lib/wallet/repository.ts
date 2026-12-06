@@ -2,7 +2,13 @@ import { getCatalogCards } from "@/lib/catalog/repository";
 import type { Db } from "@/lib/db";
 import { optimizeRewards } from "@/lib/rewards/optimizer";
 import type { SpendCategory } from "@/lib/rewards/types";
-import type { Wallet, WalletCardsResult, WalletOptimizeInput, WalletOptimizeResult, WalletResult } from "./types";
+import type {
+  Wallet,
+  WalletCardsResult,
+  WalletOptimizeInput,
+  WalletOptimizeResult,
+  WalletResult,
+} from "./types";
 import { addCard, getWalletCardIds, removeCard } from "./wallet";
 
 /**
@@ -32,13 +38,20 @@ export async function addWalletCard(db: Db, userId: string, cardId: string): Pro
   if (!wallet) return INVALID_USER;
   const result = addCard(wallet, userId, cardId, await getCatalogCards(db));
   if (result.ok) {
-    await db.walletCard.createMany({ data: [{ userId, cardProductId: cardId }], skipDuplicates: true });
+    await db.walletCard.createMany({
+      data: [{ userId, cardProductId: cardId }],
+      skipDuplicates: true,
+    });
   }
   return result;
 }
 
 /** Removes a card. Removing a card that is not in the wallet is a successful no-op. */
-export async function removeWalletCard(db: Db, userId: string, cardId: string): Promise<WalletResult> {
+export async function removeWalletCard(
+  db: Db,
+  userId: string,
+  cardId: string,
+): Promise<WalletResult> {
   const wallet = await loadWallet(db, userId);
   if (!wallet) return INVALID_USER;
   const result = removeCard(wallet, userId, cardId);
@@ -69,5 +82,8 @@ export async function optimizeWallet(
   if (!wallet) return INVALID_USER;
   // The cast is safe: optimizeRewards validates the category against SPEND_CATEGORIES at runtime.
   const category = input.category as SpendCategory;
-  return optimizeRewards({ amount: input.amount, category, walletCardIds: wallet.cardIds }, await getCatalogCards(db));
+  return optimizeRewards(
+    { amount: input.amount, category, walletCardIds: wallet.cardIds },
+    await getCatalogCards(db),
+  );
 }
