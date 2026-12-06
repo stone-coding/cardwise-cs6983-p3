@@ -74,6 +74,39 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  integration:
+    name: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        # Throwaway credentials for an ephemeral CI-only container (not a secret).
+        env:
+          POSTGRES_USER: cardwise
+          POSTGRES_PASSWORD: cardwise
+          POSTGRES_DB: cardwise_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cardwise -d cardwise_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://cardwise:cardwise@localhost:5432/cardwise_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Integration tests against PostgreSQL (migrate deploy + suite)
+        run: npm run test:integration
+
   audit:
     name: audit
     runs-on: ubuntu-latest
