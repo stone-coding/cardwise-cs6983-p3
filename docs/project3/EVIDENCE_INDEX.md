@@ -1,16 +1,19 @@
 # Evidence Index — for graders
 
-A single place to find every grading artifact. Each row links directly to real evidence. A row stays **pending** until the work actually exists. Raw evidence lives in `docs/project3/evidence/` (created as work happens), plus PRs, CI runs, and deployments.
+A single place to find every grading artifact. Each row links directly to real evidence. A row stays **pending** until the work actually exists. Raw evidence lives in [`docs/project3/evidence/`](evidence/), plus PRs, CI runs, and deployments.
+
+_Last updated: 2026-12-06 (Sprint 1)._
 
 **Key URLs**
 
 | What | URL |
 |---|---|
 | Repository | https://github.com/stone-coding/cardwise-cs6983-p3 |
-| Production app | _pending (#26)_ |
+| Production app | https://cardwise-cs6983-p3.vercel.app (migrated and seeded on the #44 merge, [`evidence/deployment.md` §6](evidence/deployment.md); full production criteria in #26) |
+| Vercel preview | PR #44 previews and fresh preview `dpl_FVwN…`; [`evidence/deployment.md`](evidence/deployment.md) §4 and §7 (Neon preview branches, write-isolation test) |
 | Blog post | _pending (#29)_ |
 | Video demo | _pending (#30)_ |
-| CI workflow runs | https://github.com/stone-coding/cardwise-cs6983-p3/actions (_no workflows yet; #15_) |
+| CI workflow runs | https://github.com/stone-coding/cardwise-cs6983-p3/actions |
 | Backlog / milestones | [Issues](https://github.com/stone-coding/cardwise-cs6983-p3/issues) · [Sprint 1](https://github.com/stone-coding/cardwise-cs6983-p3/milestone/1) · [Sprint 2](https://github.com/stone-coding/cardwise-cs6983-p3/milestone/2) |
 
 ## Claude Code Mastery
@@ -18,47 +21,54 @@ A single place to find every grading artifact. Each row links directly to real e
 | Artifact | Location | Status |
 |---|---|---|
 | CLAUDE.md (@imports, OWASP) | [`CLAUDE.md`](../../CLAUDE.md) | Exists |
-| CLAUDE.md evolution | `git log --follow -p CLAUDE.md`: `d742903` (/init baseline), `7264456` (HW4 iteration), P3 planning update | Exists (ongoing) |
+| CLAUDE.md evolution | `git log --follow -p CLAUDE.md`: `d742903` (/init baseline) → `7264456` (HW4 iteration) → `7d763d6` (P3 planning) → `8be7722` (Prisma, #2) → `1973cf1` (RBAC/A07, #3) → `57f162f` (Sprint 1 CI/hooks/agents, PR #45) | Exists ([details](evidence/claude-md-memory.md)) |
 | `/init` baseline output | [`docs/hw4/evidence/CLAUDE.init-output.md`](../hw4/evidence/CLAUDE.init-output.md) | Exists (HW4, Haomiao) |
 | Permissions | [`.claude/settings.json`](../../.claude/settings.json) | Exists |
-| Auto-memory evidence | `docs/project3/evidence/claude-md-memory.md` | _pending (#18)_ |
-| Skills v1 → v2 + usage (`/add-feature`, `/review-pr`) | `.claude/skills/`, `docs/project3/evidence/skills.md`; `/review-pr` v1: [`versions/SKILL.v1.md`](../../.claude/skills/review-pr/versions/SKILL.v1.md) (first committed in `7886f26`), [explore/plan session log](evidence/review-pr-v1-explore-plan-session.txt); v2: [`SKILL.md`](../../.claude/skills/review-pr/SKILL.md) (`ad2e537`), rationale in [`CHANGELOG.md`](../../.claude/skills/review-pr/CHANGELOG.md); review comments: [v1 on #33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#issuecomment-7460246432), [v1 on #52](https://github.com/stone-coding/cardwise-cs6983-p3/pull/52#issuecomment-7472660992), [v2 on #33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#issuecomment-7473078211) | _pending (#8)_; `/review-pr` v1 → v2 done, used on #33 and #52; "used by each partner" pending (#9) |
-| Hooks + firing evidence | `.claude/settings.json`, `.claude/hooks/`, `docs/project3/evidence/hooks.md` | _pending (#12)_ |
-| MCP config + usage (GitHub, Playwright) | `.mcp.json`, `docs/project3/evidence/mcp.md` | _pending (#10)_ |
-| Sub-agents + output | `.claude/agents/`, `docs/project3/evidence/agents.md` | _pending (#13)_ |
-| Worktree parallel development | `docs/project3/evidence/worktrees.md` | _pending (#7)_ |
-| Writer/reviewer PRs with C.L.E.A.R. + AI disclosure | PR links | _pending (#14)_ |
+| Auto-memory evidence | [`evidence/claude-md-memory.md`](evidence/claude-md-memory.md) ([`/memory` screenshot](evidence/memory/memory-command-2026-12-06.png)) | Exists: auto-memory on, 2 real feedback memories, behaviour after compaction (#18) |
+| Skills v1 → v2 + usage | [`.claude/skills/add-feature/SKILL.md`](../../.claude/skills/add-feature/SKILL.md), [`evidence/skills.md`](evidence/skills.md); `/review-pr` v1: [`versions/SKILL.v1.md`](../../.claude/skills/review-pr/versions/SKILL.v1.md) (first committed in `7886f26`), [explore/plan session log](evidence/review-pr-v1-explore-plan-session.txt); v2: [`SKILL.md`](../../.claude/skills/review-pr/SKILL.md) (`ad2e537`), rationale in [`CHANGELOG.md`](../../.claude/skills/review-pr/CHANGELOG.md); review comments: [v1 on #33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#issuecomment-7460246432), [v1 on #52](https://github.com/stone-coding/cardwise-cs6983-p3/pull/52#issuecomment-7472660992), [v2 on #33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#issuecomment-7473078211) | `/add-feature` v1 `1e7aebb` → v2 `88e374f`, used on #4 and #21, merged in PR #34 (#8 closed). `/review-pr` (#9, Togzhan): v1 → v2 done, used on #33 and #52, PR #33 open; "used by each partner" pending |
+| Hooks + firing evidence | [`.claude/hooks/`](../../.claude/hooks/), [`evidence/hooks.md`](evidence/hooks.md) | PreToolUse ×2, PostToolUse format/lint, Stop test gate; real `claude -p` sessions. PR #38 (#12 closed) |
+| MCP config + usage | [`.mcp.json`](../../.mcp.json), [`evidence/mcp.md`](evidence/mcp.md) | GitHub MCP used for issue reads (PR #34, #10 closed). Playwright MCP optional per the revised criteria; Playwright E2E stays mandatory (#24) |
+| Sub-agents + output | [`.claude/agents/security-reviewer.md`](../../.claude/agents/security-reviewer.md), [`evidence/agents.md`](evidence/agents.md), [`evidence/agents-runs/`](evidence/agents-runs/) | Run on 3 real PRs, with output posted on [#41](https://github.com/stone-coding/cardwise-cs6983-p3/pull/41#issuecomment-7462292122), [#42](https://github.com/stone-coding/cardwise-cs6983-p3/pull/42#issuecomment-7462292493) and [#43](https://github.com/stone-coding/cardwise-cs6983-p3/pull/43#issuecomment-7462292794). Findings triaged in [`database.md`](evidence/database.md), [`auth.md`](evidence/auth.md) and [`wallet.md`](evidence/wallet.md). PR #37 (#13 closed) |
+| Worktree parallel development | [`evidence/worktrees.md`](evidence/worktrees.md) | Project-level evidence: Track A (#2→#3→#4) ∥ Track B (#15, #16, #12, #13) in separate worktrees. #7 (Togzhan's #5 ∥ #6) is open |
+| Writer/reviewer PRs with C.L.E.A.R. + AI disclosure | PRs #41, #42, #43 (writer agents + `security-reviewer` + AI disclosure in each body) | Partial (#14): human partner review and C.L.E.A.R. comments pending; the C.L.E.A.R. definition is in DoD §4 (Week 11 lecture) |
 
 ## Testing & TDD
 
 | Artifact | Location | Status |
 |---|---|---|
-| TDD feature 1: Rewards Optimizer (HW4, Haomiao) | RED `044484a` → GREEN `d563392`; RED `568acc0` → GREEN `1d6f0e2`; REFACTOR `6fd9c0d`; logs in [`docs/hw4/evidence/test-runs/`](../hw4/evidence/test-runs/) | Exists |
-| TDD feature 2: Card Comparison | PR for #5 | _pending_ |
-| TDD feature 3: CPP Calculator | PR for #6 | _pending_ |
-| TDD features 4–5 | PRs for #20, #21 | _pending_ |
-| Integration tests + coverage ≥70% | CI artifact link | _pending (#23)_ |
+| TDD feature 1: Rewards Optimizer + wallet (Haomiao) | HW4: `044484a` → `d563392`, `568acc0` → `1d6f0e2`, `6fd9c0d` ([logs](../hw4/evidence/test-runs/)). Wallet: `8761956` → `637bbf8` → `661226c` (HW5), `b5b9d23` → `a875f25` → `f595ecf` ([evidence/wallet.md](evidence/wallet.md)). PR #43 | Merged (#4 closed) |
+| TDD: database (#2) and auth (#3) | DB `33026be` → `a942eed` → `29f151b`, plus security cycle `905c01f` → `230e8f6` ([db/](evidence/db/)). Auth `e3f4c4e` → `db8e2c8`, `2e825e1` → `feb4fb2` → `0e96aba`, plus security cycle `209d965` → `a7e15d7` ([auth/](evidence/auth/)) | Merged (PRs #41, #42) |
+| TDD feature 2: Card Comparison | PR for #5 | _pending (Togzhan)_ |
+| TDD feature 3: CPP Calculator (pure logic) | PR #32 (Togzhan): `5807a3b` → `c7f9a97`, `03ee9e4` → `0eebb0d` → `496e341`, `5bd659f` → `6ee27fa` → `e5bf4c3` | Logic merged; #6 UI open |
+| TDD features 4–5 | #21 slice `6c881ed` → `85b1905` → `9b86e2f` on `feat/21-annual-fee-analyzer` (unmerged); #20 | _pending_ |
+| Unit + integration tests | 203 unit and 70 integration tests on `main`. Integration runs against Postgres in the CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) | Exists |
+| Coverage | `coverage` artifact uploaded by CI ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662)). Unit coverage on `main` is **46.66% lines** (2026-12-06), below the 70% target | _gate pending (#23)_ |
 | Playwright E2E | CI run link | _pending (#24)_ |
 
 ## CI/CD & Security
 
 | Artifact | Location | Status |
 |---|---|---|
-| Workflow file(s) | `.github/workflows/` | _pending (#15)_ |
-| Run with all 8 stages green | run link + screenshot | _pending (#26)_ |
-| Gitleaks pre-commit + CI | `docs/project3/evidence/security-gates.md` | _pending (#16)_ |
-| npm audit gate | CI job | _pending (#15)_ |
-| Security sub-agent / SAST output | PR comments | _pending (#13)_ |
-| Security DoD | [`DEFINITION_OF_DONE.md` §3](DEFINITION_OF_DONE.md) | Exists (to be applied) |
+| Workflow | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`evidence/ci.md`](evidence/ci.md) | lint, typecheck, test (+coverage), integration, audit, gitleaks; `permissions: contents: read`; SHA-pinned actions |
+| Green run / blocked run | Green: [PR #35 run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662). Lint blocked: [PR #36 run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681847954) (demo, closed) | Exists (#15 closed) |
+| Required checks on `main` | Branch protection: lint, typecheck, test, audit, gitleaks, integration; admins included; no force pushes; merge commits only | Exists |
+| Run with all 8 stages green | run link + screenshot | _pending (#24, #25, #17, #26)_ |
+| Gitleaks pre-commit + CI | [`evidence/security-gates.md`](evidence/security-gates.md). CI block: [PR #40 run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681793083) (`generic-api-key`, redacted; demo closed) | Exists (#16 closed) |
+| npm audit gate | CI `audit` job (`--audit-level=high`) | Exists |
+| Security sub-agent output | PR comments on #41, #42, #43 (see above); #47 run in [`agents-runs/security-review-issue-47.md`](evidence/agents-runs/security-review-issue-47.md) | Exists |
+| Google + GitHub OAuth, account-conflict policy (#47) | [`evidence/google-oauth.md`](evidence/google-oauth.md) | Merged (PR #50, #47 closed). Verified locally, in production, after a redeploy, and on a fresh Preview; intermittent conflict documented with its uncertainty. Auth frozen |
+| Security DoD | [`DEFINITION_OF_DONE.md` §3](DEFINITION_OF_DONE.md) | Applied on PRs #41–#43 |
+| Manual sign-in / wallet verification | [`evidence/manual-verification-2026-12-06.md`](evidence/manual-verification-2026-12-06.md) + [screenshots](evidence/manual/) | Exists (Haomiao, local, 2026-12-06) |
 
 ## Pair Process
 
 | Artifact | Location | Status |
 |---|---|---|
-| Sprint 1 planning / standups / retro | [`docs/sprints/sprint-1/`](../sprints/sprint-1/) | Templates only |
-| Sprint 2 planning / standups / retro | [`docs/sprints/sprint-2/`](../sprints/sprint-2/) | Templates only |
-| PR template (C.L.E.A.R. + AI disclosure) | [`.github/pull_request_template.md`](../../.github/pull_request_template.md) | Exists |
-| Contribution balance | `git shortlog -sn --all`, PR author/reviewer list | _pending_ |
+| Sprint 1 planning / standups / retro | [`docs/sprints/sprint-1/`](../sprints/sprint-1/) | _human-authored; pending (#1)_ |
+| Sprint 2 planning / standups / retro | [`docs/sprints/sprint-2/`](../sprints/sprint-2/) | _pending (#19)_ |
+| PR template (C.L.E.A.R. + AI disclosure) | [`.github/pull_request_template.md`](../../.github/pull_request_template.md) | Used on PRs #35, #37–#39, #41–#44 |
+| Branch-per-issue PRs | PRs [#32](https://github.com/stone-coding/cardwise-cs6983-p3/pull/32) (Togzhan), [#33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33) (Togzhan), #34–#44 (Haomiao) | Exists |
+| Contribution balance | `git shortlog -sn --all`, PR author/reviewer list | _pending (end of Sprint 2)_ |
 
 ## Documentation & Demo
 

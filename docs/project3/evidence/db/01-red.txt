@@ -1,0 +1,51 @@
+
+> cardwise@0.1.0 test:integration
+> vitest run -c vitest.integration.config.ts
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.integration.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-2
+
+Error: Could not find Prisma Schema that is required for this command.
+You can either provide it with `--schema` argument,
+set it in your Prisma Config file (e.g., `prisma7.config.ts`),
+set it as `prisma.schema` in your package.json,
+or put it into the default location (`./prisma/schema.prisma`, or `./schema.prisma`.
+Checked following paths:
+
+schema.prisma: file not found
+prisma/schema.prisma: file not found
+
+See also https://pris.ly/d/prisma-schema-location
+No test files found, exiting with code 1
+
+include: src/**/*.int.test.ts
+exclude:  **/node_modules/**, **/.git/**
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: Command failed: npx prisma migrate reset --force
+ ❯ genericNodeError node:internal/errors:983:15
+ ❯ wrappedFn node:internal/errors:537:14
+ ❯ checkExecSyncError node:child_process:916:11
+ ❯ execFileSync node:child_process:952:15
+ ❯ Object.setup src/test/integration-global-setup.ts:9:3
+      7|     throw new Error("Refusing to reset a database whose name does not …
+      8|   }
+      9|   execFileSync("npx", ["prisma", "migrate", "reset", "--force"], {
+       |   ^
+     10|     env: { ...process.env, DATABASE_URL: url },
+     11|     stdio: "inherit",
+ ❯ TestProject._initializeGlobalSetup node_modules/vitest/dist/chunks/index.ER9afepi.js:6709:50
+ ❯ Vitest.initializeGlobalSetup node_modules/vitest/dist/chunks/cli-api.D6E8EtSi.js:13753:35
+ ❯ node_modules/vitest/dist/chunks/cli-api.D6E8EtSi.js:13561:6
+ ❯ node_modules/vitest/dist/chunks/cli-api.D6E8EtSi.js:13589:11
+ ❯ node_modules/vitest/dist/chunks/cli-api.D6E8EtSi.js:13452:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { status: 1, signal: null, output: [ null, null, null ], pid: 15591, stdout: null, stderr: null }
+
+
+
