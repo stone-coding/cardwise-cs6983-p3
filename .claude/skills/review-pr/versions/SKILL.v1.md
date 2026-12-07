@@ -1,0 +1,147 @@
+---
+name: review-pr
+description: Review a CardWise pull request against the Definition of Done (PR template, AI disclosure, TDD commit order, security DoD §3, C.L.E.A.R. §4) and post one advisory review comment. Usage: /review-pr <pr#>
+disable-model-invocation: true
+argument-hint: <pr#>
+allowed-tools: Read, Grep, Glob, Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr checks:*), Bash(git log:*), Bash(git show:*)
+---
+
+# /review-pr (v1)
+
+Review PR **#$ARGUMENTS** against the CardWise Definition of Done, then post one advisory comment on it.
+
+## Purpose and limits
+
+- This skill **only reviews**. It never approves, requests changes, merges, pushes, labels, edits files, or checks out the PR branch.
+- The output is advisory. It **does not replace the human partner's review**.
+- Use the C.L.E.A.R. definition exactly as written in the DoD. **Do not invent or extend** its meaning.
+- Do not call the `clear-reviewer` or `security-reviewer` sub-agents (those are tracked in #13). Do the review in this session.
+- The only write action allowed is the single `gh pr comment` in Step 5, and it runs only after explicit user confirmation.
+
+## Hard rule: secrets
+
+If the diff, PR body, or commit messages appear to contain a secret (an API key, token, password, private key, connection string, or `.env` content), report **only the location** (`path:line` or "PR body") and the **type** (for example "possible API token"). Never quote, partially mask, truncate, or paraphrase the value, in the chat or in the comment. Never read `.env*` files.
+
+## Step 0: Validate input
+
+`$ARGUMENTS` must be a single positive integer. If it is not, stop and print:
+`Usage: /review-pr <pr#>   (example: /review-pr 33)`
+
+## Step 1: Load the rubric at runtime
+
+1. Read `docs/project3/DEFINITION_OF_DONE.md`.
+   - Extract the **§4 C.L.E.A.R.** table: for each letter, the "What to check" and "AI-specific risk" columns.
+   - Extract the **§3 Security acceptance criteria** checklist.
+   - If §4 is missing, contains `TBD`, or doesn't define all five letters C, L, E, A, R, **stop** and print:
+     `C.L.E.A.R. definition not available in docs/project3/DEFINITION_OF_DONE.md §4. Fill it in (#14) before running /review-pr.`
+2. Read `.github/pull_request_template.md` and take the list of expected `##` section headings from it. Do not hardcode that list.
+
+## Step 2: Fetch the PR (read-only)
+
+Run:
+
+```bash
+gh pr view $ARGUMENTS --json number,title,body,author,headRefName,baseRefName,state,url,commits,files
+gh pr diff $ARGUMENTS
+gh pr checks $ARGUMENTS
+```
+
+- If `gh pr view` fails (no such PR, or an auth problem), stop and show the `gh` error.
+- If `gh pr checks` reports no checks, record "no CI checks configured" and continue.
+- To inspect a single commit, `git show <sha>` / `git log` may be used if the commit exists locally. Never fetch, check out, or modify branches.
+
+## Step 3: Run the checks
+
+Give every check one status: **PASS**, **WARN**, **FAIL**, or **N/A**. Every finding must cite evidence: `path:line`, a short commit SHA, or the PR template section name. Don't report anything you can't point to.
+
+**a. PR template**
+- Every heading from the template is present in the PR body.
+- Each section is filled in. Flag sections that are empty, contain only `<!-- -->` comments, or still hold placeholders (`Closes #` with no number, `__ %`, `@` with no name).
+- The branch name matches `feat|fix|chore|docs/<issue#>-<slug>`.
+
+**b. AI disclosure**
+- "Estimated AI-generated share" has a number, "AI tools used" names the tools and model, and "Human review performed" is filled in.
+- "Writer / reviewer agents" names the writer, the reviewer agent(s), and the human partner reviewer.
+
+**c. TDD commit order** (feature PRs that change `src/`; **N/A** for docs/chore-only PRs)
+- In chronological commit order, look for `test(...)…(RED)`, then `feat(...)…(GREEN)`, then `refactor(...)`.
+- FAIL when the RED commit is missing, when the first commit that touches tests also adds the implementation, or when the order is wrong.
+- WARN when the REFACTOR commit is missing, or when the template's TDD table lacks the failing output.
+
+**d. Test results**
+- `npm run lint`: `package.json` has no `lint` script. Report **"not configured (no lint script)"** as **WARN**, never FAIL. If a `lint` script exists in `package.json`, treat it like the other checks.
+- Typecheck/test: use the template checkboxes and `gh pr checks`. This skill does not run the suite itself.
+
+**e. Security DoD §3**
+Go through **each §3 bullet** loaded in Step 1 and check it against the diff. Typical evidence:
+- Secrets anywhere in the diff or PR text (apply the hard rule above).
+- New dependencies: pinned to exact versions and justified in the PR body.
+- Protected routes/server actions: call `requireUser`/`requireAdmin`, and tests cover cross-user (IDOR) and non-admin denial.
+- Server-side validation (types, bounds, allowlists). No raw SQL built from strings.
+- No card number / CVV / bank credential / SSN fields.
+- Env vars documented by name only. Workflow `permissions:` are least-privilege.
+- No `dangerouslySetInnerHTML`.
+- Security-reviewer or SAST output is linked in the PR (WARN while #13 is not done).
+Mark a bullet **N/A** when the diff doesn't touch that area, and say why in a few words.
+
+**f. C.L.E.A.R.**
+Write one finding per letter, using that letter's "What to check" and "AI-specific risk" text from Step 1. Cite evidence for each.
+
+## Step 4: Compose the comment
+
+Use this layout:
+
+```markdown
+## /review-pr v1: automated DoD review of #<n>
+
+> Advisory only. This is not an approval and does not replace the human partner's review.
+
+| Area | Status | Note |
+|---|---|---|
+| PR template | | |
+| AI disclosure | | |
+| TDD order | | |
+| Test results | | |
+| Security DoD §3 | | |
+| C.L.E.A.R. | | |
+
+### PR template & AI disclosure
+- ...
+
+### TDD commit order
+- ...
+
+### Test results
+- `npm run lint`: not configured (no lint script)
+- ...
+
+### Security DoD §3
+- [x]/[ ]/N/A <bullet>: <evidence>
+
+### C.L.E.A.R. (per DoD §4)
+| Letter | Finding | Evidence |
+|---|---|---|
+| C: Context | | |
+| L: Logic | | |
+| E: Evidence | | |
+| A: Architecture | | |
+| R: Risk | | |
+
+### Suggested actions
+1. ...
+
+<sub>Generated by /review-pr v1 · <model> · <YYYY-MM-DD></sub>
+```
+
+## Step 5: Confirm, then post
+
+1. Show the full comment to the user and ask: **"Post this comment on PR #<n>? (yes/no)"**
+2. Only after an explicit **yes**:
+   - Write the comment to a temp file **outside the repository** (the session scratchpad directory) using the Write tool. This avoids shell quoting problems with multi-line markdown.
+   - Run `gh pr comment <n> --body-file <that temp file>`. This command is intentionally not pre-approved, so the user confirms it again in the permission prompt.
+   - Report the comment URL that `gh` prints.
+3. If the answer is no, leave the review in the chat and stop. Do not post anything.
+
+## Never
+
+- `gh pr merge`, `gh pr review` (approve or request changes), `gh pr edit`, `gh pr close`, `gh api`, `git push`, `git checkout` of the PR branch, or any file edit in the repository.
