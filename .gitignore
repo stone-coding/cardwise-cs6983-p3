@@ -15,3 +15,6 @@ next-env.d.ts
 # Personal Claude Code overrides
 .claude/settings.local.json
 src/generated/
+
+# Playwright MCP session output (page snapshots, console logs)
+.playwright-mcp/
