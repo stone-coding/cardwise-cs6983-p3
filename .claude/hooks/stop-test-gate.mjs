@@ -20,10 +20,17 @@ if (!existsSync(path.join(root, "package.json"))) process.exit(0);
 // put that Node first on PATH so npm's `#!/usr/bin/env node` resolves to it.
 const nodeDir = path.dirname(process.execPath);
 const bundledNpm = path.join(nodeDir, "npm");
-const npm = existsSync(bundledNpm) ? bundledNpm : "npm";
+// On Windows the extensionless `npm` next to node is a POSIX shell script
+// (spawn -> ENOENT), and npm.cmd only runs through a shell since Node
+// 18.20.2 / 20.12.2 (spawn -> EINVAL). Use the bare name through cmd.exe:
+// nodeDir is first on PATH, so it still resolves to the bundled npm. A full
+// path would break on "C:\Program Files", because shell: true doesn't quote it.
+const isWindows = process.platform === "win32";
+const npm = isWindows ? "npm" : existsSync(bundledNpm) ? bundledNpm : "npm";
 
 const result = spawnSync(npm, ["test", "--silent"], {
   cwd: root,
+  shell: isWindows,
   encoding: "utf8",
   timeout: 170_000,
   env: { ...process.env, PATH: `${nodeDir}${path.delimiter}${process.env.PATH ?? ""}`, CI: "1" },
