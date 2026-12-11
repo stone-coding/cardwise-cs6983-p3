@@ -1,0 +1,80 @@
+// Black-box tests for the PreToolUse Bash hook protect-git-options.mjs (#9).
+// Each case feeds hook JSON on stdin, as Claude Code does, and checks the exit code:
+// 2 = blocked (reason on stderr), 0 = allowed.
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const HOOK = fileURLToPath(new URL("./protect-git-options.mjs", import.meta.url));
+
+function runHook(stdin) {
+  const result = spawnSync(process.execPath, [HOOK], { input: stdin, encoding: "utf8" });
+  return { code: result.status, stderr: result.stderr };
+}
+
+function runBash(command) {
+  return runHook(
+    JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command } }),
+  );
+}
+
+describe("protect-git-options hook: blocks", () => {
+  it.each([
+    ["git show --stat HEAD --output=x.txt", "--output"],
+    ["git log -1 --output x.txt", "--output"],
+    ["git show --outp=x.txt", "--outp"],
+    ["git show --outpu=x.txt HEAD", "--outpu"],
+    ["git show --ext-diff HEAD", "--ext-diff"],
+    ["git diff --ext HEAD", "--ext"],
+    ["git log -p --textconv", "--textconv"],
+    ["git show --textc HEAD", "--textc"],
+    ["git -c core.pager=x log", "-c"],
+    ["git -C . -c a=b show", "-c"],
+    ["git --git-dir=.git -c a=b show", "-c"],
+    ["git --config-env=core.pager=X show", "--config-env"],
+    ["git --config-env core.pager=X show", "--config-env"],
+    ["git status && git show --output=f", "--output"],
+    ["git status; git log --output=f", "--output"],
+    ['sh -c "git show --output=f"', "--output"],
+    ["git.exe show --output=f", "--output"],
+    ["/usr/bin/git show --output=f", "--output"],
+    ["env git show --ext-diff", "--ext-diff"],
+    ["echo $(git log --output=f)", "--output"],
+  ])("%s", (command, option) => {
+    const { code, stderr } = runBash(command);
+    expect(code).toBe(2);
+    expect(stderr).toContain("protect-git-options.mjs");
+    expect(stderr).toContain(`"${option}"`);
+  });
+});
+
+describe("protect-git-options hook: allows", () => {
+  it.each([
+    "git show --stat abc123",
+    "git log --oneline -5",
+    "git diff --no-ext-diff",
+    "git diff --no-textconv",
+    "git diff --text",
+    "git switch -c feat/1-x",
+    "git diff -c HEAD~1",
+    "git grep -c foo",
+    "git -C some/dir status",
+    "npm run x -- --output=y",
+    "echo --output=y",
+    "npx vitest run -t output",
+    "echo hi",
+  ])("%s", (command) => {
+    expect(runBash(command).code).toBe(0);
+  });
+
+  it("allows a payload with no command", () => {
+    expect(
+      runHook(JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {} }))
+        .code,
+    ).toBe(0);
+  });
+
+  it("allows empty stdin", () => {
+    expect(runHook("").code).toBe(0);
+  });
+});
