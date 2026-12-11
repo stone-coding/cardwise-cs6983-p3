@@ -40,6 +40,10 @@ describe("protect-git-options hook: blocks", () => {
     ["/usr/bin/git show --output=f", "--output"],
     ["env git show --ext-diff", "--ext-diff"],
     ["echo $(git log --output=f)", "--output"],
+    ["bash -c 'git show --output=f'", "--output"],
+    ['git commit -m "$(git log --output=f)"', "--output"],
+    ["echo `git show --ext-diff`", "--ext-diff"],
+    ['eval "git show --output=f"', "--output"],
   ])("%s", (command, option) => {
     const { code, stderr } = runBash(command);
     expect(code).toBe(2);
@@ -63,6 +67,11 @@ describe("protect-git-options hook: allows", () => {
     "echo --output=y",
     "npx vitest run -t output",
     "echo hi",
+    // Option text inside a quoted argument is data, not an option.
+    'git commit -m "feat: block git show --output=x and git -c"',
+    "git commit -m 'mentions --ext-diff and --textconv'",
+    // After `--`, arguments are pathspecs, not options.
+    "git grep -n -- --output src",
   ])("%s", (command) => {
     expect(runBash(command).code).toBe(0);
   });
