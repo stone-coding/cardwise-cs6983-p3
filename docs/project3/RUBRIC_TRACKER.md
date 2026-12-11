@@ -38,7 +38,7 @@ Excellent: rich CLAUDE.md with @imports and git evolution; 2+ iterated skills wi
 | CLAUDE.md evolution visible in git | #18 | 1–2 | Both | `git log -p CLAUDE.md` with ≥3 meaningful revisions | VERIFIED | `d742903` → `7264456` → `7d763d6` → `8be7722` (Prisma) → `1973cf1` (RBAC) → `57f162f` (Sprint 1 CI/hooks, PR #45) |
 | Auto-memory usage | #18 | 1–2 | Both | Memory files / `/memory` screenshots from real sessions | VERIFIED | [`evidence/claude-md-memory.md`](evidence/claude-md-memory.md): `/memory` screenshot, 2 feedback memories, behaviour after compaction |
 | ≥2 skills in `.claude/skills/` (`/add-feature`, `/review-pr`) | #8, #9 | 1 | Haomiao / Togzhan | SKILL.md files | IN PROGRESS | `/add-feature` merged (PR #34); `/review-pr` PR #33 open (Togzhan) |
-| Skills iterated v1 → v2 (target: both skills) | #8, #9 | 1 | Haomiao / Togzhan | v1 and v2 commits + change rationale | IN PROGRESS | `/add-feature` v1 `1e7aebb` → v2 `88e374f` ([`evidence/skills.md`](evidence/skills.md)); `/review-pr` v1 in PR #33 |
+| Skills iterated v1 → v2 (target: both skills) | #8, #9 | 1 | Haomiao / Togzhan | v1 and v2 commits + change rationale | IN PROGRESS | `/add-feature` v1 `1e7aebb` → v2 `88e374f` ([`evidence/skills.md`](evidence/skills.md)); `/review-pr` v1 `7886f26` → v2 `ad2e537` in PR #33 ([`CHANGELOG.md`](../../.claude/skills/review-pr/CHANGELOG.md)) |
 | Skill usage evidence from both partners | #8, #9 | 1–2 | Both | Session logs/screenshots on real tasks | IN PROGRESS | Haomiao: `/add-feature` on #4 (v1) and #21 (v2), see [`evidence/skills.md`](evidence/skills.md); Togzhan usage pending |
 | ≥2 hooks in `.claude/settings.json` | #12 | 1 | Haomiao | settings.json + hook scripts | VERIFIED | PR #38: 4 hooks in [`.claude/hooks/`](../../.claude/hooks/) |
 | ≥1 PreToolUse/PostToolUse hook | #12 | 1 | Haomiao | Session showing it fire | VERIFIED | `.env` block + format-on-edit in real `claude -p` sessions ([`evidence/hooks.md`](evidence/hooks.md)) |
@@ -48,7 +48,7 @@ Excellent: rich CLAUDE.md with @imports and git evolution; 2+ iterated skills wi
 | Custom sub-agent(s) in `.claude/agents/` with execution evidence | #13 | 1 | Haomiao | Agent files + output on real PRs | VERIFIED | `security-reviewer` (PR #37); output posted on PRs #41, #42, #43; findings fixed or justified ([`evidence/agents-runs/`](evidence/agents-runs/)) |
 | ≥2 features developed in parallel in worktrees | #7 | 1 | Togzhan (+ Haomiao) | `git worktree list`, overlapping branch history | IN PROGRESS | Project-level: Track A ∥ Track B worktrees ([`evidence/worktrees.md`](evidence/worktrees.md)); #5 ∥ #6 feature overlap pending (Togzhan) |
 | ≥2 PRs with writer/reviewer pattern | #14 | 1–2 | Both | PR links | IN PROGRESS | PRs #41–#43: writer agents + `security-reviewer`; human partner review pending |
-| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both | PR comments | BLOCKED (course C.L.E.A.R. definition not in repo) | |
+| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both | PR comments | PLANNED (definition in DoD §4, from Week 11 lecture) | |
 | AI disclosure metadata in PRs | #14, PR template | 1–2 | Both | PR bodies | VERIFIED | AI disclosure section in PRs #35, #37–#39, #41–#44 |
 
 ## C. Testing & TDD — 30 pts
@@ -96,7 +96,7 @@ Excellent: 2+ sprints with planning + retrospectives; branch-per-issue with PR r
 | ≥3 async standups/sprint/partner (≥12 total) | #1, #19 | 1–2 | Both | `STANDUPS.md` | REQUIRES HUMAN ACTION | |
 | GitHub Issues with testable acceptance criteria | — | — | Both | Issues #1–#31 | IN PROGRESS | [Issues](https://github.com/stone-coding/cardwise-cs6983-p3/issues) (created; to be confirmed at planning) |
 | Branch-per-issue with partner PR reviews | #14 | 1–2 | Both | PR history | IN PROGRESS | Branch-per-issue PRs #32–#44; partner reviews pending |
-| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | PR comments | BLOCKED (C.L.E.A.R. definition) | |
+| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | PR comments | PLANNED (C.L.E.A.R. definition in DoD §4) | |
 | Balanced contributions | all | 1–2 | Both | `git shortlog -sn`, PR counts | PLANNED | |
 
 ## F. Documentation & Demo — 15 pts
