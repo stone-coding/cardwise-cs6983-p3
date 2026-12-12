@@ -44,11 +44,49 @@ describe("protect-git-options hook: blocks", () => {
     ['git commit -m "$(git log --output=f)"', "--output"],
     ["echo `git show --ext-diff`", "--ext-diff"],
     ['eval "git show --output=f"', "--output"],
+    // Shell syntax that bash rewrites before git sees it (security review of 5b76182..e18e56a).
+    ["git show HEAD $'--output=x'", "$'...'"],
+    ['git show HEAD $"--output=x"', '$"..."'],
+    ["git show HEAD {--output=x,HEAD}", "{a,b}"],
+    ["git show HEAD {'--output=x',HEAD}", "{a,b}"],
+    ["git show --out\\\nput=x HEAD", "--output"],
+    ['git show "--out\\\nput=x" HEAD', "--output"],
+    ["git diff --no-index a b", "--no-index"],
   ])("%s", (command, option) => {
     const { code, stderr } = runBash(command);
     expect(code).toBe(2);
     expect(stderr).toContain("protect-git-options.mjs");
     expect(stderr).toContain(`"${option}"`);
+  });
+
+  it("blocks deeply nested command substitutions", () => {
+    const { code, stderr } = runBash(`git show ${"$(".repeat(50)}`);
+    expect(code).toBe(2);
+    expect(stderr).toContain("protect-git-options.mjs");
+  });
+});
+
+describe("protect-git-options hook: fails closed on bad input", () => {
+  it.each([
+    ["empty stdin", ""],
+    ["invalid JSON", "{not json"],
+    ["an empty object", "{}"],
+    [
+      "a Bash payload with no command",
+      JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {} }),
+    ],
+    [
+      "a Bash payload with a non-string command",
+      JSON.stringify({
+        hook_event_name: "PreToolUse",
+        tool_name: "Bash",
+        tool_input: { command: 1 },
+      }),
+    ],
+  ])("blocks %s", (_label, stdin) => {
+    const { code, stderr } = runHook(stdin);
+    expect(code).toBe(2);
+    expect(stderr).toContain("protect-git-options.mjs");
   });
 });
 
@@ -72,18 +110,14 @@ describe("protect-git-options hook: allows", () => {
     "git commit -m 'mentions --ext-diff and --textconv'",
     // After `--`, arguments are pathspecs, not options.
     "git grep -n -- --output src",
+    // Braces without a comma are reflog/stash syntax, not brace expansion.
+    "git show HEAD@{1}",
+    "git stash show stash@{0}",
+    // Inside double quotes, $' and {a,b} are plain text.
+    'git commit -m "costs $\'5 and {a,b}"',
+    // --no-index is matched exactly, so this diff option still works.
+    "git diff --no-indent-heuristic",
   ])("%s", (command) => {
     expect(runBash(command).code).toBe(0);
-  });
-
-  it("allows a payload with no command", () => {
-    expect(
-      runHook(JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {} }))
-        .code,
-    ).toBe(0);
-  });
-
-  it("allows empty stdin", () => {
-    expect(runHook("").code).toBe(0);
   });
 });
