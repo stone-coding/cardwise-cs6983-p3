@@ -3,7 +3,7 @@
 | Server | Lead | Status |
 |---|---|---|
 | GitHub MCP (official remote server) | Haomiao | Configured in `.mcp.json` (`351ce95`); connected and used, see below |
-| Playwright MCP (`@playwright/mcp@0.0.86`, local stdio) | Togzhan | Configured in the same `.mcp.json`; used to verify the Rewards Optimizer in a browser, see [Playwright MCP](#playwright-mcp--reproduce-the-setup) |
+| Playwright MCP (`@playwright/mcp@0.0.86`, local stdio) | Togzhan | Configured in the same `.mcp.json`; used for one exploratory check of the HW4 unauthenticated optimizer page at `/` (`7127727`), not `main`'s signed-in `/optimizer`. Not E2E coverage (#24). See [Playwright MCP](#playwright-mcp--reproduce-the-setup) |
 
 ## GitHub MCP — reproduce the setup
 
@@ -66,7 +66,7 @@ The issue's acceptance criteria, dependencies (#2, #3, #4), and proposed owner c
 **Why CardWise uses it.** It gives quick, interactive checks that a feature really works in the browser: does it render, does a realistic flow give the right numbers, does invalid input show a clear error. Those checks become screenshot evidence. It complements the Playwright E2E test suite (#24) and does not replace it: E2E tests are committed and run in CI, while MCP checks are exploratory and run by a person in a session.
 
 **Prerequisites.**
-- Node.js 18 or later (the repo uses Node 22 via `nvm use 22`). `npx` must be on the `PATH`.
+- Node.js 20 or later, because `@playwright/mcp@0.0.86` declares `engines.node >= 20` (the repo uses Node 22 via `nvm use 22`). `npx` must be on the `PATH`.
 - On first use, `npx` downloads the server package. If the server reports that no browser is installed, run `npx playwright install chromium` once.
 - No token or account is needed.
 
@@ -121,7 +121,10 @@ Then ask Claude to drive a specific local URL, for example *"Use the Playwright 
 Not covered in this run: very large amounts, non-numeric text, and phone-width layout.
 
 ## Playwright MCP — security notes
-- **Targets are limited to `http://localhost:3000` and the team's Vercel preview/production URLs.** No external sites. The browser runs with the user's local network access, so don't point it at untrusted pages: page content is untrusted input to the model.
+- **Targets must be limited to `http://localhost:3000` and the team's Vercel preview/production URLs.** No external sites. This is a team rule, not something the configuration enforces. The browser runs with the user's local network access, so don't point it at untrusted pages: page content is untrusted input to the model.
+- **`--allowed-origins` is not a security boundary.** Version 0.0.86 has the option, but the upstream README says it does not act as a security boundary. We don't rely on it, so it is not in `.mcp.json`. The rule above is what applies.
+- **Prompt injection across servers.** When the Playwright and GitHub MCP servers are in the same session, text on a page could try to steer the model into GitHub actions. This is limited because `.claude/settings.json` pre-approves no `mcp__` tools, so every GitHub write still asks for approval. Read each one before approving it.
+- **Accepted risk: `npx -y` runs outside `npm audit`.** `npx -y` downloads the server and its dependencies at run time, outside `package.json`, the lockfile and `npm audit`. The exact version pin keeps this reproducible. The team accepts this risk for a dev-only tool that is never deployed.
 - **No credentials in `.mcp.json`.** The Playwright entry has an empty `env`. The GitHub entry references `${GITHUB_PAT}` only.
 - **No real accounts or secrets in automated sessions.** Don't have the MCP browser sign in with a personal Google or GitHub account, and don't type tokens into it. Page snapshots and console logs are saved under `.playwright-mcp/`, which is gitignored and may contain page content.
 - **Screenshots are reviewed before commit.** The three screenshots above contain only fictional card names and test amounts.
