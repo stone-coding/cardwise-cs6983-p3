@@ -9,11 +9,19 @@
 // The command is tokenized like a shell: a quoted argument (e.g. a commit
 // message) is one word, but $(...), backticks, `sh -c '<cmd>'` and `eval` are
 // checked as commands of their own. Exit 2 + stderr reason.
+// Shell syntax the hook can't predict ($'...', $"...", brace groups {a,b}) is
+// blocked in git arguments, and the hook fails closed: bad input or any error
+// blocks the command instead of letting it run.
 import { block, readHookInput } from "./lib.mjs";
 
-const input = await readHookInput();
-const command = input.tool_input?.command;
-if (typeof command !== "string") process.exit(0);
+const HOOK = ".claude/hooks/protect-git-options.mjs";
+// Marks a word that uses shell syntax the hook can't check: \0<reason>\0.
+const UNSAFE = /\u0000([^\u0000]*)\u0000/;
+const UNSAFE_ALL = /\u0000[^\u0000]*\u0000/g;
+// Brace expansion needs an unquoted `{`, a comma and `}` (HEAD@{1} is not one).
+const BRACE_GROUP = /\{[^{}]*,[^{}]*\}/;
+// Deeper $(...) nesting than this is treated as an attack, not a command.
+const MAX_DEPTH = 20;
 
 // Global git options whose value can be the next argument (`git -C dir status`).
 const GLOBAL_WITH_VALUE = new Set([
@@ -44,13 +52,20 @@ function closingParen(src, start) {
  * Split a command line into simple commands (arrays of words), shell style.
  * Command substitutions are parsed recursively and appended to `out`.
  */
-function parse(src, out = []) {
+function parse(src, out = [], depth = 0) {
+  if (depth > MAX_DEPTH) throw new Error("command substitutions are nested too deeply");
   let words = [];
   let word = null;
+  let bare = ""; // the unquoted characters of the current word
   const append = (text) => (word = (word ?? "") + text);
+  const markUnsafe = (reason) => append(`\u0000${reason}\u0000`);
   const endWord = () => {
-    if (word !== null) words.push(word);
+    if (word !== null) {
+      if (BRACE_GROUP.test(bare)) markUnsafe("{a,b}");
+      words.push(word);
+    }
     word = null;
+    bare = "";
   };
   const endCommand = () => {
     endWord();
@@ -62,18 +77,25 @@ function parse(src, out = []) {
     if (src[i] === "`") {
       let j = src.indexOf("`", i + 1);
       if (j === -1) j = src.length;
-      parse(src.slice(i + 1, j), out);
+      parse(src.slice(i + 1, j), out, depth + 1);
       return j + 1;
     }
     const end = closingParen(src, i + 2);
-    parse(src.slice(i + 2, end), out);
+    parse(src.slice(i + 2, end), out, depth + 1);
     return end + 1;
   };
 
   let i = 0;
   while (i < src.length) {
     const c = src[i];
-    if (c === "'") {
+    if (c === "\\" && src[i + 1] === "\n") {
+      // Line continuation: bash removes both characters.
+      i += 2;
+    } else if (c === "$" && (src[i + 1] === "'" || src[i + 1] === '"')) {
+      // ANSI-C ($'...') or locale ($"...") quoting: the result can't be predicted.
+      markUnsafe(src[i + 1] === "'" ? "$'...'" : '$"..."');
+      i++;
+    } else if (c === "'") {
       let j = src.indexOf("'", i + 1);
       if (j === -1) j = src.length;
       append(src.slice(i + 1, j));
@@ -82,7 +104,9 @@ function parse(src, out = []) {
       let text = "";
       i++;
       while (i < src.length && src[i] !== '"') {
-        if (src[i] === "\\" && i + 1 < src.length) {
+        if (src[i] === "\\" && src[i + 1] === "\n") {
+          i += 2; // line continuation, removed inside double quotes too
+        } else if (src[i] === "\\" && i + 1 < src.length) {
           text += src[i + 1];
           i += 2;
         } else if (src[i] === "`" || src.startsWith("$(", i)) {
@@ -108,6 +132,7 @@ function parse(src, out = []) {
       i++;
     } else {
       append(c);
+      bare += c;
       i++;
     }
   }
@@ -145,6 +170,8 @@ function dangerousOption(word) {
   if (isPrefixOf("--output", "--outp".length, name)) return name;
   if (isPrefixOf("--ext-diff", "--ext".length, name)) return name;
   if (isPrefixOf("--textconv", "--textc".length, name)) return name;
+  // git diff matches --no-index exactly, so --no-indent-heuristic stays allowed.
+  if (name === "--no-index") return name;
   return null;
 }
 
@@ -154,6 +181,8 @@ function checkGitArgs(args) {
   for (let i = 0; i < args.length; i++) {
     const word = args[i];
     if (word === "--") return null; // the rest are pathspecs
+    const unsafe = word.match(UNSAFE);
+    if (unsafe) return unsafe[1];
     if (inGlobal) {
       if (word.startsWith("-c")) return "-c";
       if (word.split("=")[0] === "--config-env") return "--config-env";
@@ -169,17 +198,44 @@ function checkGitArgs(args) {
   return null;
 }
 
-for (const words of expandNested(parse(command))) {
-  const gitIndex = words.findIndex((word) => ["git", "git.exe"].includes(basename(word)));
-  if (gitIndex === -1) continue;
-  const bad = checkGitArgs(words.slice(gitIndex + 1));
-  if (bad) {
+/** The first dangerous option or construct in any git command in `command`, or null. */
+function findDangerous(command) {
+  for (const words of expandNested(parse(command))) {
+    const gitIndex = words.findIndex((word) =>
+      ["git", "git.exe"].includes(basename(word.replace(UNSAFE_ALL, ""))),
+    );
+    if (gitIndex === -1) continue;
+    const bad = checkGitArgs(words.slice(gitIndex + 1));
+    if (bad) return bad;
+  }
+  return null;
+}
+
+let bad = null;
+try {
+  const input = await readHookInput();
+  const command = input.tool_input?.command;
+  // lib.mjs turns empty or invalid JSON into {}; treat that as bad input too.
+  if (input.tool_name !== "Bash" || typeof command !== "string") {
     block(
-      `Blocked by .claude/hooks/protect-git-options.mjs: the git command uses "${bad}". ` +
-        "--output writes a file, --ext-diff/--textconv run external programs, and a global -c/--config-env " +
-        "can set config that runs programs. Run the command without that option, or ask the user to run it.",
+      `Blocked by ${HOOK}: could not read a Bash command from the hook input, so the call is blocked to be safe.`,
     );
   }
+  bad = findDangerous(command);
+} catch (error) {
+  block(
+    `Blocked by ${HOOK}: the hook could not check this command (${error?.message ?? error}), so it is blocked to be safe.`,
+  );
+}
+
+if (bad) {
+  block(
+    `Blocked by ${HOOK}: the git command uses "${bad}". ` +
+      "--output writes a file, --ext-diff/--textconv run external programs, a global -c/--config-env " +
+      "can set config that runs programs, and --no-index diffs any file on disk. $'...', $\"...\" and {a,b} " +
+      "are blocked because the hook can't tell what bash turns them into. " +
+      "Run the command without that option, or ask the user to run it.",
+  );
 }
 
 process.exit(0);
