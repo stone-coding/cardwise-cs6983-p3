@@ -25,7 +25,7 @@ npm install              # install exact-pinned deps
 npm run dev              # Next.js dev server on http://localhost:3000
 npm run build            # production build (also type-checks app routes)
 npm run typecheck        # tsc --noEmit over the whole repo
-npm test                 # vitest run (src/**/*.test.ts + .claude/hooks/*.test.mjs)
+npm test                 # vitest run (src/**/*.test.ts + .claude/hooks/**/*.test.mjs)
 npm run test:watch       # vitest watch mode
 npm run test:coverage    # unit tests + v8 coverage report in ./coverage
 npm run lint             # eslint --max-warnings=0, then prettier --check (CI fails on any warning)
@@ -111,7 +111,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test (+ coverage artifact)
 
 - Permissions: `.claude/settings.json` (shared, committed) allowlists test, build, and read-only Git commands. It denies reading `.env*`, `git push`, `rm -rf`, and network fetch tools. Personal overrides belong in `.claude/settings.local.json` (not committed).
 - Skills: `/add-feature <issue#>` (`.claude/skills/add-feature/SKILL.md`) runs the full issue → TDD commits → PR-ready summary workflow. It is user-invoked only.
-- Hooks (`.claude/settings.json` → `.claude/hooks/*.mjs`): PreToolUse blocks `.env*` access, lockfile hand-edits, HW4 evidence edits, and git options that write files or run programs (`--output`, `--ext-diff`, `--textconv`, global `-c`; `protect-git-options.mjs`, needed because `settings.json` allows `git show`/`git log` without a prompt); PostToolUse runs Prettier + `eslint --fix` on edited files; Stop blocks finishing while `npm test` fails. Evidence: `docs/project3/evidence/hooks.md`.
+- Hooks (`.claude/settings.json` → `.claude/hooks/*.mjs`): PreToolUse blocks `.env*` access, lockfile hand-edits, HW4 evidence edits, and git options that write files, run programs or read outside the repo (`--output`, `--ext-diff`, `--textconv`, global `-c`, `--no-index`, plus `$'…'`/`$"…"`/`{a,b}` it can't check; `protect-git-options.mjs`, fails closed, needed because `settings.json` allows `git show`/`git log`/`git diff` without a prompt); PostToolUse runs Prettier + `eslint --fix` on edited files; Stop blocks finishing while `npm test` fails. Evidence: `docs/project3/evidence/hooks.md`.
 - Agents: `security-reviewer` (`.claude/agents/security-reviewer.md`, read-only) reviews a PR diff against DoD §3. Post its report on the PR and triage every finding (fixed or justified) in the feature's evidence doc.
 - MCP: the GitHub MCP server is shared through `.mcp.json`. The token comes from the `GITHUB_PAT` environment variable, never a file. Setup: `docs/project3/evidence/mcp.md`. Read issues with `mcp__github__issue_read`; ask before any GitHub write action.
 - Workflow for each feature: **Explore** (Glob, Grep, Read) → **Plan** (Plan Mode, acceptance criteria) → **Implement** (TDD) → **Commit**.

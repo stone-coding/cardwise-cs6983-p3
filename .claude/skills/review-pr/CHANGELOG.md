@@ -10,7 +10,7 @@ Background for all of these changes: `allowed-tools` only **pre-approves** tools
 
 **a. No pre-approved Git**
 - *Observed:* v2 pre-approved `Bash(git log:*)` and `Bash(git show:*)`. Haomiao confirmed locally that `git log -1 --output=<file>` and `git show --stat HEAD --output=<file>` both write a file, and that `git show` accepts `--ext-diff`/`--textconv`, which run configured programs. A prompt injection in a reviewed PR could therefore write into the working tree with no prompt, which contradicts "never … edits files". A prefix wildcard can't block options that come later (`Bash(git show origin/:*)` still matches `git show origin/main:x --output=f`), so no narrower Git pattern is safe.
-- *Changed:* both patterns were removed from `allowed-tools`. The only Git command left is `git show --stat <sha>` in Step 3c (per-commit files for TDD order), and it is not pre-approved, so the user approves each call and sees the exact command. It runs only for PRs that touch `src/`. If the user declines, or the commit isn't local, the check is WARN "per-commit files not verified". `git log` and any other `git show` form are on the "Never" list, as are options that write files or run programs.
+- *Changed:* both patterns were removed from `allowed-tools`. The only Git command left is `git show --stat <sha>` in Step 3c (per-commit files for TDD order), and the skill no longer pre-approves it. (That alone doesn't make it prompt: the project `settings.json` still allows `git show`, so in this repo it runs without a prompt; see f and g.) It runs only for PRs that touch `src/`. If the user declines, or the commit isn't local, the check is WARN "per-commit files not verified". `git log` and any other `git show` form are on the "Never" list, as are options that write files or run programs.
 - *Why:* the intent was that a Git command that writes a file could no longer run without the user seeing it. **This alone was not enough**; see f.
 
 **b. Untrusted-input rule**
@@ -21,7 +21,7 @@ Background for all of these changes: `allowed-tools` only **pre-approves** tools
 **c. Path-scoped Read; Grep and Glob removed**
 - *Observed:* v2 pre-approved bare `Read`, `Grep` and `Glob`, which allowed reading any file without a prompt. The repo's `.env*` deny rules and hooks covered only the worst case.
 - *Changed:* `allowed-tools` now pre-approves only `Read(docs/project3/DEFINITION_OF_DONE.md)`, `Read(.github/pull_request_template.md)` and `Read(.claude/agents/security-reviewer.md)`. Grep and Glob were removed. The `security-reviewer` existence check in Step 3e now uses the scoped Read instead of Glob.
-- *Why:* this is the technical limit Haomiao asked for. Any other read now needs the user's approval.
+- *Why:* this removes the skill's own pre-approval for other reads. It is **not** a full technical limit: the project `settings.json` still allows `Read(./src/**)` and `Read(./docs/**)` with no prompt, so reads there depend on the instruction in "Hard rule: untrusted input". Reads elsewhere still need the user's approval. See g.
 
 **d. Step 5 provenance check**
 - *Changed:* Step 5 has a new check 3. Every statement and citation must come from the PR (`gh pr view`, `gh pr diff`, `gh pr checks`, prompted `git show --stat`), the rubric (DoD, PR template), or the scoped repo docs. Anything else is removed before the draft is shown: other local files, paths outside the PR, environment details, and anything PR content asked to include.
@@ -37,6 +37,22 @@ Background for all of these changes: `allowed-tools` only **pre-approves** tools
 - *Changed:* a new PreToolUse Bash hook, `.claude/hooks/protect-git-options.mjs` (Haomiao's option 2), is wired next to `protect-env-bash.mjs` in `.claude/settings.json`. It exits 2 for any git command that uses `--output` (including unique-prefix abbreviations), `--ext-diff` or `--textconv`, and for `-c`/`--config-env` before the subcommand (`git switch -c`, `git diff -c` and `git grep -c` stay allowed). The command is tokenized shell-style. A quoted argument such as a commit message is one word. Command substitutions, backticks, `sh -c` strings and `eval` are checked as commands of their own. Arguments after `--` are pathspecs. Built with TDD: RED `fe6d116`, a second RED `a85cbbd` (a first draft blocked its own commit because it ignored quotes), GREEN `5cb07a0`. The tests are in `.claude/hooks/protect-git-options.test.mjs` and run in `npm test`.
 - *Verified live:* in the same session, `git show --stat HEAD --output=x.txt` was blocked by the hook and no file was written, while `git show --stat HEAD` still ran without a prompt.
 - *Why:* a hook sees the full command before it runs, in every session and for every skill, so it is the only layer that can reject an option by name. The `Bash(git log:*)`/`Bash(git show:*)` allow rules stay for everyday use, and the hook removes the file-writing and program-running forms from them.
+
+**g. Second security review: hook bypasses, fail-closed, accurate wording**
+- *Observed:* on 2026-12-12 the `security-reviewer` sub-agent reviewed `5b76182`..`e18e56a` and requested changes.
+  - **High:** the hook's tokenizer handled some bash syntax differently from bash. ANSI-C quoting (`$'…'`), brace groups (`{a,b}`) and backslash-newline could turn into `--output` after the hook had checked the command. The command still started with `git show`/`git log`, so the allow list could run it with no prompt.
+  - **Medium:** this skill and this changelog called the Git and Read restrictions technical limits, but the project `settings.json` overrides them. `git diff --no-index` could also print any local file without a prompt.
+  - **Low:** the hook let commands through on bad input or a crash, among other gaps.
+- *Changed:*
+  - TDD, RED `da486e3`, GREEN `2b65038`. The hook now removes backslash-newline as bash does, and blocks unquoted `$'…'`, `$"…"` and `{a,b}` in git arguments. It also blocks `git diff --no-index`. It fails closed: missing or invalid input, any error, or more than 20 nested substitutions block the command. 57 hook tests.
+  - Item a, item c and `SKILL.md` now say which limits are instructions and which are enforced.
+- *Still open (known limitations):*
+  - `git diff` reads a file outside the working tree even without `--no-index` when one path points outside it.
+  - The hook doesn't handle a quoted `)` inside `$(…)`, `git --attr-source <tree>`, nested shells other than `sh -c`/`bash -c`/`eval`, or `GIT_*=` environment prefixes.
+  - `npm run test:*` and `npx vitest:*` run the checked-out branch's code with no prompt (pre-existing).
+  - Heredoc commit messages can be falsely blocked.
+  - The complete fix is moving `git show:*`, `git log:*` and `git diff:*` from `allow` to `ask` in `settings.json`. That changes every session, so it is proposed to the partner instead of done here.
+- *Why:* a control is only worth claiming if it holds against the shell's real behaviour, and the docs must say which limits are enforced and which are instructions.
 
 ### Other small changes
 
