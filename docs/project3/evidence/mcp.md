@@ -72,17 +72,17 @@ The issue's acceptance criteria, dependencies (#2, #3, #4), and proposed owner c
 
 **1. Add the server (already done; shown for reproducibility).** It was added with project scope, so it lands next to `github` in the committed `.mcp.json`:
 ```bash
-claude mcp add --scope project playwright -- npx -y @playwright/mcp@0.0.86
+claude mcp add --scope project playwright -- npx -y @playwright/mcp@0.0.86 --isolated
 ```
 The resulting entry:
 ```json
-"playwright": { "type": "stdio", "command": "npx", "args": ["-y", "@playwright/mcp@0.0.86"], "env": {} }
+"playwright": { "type": "stdio", "command": "npx", "args": ["-y", "@playwright/mcp@0.0.86", "--isolated"], "env": {} }
 ```
-The version is pinned exactly, following the repo rule for dependencies, so every partner runs the same server. To upgrade, change the version in `.mcp.json` in a PR.
+The version is pinned exactly, following the repo rule for dependencies, so every partner runs the same server. To upgrade, change the version in `.mcp.json` in a PR. `--isolated` was added after the first check (PR #52 review): it keeps the browser profile in memory, so cookies and logins are never saved to disk.
 
 **Windows variant.** If Claude Code on Windows can't start `npx` directly (the server shows `failed` in `/mcp`), wrap it in `cmd /c`:
 ```bash
-claude mcp add --scope local playwright -- cmd /c npx -y @playwright/mcp@0.0.86
+claude mcp add --scope local playwright -- cmd /c npx -y @playwright/mcp@0.0.86 --isolated
 ```
 Use `--scope local` (or `user`) for this variant, **not** `--scope project`: `cmd` does not exist on macOS/Linux, so committing it would break the shared `.mcp.json` for the partner. A local-scope entry with the same name takes precedence over the project one on that machine only. On Togzhan's Windows 10 machine, the plain `npx` entry connected without the wrapper.
 
@@ -125,6 +125,7 @@ Not covered in this run: very large amounts, non-numeric text, and phone-width l
 - **`--allowed-origins` is not a security boundary.** Version 0.0.86 has the option, but the upstream README says it does not act as a security boundary. We don't rely on it, so it is not in `.mcp.json`. The rule above is what applies.
 - **Prompt injection across servers.** When the Playwright and GitHub MCP servers are in the same session, text on a page could try to steer the model into GitHub actions. This is limited because `.claude/settings.json` pre-approves no `mcp__` tools, so every GitHub write still asks for approval. Read each one before approving it.
 - **Accepted risk: `npx -y` runs outside `npm audit`.** `npx -y` downloads the server and its dependencies at run time, outside `package.json`, the lockfile and `npm audit`. The exact version pin keeps this reproducible. The team accepts this risk for a dev-only tool that is never deployed.
+- **Isolated browser profile.** The server runs with `--isolated`, so the browser profile lives in memory only. Cookies, logins and site storage are discarded when the session ends and are never written to disk.
 - **No credentials in `.mcp.json`.** The Playwright entry has an empty `env`. The GitHub entry references `${GITHUB_PAT}` only.
 - **No real accounts or secrets in automated sessions.** Don't have the MCP browser sign in with a personal Google or GitHub account, and don't type tokens into it. Page snapshots and console logs are saved under `.playwright-mcp/`, which is gitignored and may contain page content.
 - **Screenshots are reviewed before commit.** The three screenshots above contain only fictional card names and test amounts.
