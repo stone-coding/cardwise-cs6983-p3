@@ -1,0 +1,13 @@
+$ npx vitest run src/lib/catalog/validate.test.ts   # at GREEN, 2026-12-13T18:24:06Z
+
+ RUN  v5.1.1 .
+
+
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Start at  10:24:07
+   Duration  98ms (import 38%, tests 27%, transform 24%, worker 10%)
+
+$ npm test
+ Test Files  10 passed (10)
+      Tests  241 passed (241)

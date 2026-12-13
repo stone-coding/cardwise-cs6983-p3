@@ -1,0 +1,3 @@
+$ npm test   # at REFACTOR, 2026-12-13T18:25:06Z; validate.test.ts unchanged since RED
+ Test Files  10 passed (10)
+      Tests  241 passed (241)

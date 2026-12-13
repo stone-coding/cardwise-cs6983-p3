@@ -1,0 +1,6 @@
+$ npx playwright test e2e/m2-modules.spec.ts -g 'regular user is refused'   # integrated tree WITH src/app/admin/loading.tsx, 2026-12-13T19:54:29Z
+  ✘  1 [desktop] › e2e/m2-modules.spec.ts:91:3 › Admin catalog (#22) › a regular user is refused with 403 (488ms)
+    Expected: 403
+    Received: 200
+    test-results/m2-modules-Admin-catalog-2-8068b-ar-user-is-refused-with-403-desktop/test-failed-1.png
+  1 failed

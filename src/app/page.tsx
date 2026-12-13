@@ -30,6 +30,14 @@ export default async function Home() {
           </span>
         </Link>
       </nav>
+      {user?.role === "ADMIN" && (
+        <p className="mt-6 text-sm">
+          <Link className="underline" href="/admin">
+            Catalog admin
+          </Link>{" "}
+          <span className="text-slate-600">(admins only; enforced on the server)</span>
+        </p>
+      )}
       {!user && (
         <p className="mt-6 text-sm text-slate-600">
           <Link className="underline" href="/signin">

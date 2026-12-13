@@ -1,0 +1,24 @@
+$ npx vitest run -c vitest.integration.config.ts   # after security-review fixes, 2026-12-13T18:41:40Z
+
+ RUN  v5.1.1 .
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "cardwise_test", schema "public" at "localhost:5433"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+
+ Test Files  5 passed (5)
+      Tests  84 passed (84)
+   Start at  10:41:40
+   Duration  2.47s (tests 81%, import 16%, transform 2%, worker 1%)
+
+    Isolate  5 workers spawned · ~66ms startup each (spawn + environment, per file)
+             at least ~266ms faster with isolate: false — reuses workers across files instead of one per file
+
+$ npm test
+      Tests  271 passed (271)
