@@ -37,6 +37,7 @@ model User {
   sessions      Session[]
   walletCards   WalletCard[]
   bonusTrackers BonusTracker[]
+  catalogEdits  CardProduct[]  @relation("CardProductUpdatedBy")
 }
 
 model Account {
@@ -87,6 +88,11 @@ model CardProduct {
   benefits       String[]
   /// Date the illustrative data was last checked
   asOfDate       DateTime         @db.Date
+  /// Archived cards are hidden from new wallet additions; existing wallets still read them (#22)
+  archivedAt     DateTime?
+  /// Admin who last created, edited, archived or restored the card (#22 audit)
+  updatedById    String?
+  updatedBy      User?            @relation("CardProductUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   rewardRates    CardRewardRate[]
