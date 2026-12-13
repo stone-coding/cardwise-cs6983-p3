@@ -68,7 +68,8 @@ export type TrackerInput = {
 export type ParsedTrackerInput =
   { ok: true; value: TrackerInput } | { ok: false; error: TrackerInputError };
 
-type RawField = string | string[] | undefined | null;
+/** Anything a form or query can deliver (string, string[], File, null, undefined); only strings pass. */
+type RawField = unknown;
 
 export type RawTrackerInput = {
   label: RawField;

@@ -43,10 +43,10 @@ export async function createTrackerAction(
   if (!userId) return { ok: false, error: "INVALID_USER" };
 
   const parsed = parseTrackerInput({
-    label: text(data, "label"),
-    targetSpend: text(data, "targetSpend") ?? [],
-    spent: data.has("spent") ? (text(data, "spent") ?? []) : undefined,
-    deadline: text(data, "deadline"),
+    label: data.get("label"),
+    targetSpend: data.get("targetSpend"),
+    spent: data.get("spent"),
+    deadline: data.get("deadline"),
   });
   if (!parsed.ok) return parsed;
 
