@@ -19,3 +19,9 @@ src/generated/
 
 # Playwright MCP session output (page snapshots, console logs)
 .playwright-mcp/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
