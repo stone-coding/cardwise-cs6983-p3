@@ -9,6 +9,7 @@ package-lock.json
 out/**
 build/**
 coverage/**
+coverage-combined/**
 next-env.d.ts
 *.tsbuildinfo
 
