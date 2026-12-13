@@ -29,6 +29,15 @@ export default async function Home() {
             Add or remove the card products you own
           </span>
         </Link>
+        <Link
+          className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
+          href="/bonus"
+        >
+          <span className="font-medium">Welcome Bonus Tracker</span>
+          <span className="block text-sm text-slate-600">
+            Spend progress and deadlines for your welcome bonuses
+          </span>
+        </Link>
       </nav>
       {!user && (
         <p className="mt-6 text-sm text-slate-600">
