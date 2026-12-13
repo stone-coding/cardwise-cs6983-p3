@@ -1,0 +1,106 @@
+import { toCents, toNonNegativeCents } from "@/lib/money";
+import { parseAmount } from "@/lib/rewards/parse-amount";
+
+/** A tracker becomes DUE_SOON when this many days or fewer are left before its deadline. */
+export const DUE_SOON_DAYS = 14;
+export const MAX_LABEL_LENGTH = 60;
+
+export type TrackerStatus = "ON_TRACK" | "DUE_SOON" | "OVERDUE" | "COMPLETE";
+
+/** The fields progress depends on. `deadline` is an ISO calendar date (YYYY-MM-DD). */
+export type TrackerTarget = { targetSpendCents: number; spentCents: number; deadline: string };
+
+export type TrackerProgress = {
+  percent: number;
+  remainingCents: number;
+  daysRemaining: number;
+  daysOverdue: number;
+  status: TrackerStatus;
+};
+
+const MS_PER_DAY = 86_400_000;
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Days since the epoch for a valid ISO calendar date, or null. UTC, so DST never shifts it. */
+function dayNumber(date: string): number | null {
+  const match = ISO_DATE.exec(date);
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const utc = Date.UTC(year, month - 1, day);
+  const check = new Date(utc);
+  if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+  return utc / MS_PER_DAY;
+}
+
+/** Progress toward a welcome-bonus target on `today` (an ISO date). Never above 100% or below $0. */
+export function trackerProgress(tracker: TrackerTarget, today: string): TrackerProgress {
+  const { targetSpendCents, spentCents } = tracker;
+  const complete = spentCents >= targetSpendCents;
+  const percent = complete ? 100 : Math.floor((spentCents * 100) / targetSpendCents);
+  const remainingCents = Math.max(0, targetSpendCents - spentCents);
+  const daysLeft = (dayNumber(tracker.deadline) ?? 0) - (dayNumber(today) ?? 0);
+
+  let status: TrackerStatus;
+  if (complete) status = "COMPLETE";
+  else if (daysLeft < 0) status = "OVERDUE";
+  else if (daysLeft <= DUE_SOON_DAYS) status = "DUE_SOON";
+  else status = "ON_TRACK";
+
+  return {
+    percent,
+    remainingCents,
+    daysRemaining: Math.max(0, daysLeft),
+    daysOverdue: status === "OVERDUE" ? -daysLeft : 0,
+    status,
+  };
+}
+
+export type TrackerInputError =
+  "INVALID_LABEL" | "INVALID_TARGET" | "INVALID_SPENT" | "INVALID_DATE";
+
+export type TrackerInput = {
+  label: string;
+  targetSpendCents: number;
+  spentCents: number;
+  deadline: string;
+};
+
+export type ParsedTrackerInput =
+  { ok: true; value: TrackerInput } | { ok: false; error: TrackerInputError };
+
+type RawField = string | string[] | undefined | null;
+
+export type RawTrackerInput = {
+  label: RawField;
+  targetSpend: RawField;
+  spent: RawField;
+  deadline: RawField;
+};
+
+/** Validates raw form strings (A03). Money becomes integer cents; the deadline must be a real date. */
+export function parseTrackerInput(raw: RawTrackerInput): ParsedTrackerInput {
+  if (typeof raw.label !== "string") return { ok: false, error: "INVALID_LABEL" };
+  const label = raw.label.trim();
+  if (label === "" || label.length > MAX_LABEL_LENGTH) return { ok: false, error: "INVALID_LABEL" };
+
+  if (typeof raw.targetSpend !== "string") return { ok: false, error: "INVALID_TARGET" };
+  const target = parseAmount(raw.targetSpend);
+  const targetSpendCents = target === null ? null : toCents(target);
+  if (targetSpendCents === null) return { ok: false, error: "INVALID_TARGET" };
+
+  if (raw.spent !== undefined && raw.spent !== null && typeof raw.spent !== "string") {
+    return { ok: false, error: "INVALID_SPENT" };
+  }
+  let spentCents: number | null = 0;
+  if (raw.spent && raw.spent.trim() !== "") {
+    const spent = parseAmount(raw.spent);
+    spentCents = spent === null ? null : toNonNegativeCents(spent);
+  }
+  if (spentCents === null) return { ok: false, error: "INVALID_SPENT" };
+
+  if (typeof raw.deadline !== "string") return { ok: false, error: "INVALID_DATE" };
+  const deadline = raw.deadline.trim();
+  if (dayNumber(deadline) === null) return { ok: false, error: "INVALID_DATE" };
+
+  return { ok: true, value: { label, targetSpendCents, spentCents, deadline } };
+}
