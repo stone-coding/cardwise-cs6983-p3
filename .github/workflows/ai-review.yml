@@ -43,6 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: Claude review
+        id: review
         if: ${{ steps.key.outputs.present == 'true' }}
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
@@ -70,3 +71,16 @@ jobs:
                severity (High/Medium/Low/Info), file:line, and a concrete fix; say "No findings" if
                there are none, and list what you could not verify. Do not approve, request changes,
                push, or edit files.
+
+      # The action hides its transcript (show_full_output is off, to avoid leaking tool output).
+      # On failure, print only the final result message (e.g. the API error), never tool output or env.
+      - name: Show review error (failure only)
+        if: ${{ failure() && steps.review.outcome == 'failure' }}
+        env:
+          EXECUTION_FILE: ${{ steps.review.outputs.execution_file || format('{0}/claude-execution-output.json', runner.temp) }}
+        run: |
+          if [ -f "$EXECUTION_FILE" ]; then
+            jq -r '.[] | select(.type == "result") | .result // "no result message"' "$EXECUTION_FILE" | head -c 2000
+          else
+            echo "No execution file at $EXECUTION_FILE"
+          fi
