@@ -31,7 +31,7 @@ const INPUT = {
   deadline: "2027-03-01",
 };
 
-async function created(userId: string, input = INPUT) {
+async function created(userId: string, input: Parameters<typeof createTracker>[2] = INPUT) {
   const result = await createTracker(db, userId, input);
   if (!result.ok) throw new Error(`expected ok, got ${result.error}`);
   return result.tracker;
