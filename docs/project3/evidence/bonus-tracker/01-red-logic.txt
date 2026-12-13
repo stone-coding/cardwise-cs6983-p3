@@ -1,0 +1,25 @@
+$ npx vitest run src/lib/tracker   # at RED, 2026-12-13T18:14:32Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/lib/tracker/tracker.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts [ src/lib/tracker/tracker.test.ts ]
+Error: Cannot find module './tracker' imported from ./src/lib/tracker/tracker.test.ts
+ ❯ src/lib/tracker/tracker.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { DUE_SOON_DAYS, parseTrackerInput, trackerProgress } from "./t…
+       | ^
+      3|
+      4| /**
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:14:33
+   Duration  429ms (worker 98%, environment 2%)
+
