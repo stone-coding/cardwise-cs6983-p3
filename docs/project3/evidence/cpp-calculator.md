@@ -90,4 +90,6 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 ## TDD commits
 | Step | Commit | Output |
 |---|---|---|
-| _filled in as each commit is made_ | | |
+| Plan | `d75ee9a` | this document |
+| RED `parseCppInput` | `f2aafff` | [01-red.txt](cpp-calculator/01-red.txt) (module missing) |
+| GREEN `parseCppInput` | `ef5dd2c` | [02-green.txt](cpp-calculator/02-green.txt): 68 new tests, 271 unit total |
