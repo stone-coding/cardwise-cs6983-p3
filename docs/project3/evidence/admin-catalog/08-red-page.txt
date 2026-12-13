@@ -1,0 +1,26 @@
+$ npx vitest run src/app/admin/page.test.ts   # at RED, 2026-12-13T18:29:12Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/app/admin/page.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/admin/page.test.ts [ src/app/admin/page.test.ts ]
+Error: Cannot find package '@/app/admin/admin-catalog' imported from ./src/app/admin/page.test.ts
+ ❯ src/app/admin/page.test.ts:3:1
+      1| import { isValidElement, type ReactElement, type ReactNode } from "rea…
+      2| import { beforeEach, describe, expect, it, vi } from "vitest";
+      3| import { AdminCatalog, type AdminCatalogProps } from "@/app/admin/admi…
+       | ^
+      4|
+      5| // /admin: requireAdmin() runs on the server before any catalog read (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:29:13
+   Duration  122ms (worker 97%, environment 3%)
+
