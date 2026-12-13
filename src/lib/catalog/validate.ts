@@ -43,6 +43,42 @@ function trimmed(value: unknown): string | null {
   return typeof value === "string" ? value.trim() : null;
 }
 
+/** `rate_<category>` fields as percentages. Unknown categories are an error; `other` is required. */
+function parseRates(
+  raw: RawCatalogInput,
+): CatalogCard["rates"] | "INVALID_RATE" | "INVALID_CATEGORY" {
+  for (const key of Object.keys(raw)) {
+    if (!key.startsWith(RATE_PREFIX)) continue;
+    const category = key.slice(RATE_PREFIX.length);
+    if (!(SPEND_CATEGORIES as readonly string[]).includes(category)) return "INVALID_CATEGORY";
+  }
+
+  const rates = {} as CatalogCard["rates"];
+  for (const category of SPEND_CATEGORIES as readonly SpendCategory[]) {
+    const text = trimmed(raw[`${RATE_PREFIX}${category}`]);
+    if (text === null || text === "") {
+      if (category === "other") return "INVALID_RATE";
+      continue;
+    }
+    const percent = parseAmount(text);
+    if (percent === null || percent > MAX_RATE_PERCENT) return "INVALID_RATE";
+    rates[category] = percent;
+  }
+  return rates;
+}
+
+/** One benefit per line; blank lines are dropped. Null when not text, too many or too long. */
+function parseBenefits(value: unknown): string[] | null {
+  const text = value === undefined ? "" : trimmed(value);
+  if (text === null) return null;
+  const benefits = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+  const tooLong = benefits.some((benefit) => benefit.length > MAX_BENEFIT_LENGTH);
+  return benefits.length > MAX_BENEFITS || tooLong ? null : benefits;
+}
+
 /** Validates an admin's card form (A03). Unknown `rate_*` categories are rejected, not ignored. */
 export function parseCatalogCardInput(raw: RawCatalogInput): ParsedCatalogCard {
   const id = trimmed(raw.id);
@@ -60,39 +96,15 @@ export function parseCatalogCardInput(raw: RawCatalogInput): ParsedCatalogCard {
   const annualFeeCents = fee === null ? null : toNonNegativeCents(fee);
   if (annualFeeCents === null) return { ok: false, error: "INVALID_FEE" };
 
-  for (const key of Object.keys(raw)) {
-    if (!key.startsWith(RATE_PREFIX)) continue;
-    const category = key.slice(RATE_PREFIX.length);
-    if (!(SPEND_CATEGORIES as readonly string[]).includes(category)) {
-      return { ok: false, error: "INVALID_CATEGORY" };
-    }
-  }
-
-  const rates = {} as CatalogCard["rates"];
-  for (const category of SPEND_CATEGORIES as readonly SpendCategory[]) {
-    const text = trimmed(raw[`${RATE_PREFIX}${category}`]);
-    if (text === null || text === "") {
-      if (category === "other") return { ok: false, error: "INVALID_RATE" };
-      continue;
-    }
-    const percent = parseAmount(text);
-    if (percent === null || percent > MAX_RATE_PERCENT) return { ok: false, error: "INVALID_RATE" };
-    rates[category] = percent;
-  }
+  const rates = parseRates(raw);
+  if (typeof rates === "string") return { ok: false, error: rates };
 
   const bonus = raw.welcomeBonus === undefined ? "" : trimmed(raw.welcomeBonus);
   if (bonus === null || bonus.length > MAX_BONUS_LENGTH)
     return { ok: false, error: "INVALID_BONUS" };
 
-  const benefitsText = raw.benefits === undefined ? "" : trimmed(raw.benefits);
-  if (benefitsText === null) return { ok: false, error: "INVALID_BENEFITS" };
-  const benefits = benefitsText
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line !== "");
-  if (benefits.length > MAX_BENEFITS || benefits.some((b) => b.length > MAX_BENEFIT_LENGTH)) {
-    return { ok: false, error: "INVALID_BENEFITS" };
-  }
+  const benefits = parseBenefits(raw.benefits);
+  if (benefits === null) return { ok: false, error: "INVALID_BENEFITS" };
 
   const asOfDate = trimmed(raw.asOfDate);
   if (!asOfDate || !isRealIsoDate(asOfDate)) return { ok: false, error: "INVALID_DATE" };
