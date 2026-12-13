@@ -14,16 +14,13 @@ export type ComparisonCell<T> = { cardId: string; value: T };
 export type RateValue = { percent: number; isBase: boolean };
 
 /** `bestCardIds`: every card with the best value on the row (ties included), sorted by card name. */
+type Row<K extends string, T> = { key: K; cells: ComparisonCell<T>[]; bestCardIds: string[] };
+
 export type ComparisonRow =
-  | { key: "annualFee"; cells: ComparisonCell<number>[]; bestCardIds: string[] }
-  | {
-      key: `rate:${SpendCategory}`;
-      category: SpendCategory;
-      cells: ComparisonCell<RateValue>[];
-      bestCardIds: string[];
-    }
-  | { key: "welcomeBonus"; cells: ComparisonCell<string | null>[]; bestCardIds: string[] }
-  | { key: "benefits"; cells: ComparisonCell<string[] | null>[]; bestCardIds: string[] };
+  | Row<"annualFee", number>
+  | (Row<`rate:${SpendCategory}`, RateValue> & { category: SpendCategory })
+  | Row<"welcomeBonus", string | null>
+  | Row<"benefits", string[] | null>;
 
 export type ComparisonResult =
   { ok: true; cards: CatalogCard[]; rows: ComparisonRow[] } | { ok: false; error: ComparisonError };

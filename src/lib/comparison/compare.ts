@@ -4,47 +4,65 @@ import { SPEND_CATEGORIES } from "@/lib/rewards/types";
 import {
   MAX_COMPARE_CARDS,
   MIN_COMPARE_CARDS,
+  type ComparisonCell,
   type ComparisonResult,
   type ComparisonRow,
 } from "./types";
 
-function buildRows(cards: CatalogCard[]): ComparisonRow[] {
-  const byName = [...cards].sort((a, b) => a.name.localeCompare(b.name));
+type Better = "lowest" | "highest";
 
-  const lowestFee = Math.min(...cards.map((card) => card.annualFeeCents));
-  const feeBest = byName.filter((card) => card.annualFeeCents === lowestFee).map((c) => c.id);
+/**
+ * Ids of every cell with the best score (ties included), sorted by card name
+ * so the result never depends on the order cards were chosen.
+ */
+function bestBy<T>(
+  cells: ComparisonCell<T>[],
+  score: (value: T) => number,
+  better: Better,
+  nameOf: (cardId: string) => string,
+): string[] {
+  const scores = cells.map((cell) => score(cell.value));
+  const target = better === "lowest" ? Math.min(...scores) : Math.max(...scores);
+  return cells
+    .filter((_cell, i) => scores[i] === target)
+    .map((cell) => cell.cardId)
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+}
+
+function cellsFor<T>(cards: CatalogCard[], valueOf: (card: CatalogCard) => T): ComparisonCell<T>[] {
+  return cards.map((card) => ({ cardId: card.id, value: valueOf(card) }));
+}
+
+function buildRows(cards: CatalogCard[]): ComparisonRow[] {
+  const names = new Map(cards.map((card) => [card.id, card.name]));
+  const nameOf = (cardId: string) => names.get(cardId) ?? cardId;
+
+  const feeCells = cellsFor(cards, (card) => card.annualFeeCents);
+  const rateRows = SPEND_CATEGORIES.map((category): ComparisonRow => {
+    const cells = cellsFor(cards, (card) => ({
+      percent: rateFor(card, category),
+      isBase: card.rates[category] === undefined,
+    }));
+    return {
+      key: `rate:${category}`,
+      category,
+      cells,
+      bestCardIds: bestBy(cells, (rate) => rate.percent, "highest", nameOf),
+    };
+  });
 
   return [
     {
       key: "annualFee",
-      cells: cards.map((card) => ({ cardId: card.id, value: card.annualFeeCents })),
-      bestCardIds: feeBest,
+      cells: feeCells,
+      bestCardIds: bestBy(feeCells, (cents) => cents, "lowest", nameOf),
     },
-    ...SPEND_CATEGORIES.map((category): ComparisonRow => {
-      const highestRate = Math.max(...cards.map((card) => rateFor(card, category)));
-      return {
-        key: `rate:${category}`,
-        category,
-        cells: cards.map((card) => ({
-          cardId: card.id,
-          value: { percent: rateFor(card, category), isBase: card.rates[category] === undefined },
-        })),
-        bestCardIds: byName
-          .filter((card) => rateFor(card, category) === highestRate)
-          .map((c) => c.id),
-      };
-    }),
-    {
-      key: "welcomeBonus",
-      cells: cards.map((card) => ({ cardId: card.id, value: card.welcomeBonus })),
-      bestCardIds: [],
-    },
+    ...rateRows,
+    // Free-text rows cannot be ranked fairly, so they never have a best value.
+    { key: "welcomeBonus", cells: cellsFor(cards, (card) => card.welcomeBonus), bestCardIds: [] },
     {
       key: "benefits",
-      cells: cards.map((card) => ({
-        cardId: card.id,
-        value: card.benefits.length > 0 ? card.benefits : null,
-      })),
+      cells: cellsFor(cards, (card) => (card.benefits.length > 0 ? card.benefits : null)),
       bestCardIds: [],
     },
   ];
