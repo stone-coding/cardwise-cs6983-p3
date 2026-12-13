@@ -1,6 +1,6 @@
 # Card Comparison: Module 2 (#5)
 
-Status: **plan only.** No code written yet. Commit hashes and run captures get filled in as each step really happens.
+Status (2026-12-13): the pure module (cycles 1–4) and the `/compare` page are implemented and committed locally on `feat/5-card-comparison`. The security review is done and triaged. **Not pushed.** Still to do: the human manual verification, `EVIDENCE_INDEX.md`, and the PR.
 
 ## Decisions (owner, 2026-12-12)
 1. A category the card does not list shows the card's `other` rate, labelled "(base)". "Not listed" is only for a `null` welcome bonus and empty `benefits`.
@@ -131,6 +131,34 @@ Each step is its own commit. Before each RED commit, the failing output is captu
 - At 375px wide: the page doesn't scroll sideways, and the table scrolls inside its wrapper.
 - `npm run build` passes.
 
+**Results:**
+- `npm run build`: passed at `036ddb8`, and `/compare` is a dynamic (ƒ) route ([`card-comparison/10-page-build.txt`](card-comparison/10-page-build.txt)).
+- Signed-out denial: covered by unit tests (`d427e5b`, below). The real redirect in a browser is still part of the manual check.
+- **The other manual items have not been run yet.** They need a human with a dev server and a real sign-in, and the results go here.
+
+### As built (`036ddb8`)
+- `src/app/compare/page.tsx`: calls `requireUser("/compare")` first, then reads `searchParams` and `getCatalogCards()`. Then `parseCardIds` → `compareCards`. With no `cards` param, it shows the picker only.
+- `src/app/compare/card-comparison.tsx`: a server component (no `"use client"`).
+  - A GET form to `/compare` with three labelled selects. The third is optional ("None").
+  - Errors are shown with `role="alert"` from `ERROR_MESSAGES`.
+  - The table has a `<caption>`, `<th scope="col">` and `<th scope="row">`, a visible "Best" badge, "(base)", "Not listed", and per-card "Data as of".
+  - The scroll wrapper is `role="region"`, labelled by the caption, with `tabIndex={0}` so keyboard users can scroll it at 375px.
+  - It has an empty state for an empty catalog, and a disclaimer.
+- `loading.tsx`, `error.tsx` (a generic message that never shows `error.message`), and a dashboard link in `src/app/page.tsx`.
+- `CATEGORY_LABELS` is a small local copy. The one in `rewards-optimizer.tsx` lives in a `"use client"` module, so a server component can't import its value. Moving it into `src/lib/` is a possible follow-up.
+- `route-protection.ts` and `proxy.ts` are untouched.
+
+## Security review (DoD §3)
+Full report: [`agents-runs/security-review-issue-5.md`](agents-runs/security-review-issue-5.md). It found no Critical or High issues and nothing secret. The verdict was "approve, conditional on an anonymous-denial test or a recorded manual check" for finding #1, and that test has been added.
+
+| # | Finding | Triage |
+|---|---|---|
+| 1 | Medium, A01: no automated test that anonymous `/compare` access is denied before the catalog loads | **Fixed** in `d427e5b`: `src/app/compare/page.test.ts` (7 tests). They check that a rejected `requireUser` stops the page and `getCatalogCards` is never called, that `requireUser("/compare")` runs before the catalog loads, and that `?cards=` is checked on the server (unknown, duplicate, single card). These test existing behaviour, so they passed at once. A mutation check with the guard removed made both access tests fail ([`11-mutation-no-guard.txt`](card-comparison/11-mutation-no-guard.txt)). Restored: 7/7 ([`12-page-tests.txt`](card-comparison/12-page-tests.txt)). |
+| 2 | Info, A01 defense in depth: `/compare` is not in the proxy's `PROTECTED_PREFIXES` | **Accepted, deferred.** Owner decision: auth is frozen (#47). `requireUser()` is the real check and is now covered by tests (finding #1). Changing the proxy needs a new owner-approved issue. |
+| — | Not security: the status line said "plan only" | **Fixed** in this doc update. |
+
+The reviewer couldn't verify two things: `npm audit` (no dependency changes in this diff; CI runs the audit) and gitleaks (it passed on every pre-commit here; CI runs it again on the PR).
+
 ## Wrap-up
 - Capture runs in `card-comparison/01-red.txt` and the following files.
 - Run the `security-reviewer` agent on the diff, save the report to `agents-runs/security-review-issue-5.md`, and triage it in this doc.
@@ -149,6 +177,10 @@ Each step is its own commit. Before each RED commit, the failing output is captu
 | Cycle 3 REFACTOR | `fbe60c0` | [`card-comparison/07-refactor.txt`](card-comparison/07-refactor.txt): 35/35, unit 238/238, no test files changed since `694bb66` |
 | Cycle 4 RED | `f7d06f9` | [`card-comparison/08-red-parse.txt`](card-comparison/08-red-parse.txt): the suite fails because `@/lib/comparison/parse-card-ids` does not exist |
 | Cycle 4 GREEN | `6efe789` | [`card-comparison/09-green-parse.txt`](card-comparison/09-green-parse.txt): 7/7; unit 245/245 |
+
+| Plan hashes | `9a31496` | records cycles 2–4 in this table |
+| Page | `036ddb8` | [`card-comparison/10-page-build.txt`](card-comparison/10-page-build.txt): `npm run build` passes; unit 245/245 |
+| Review fix #1 | `d427e5b` | [`11-mutation-no-guard.txt`](card-comparison/11-mutation-no-guard.txt), [`12-page-tests.txt`](card-comparison/12-page-tests.txt): page tests 7/7; unit 252/252 |
 
 No REFACTOR commits after cycles 1, 2 and 4: there was nothing worth cleaning up, and the plan rules out empty refactor commits.
 
