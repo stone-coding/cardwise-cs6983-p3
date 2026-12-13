@@ -68,3 +68,8 @@ export type TrackerCreateResult =
 
 export type TrackerWriteResult =
   { ok: true } | { ok: false; error: "INVALID_USER" | "INVALID_SPENT" | "NOT_FOUND" };
+
+/** Every error code a tracker server action can return; the UI maps each to a message. */
+export type BonusError = TrackerInputError | "INVALID_USER" | "LIMIT_REACHED" | "NOT_FOUND";
+
+export type BonusActionResult = { ok: true } | { ok: false; error: BonusError };
