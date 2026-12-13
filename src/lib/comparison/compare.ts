@@ -9,22 +9,35 @@ import {
 } from "./types";
 
 function buildRows(cards: CatalogCard[]): ComparisonRow[] {
+  const byName = [...cards].sort((a, b) => a.name.localeCompare(b.name));
+
+  const lowestFee = Math.min(...cards.map((card) => card.annualFeeCents));
+  const feeBest = byName.filter((card) => card.annualFeeCents === lowestFee).map((c) => c.id);
+
   return [
     {
       key: "annualFee",
       cells: cards.map((card) => ({ cardId: card.id, value: card.annualFeeCents })),
+      bestCardIds: feeBest,
     },
-    ...SPEND_CATEGORIES.map((category): ComparisonRow => ({
-      key: `rate:${category}`,
-      category,
-      cells: cards.map((card) => ({
-        cardId: card.id,
-        value: { percent: rateFor(card, category), isBase: card.rates[category] === undefined },
-      })),
-    })),
+    ...SPEND_CATEGORIES.map((category): ComparisonRow => {
+      const highestRate = Math.max(...cards.map((card) => rateFor(card, category)));
+      return {
+        key: `rate:${category}`,
+        category,
+        cells: cards.map((card) => ({
+          cardId: card.id,
+          value: { percent: rateFor(card, category), isBase: card.rates[category] === undefined },
+        })),
+        bestCardIds: byName
+          .filter((card) => rateFor(card, category) === highestRate)
+          .map((c) => c.id),
+      };
+    }),
     {
       key: "welcomeBonus",
       cells: cards.map((card) => ({ cardId: card.id, value: card.welcomeBonus })),
+      bestCardIds: [],
     },
     {
       key: "benefits",
@@ -32,6 +45,7 @@ function buildRows(cards: CatalogCard[]): ComparisonRow[] {
         cardId: card.id,
         value: card.benefits.length > 0 ? card.benefits : null,
       })),
+      bestCardIds: [],
     },
   ];
 }
