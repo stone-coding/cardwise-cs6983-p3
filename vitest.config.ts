@@ -15,8 +15,20 @@ export default defineConfig({
       reporter: ["text", "json-summary", "html"],
       reportsDirectory: "./coverage",
       include: ["src/**"],
-      exclude: ["src/**/*.test.ts", "src/generated/**", "src/test/**"],
-      // No threshold yet: the 70% gate is owned by issue #23.
+      // Scope of the Vitest coverage gate (#23), documented in docs/project3/evidence/coverage.md.
+      // Logic, data access, server actions and server pages count. The node test environment
+      // cannot render React client components, so components other than `page.tsx`, layouts,
+      // and loading/error boundaries are verified by Playwright E2E (#24) instead, along with the
+      // Auth.js wiring files (their logic lives in the tested src/lib/auth modules).
+      exclude: [
+        "src/**/*.test.ts",
+        "src/generated/**",
+        "src/test/**",
+        "src/app/**/!(page).tsx",
+        "src/auth.ts",
+        "src/proxy.ts",
+        "src/app/api/auth/**",
+      ],
     },
   },
 });

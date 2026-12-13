@@ -4,6 +4,7 @@
 node_modules/
 .next/
 coverage/
+coverage-combined/
 playwright-report/
 test-results/
 .DS_Store

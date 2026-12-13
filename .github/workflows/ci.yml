@@ -104,8 +104,18 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - name: Integration tests against PostgreSQL (migrate deploy + suite)
-        run: npm run test:integration
+      # One run of unit + integration tests against PostgreSQL (migrate deploy first), failing the
+      # job if combined coverage drops below 70% (#23; scope in docs/project3/evidence/coverage.md).
+      - name: Integration tests + combined coverage gate (>=70%)
+        run: npm run test:coverage:gate
+      - name: Upload combined coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-combined
+          path: coverage-combined/
+          if-no-files-found: error
+          retention-days: 14
 
   audit:
     name: audit
