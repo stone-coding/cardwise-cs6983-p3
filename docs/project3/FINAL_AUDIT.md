@@ -42,7 +42,7 @@ Status: **Met** (evidence exists on main), **Partial**, **Gap** (something is mi
 | Unit + integration | Met | `test`, `integration` jobs |
 | E2E | Met | `e2e` job |
 | Security (npm audit, Gitleaks) | Met | `audit` and `gitleaks` jobs, plus the pre-commit Gitleaks hook |
-| **AI review** | **Gap** | The workflow (#65) runs with the key configured, but the Anthropic API call fails immediately (`is_error: true`, 0 tokens) on #61 and #67. The owner needs to check the API key and billing |
+| AI review | Met | Verified 2026-12-13. **Root cause of the earlier failures:** the `ANTHROPIC_API_KEY` secret held a non-Anthropic credential. Diagnostic run 49162852321 (attempt 1) printed the API error 'Invalid API key' and classified the key's prefix as unrecognised, without printing the key. The owner replaced the secret with a new Console API key. Attempt 2 succeeded and posted a real review: https://github.com/stone-coding/cardwise-cs6983-p3/pull/68#issuecomment-7680277333. The temporary diagnostic PR #68 was closed unmerged, so `ai-review.yml` on main is unchanged |
 | Preview deploy | Met | Fixed 2026-12-13: the Neon branch limit was the cause. See `evidence/vercel-previews.md`; #61 and #67 previews READY |
 | Prod deploy | Met | Vercel production deploys from main; checked by the production-smoke workflow |
 | 4+ security gates; OWASP in CLAUDE.md | Met | Gitleaks, npm audit, security-reviewer agent, and security criteria in the DoD; OWASP section in CLAUDE.md |
@@ -69,7 +69,7 @@ Status: **Met** (evidence exists on main), **Partial**, **Gap** (something is mi
 
 ## Outstanding human actions (in priority order)
 
-1. **Haomiao:** fix the AI review key. In console.anthropic.com, check the billing credit balance and that the key is active in that organization. Re-paste it in the repo's Actions secret `ANTHROPIC_API_KEY`. Then ask Claude to re-run `ai-review` on #67 (rerun only) to confirm a review comment is posted.
+1. ~~Fix the AI review key~~: done 2026-12-13 (see the CI/CD table).
 2. **Both:** write your own standups (3 per sprint each) with the actual dates, then hold and record both retrospectives and the Sprint 2 planning record.
 3. **Togzhan:** review #57–#59 (and ideally any of #60–#67 after the fact, using C.L.E.A.R.). Decide on and merge #33, #54 and #55.
 4. **Both:** publish the blog post, record the video, and write your reflections.
