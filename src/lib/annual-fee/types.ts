@@ -12,10 +12,7 @@ export type AnnualNetValueInput = {
 };
 
 export type AnnualNetValueError =
-  | "INVALID_SPEND"
-  | "INVALID_BENEFIT"
-  | "INVALID_ANNUAL_FEE"
-  | "INVALID_CATEGORY";
+  "INVALID_SPEND" | "INVALID_BENEFIT" | "INVALID_ANNUAL_FEE" | "INVALID_CATEGORY";
 
 export type AnnualNetValueResult =
   | {

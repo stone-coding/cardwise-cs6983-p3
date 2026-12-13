@@ -1,6 +1,11 @@
 import { toNonNegativeCents } from "@/lib/money";
 import { isSpendCategory, rateFor, rewardCentsFor } from "@/lib/rewards/optimizer";
-import type { AnnualFeeCard, AnnualNetValueInput, AnnualNetValueResult, FeeComparison } from "./types";
+import type {
+  AnnualFeeCard,
+  AnnualNetValueInput,
+  AnnualNetValueResult,
+  FeeComparison,
+} from "./types";
 
 /** Sums dollar amounts as integer cents; null if any amount is negative, non-finite, or over the cap. */
 function sumCents(amounts: number[]): number | null {

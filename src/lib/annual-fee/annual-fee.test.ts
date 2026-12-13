@@ -44,12 +44,20 @@ describe("annualNetValue — net value in integer cents (AC1)", () => {
   });
 
   it("returns a negative net value when the fee exceeds the value received", () => {
-    const result = okNet({ card: PREMIUM, annualSpendByCategory: { other: 1000 }, usedBenefitValues: [] });
+    const result = okNet({
+      card: PREMIUM,
+      annualSpendByCategory: { other: 1000 },
+      usedBenefitValues: [],
+    });
     expect(result.netValueCents).toBe(-8_500);
   });
 
   it("uses the card's 'other' rate for a category without its own rate", () => {
-    const result = okNet({ card: PREMIUM, annualSpendByCategory: { travel: 1000 }, usedBenefitValues: [] });
+    const result = okNet({
+      card: PREMIUM,
+      annualSpendByCategory: { travel: 1000 },
+      usedBenefitValues: [],
+    });
     expect(result.rewardsCents).toBe(1_000);
   });
 
@@ -65,7 +73,12 @@ describe("annualNetValue — net value in integer cents (AC1)", () => {
   });
 
   it("handles a no-fee card and no spend", () => {
-    const noFee: AnnualFeeCard = { id: "cw-test-free", name: "Test Free", rates: { other: 2 }, annualFee: 0 };
+    const noFee: AnnualFeeCard = {
+      id: "cw-test-free",
+      name: "Test Free",
+      rates: { other: 2 },
+      annualFee: 0,
+    };
     expect(okNet({ card: noFee, annualSpendByCategory: {}, usedBenefitValues: [] })).toEqual({
       ok: true,
       rewardsCents: 0,
@@ -78,12 +91,20 @@ describe("annualNetValue — net value in integer cents (AC1)", () => {
 
 describe("annualNetValue — only user-entered benefit values count (AC2)", () => {
   it("adds nothing for benefits when the user enters none", () => {
-    const result = okNet({ card: PREMIUM, annualSpendByCategory: { dining: 1000 }, usedBenefitValues: [] });
+    const result = okNet({
+      card: PREMIUM,
+      annualSpendByCategory: { dining: 1000 },
+      usedBenefitValues: [],
+    });
     expect(result.benefitsCents).toBe(0);
   });
 
   it("sums exactly the benefit values the user entered", () => {
-    const result = okNet({ card: PREMIUM, annualSpendByCategory: {}, usedBenefitValues: [100, 25.5, 0] });
+    const result = okNet({
+      card: PREMIUM,
+      annualSpendByCategory: {},
+      usedBenefitValues: [100, 25.5, 0],
+    });
     expect(result.benefitsCents).toBe(12_550);
   });
 });
@@ -93,7 +114,11 @@ describe("annualNetValue — input validation (AC3, A03)", () => {
     "rejects an invalid spend amount (%s)",
     (amount) => {
       expect(
-        annualNetValue({ card: PREMIUM, annualSpendByCategory: { dining: amount }, usedBenefitValues: [] }),
+        annualNetValue({
+          card: PREMIUM,
+          annualSpendByCategory: { dining: amount },
+          usedBenefitValues: [],
+        }),
       ).toEqual({ ok: false, error: "INVALID_SPEND" });
     },
   );
@@ -102,33 +127,52 @@ describe("annualNetValue — input validation (AC3, A03)", () => {
     "rejects an invalid benefit value (%s)",
     (value) => {
       expect(
-        annualNetValue({ card: PREMIUM, annualSpendByCategory: {}, usedBenefitValues: [10, value] }),
+        annualNetValue({
+          card: PREMIUM,
+          annualSpendByCategory: {},
+          usedBenefitValues: [10, value],
+        }),
       ).toEqual({ ok: false, error: "INVALID_BENEFIT" });
     },
   );
 
   it.each([-95, Number.NaN, 1_000_001])("rejects an invalid annual fee (%s)", (annualFee) => {
     expect(
-      annualNetValue({ card: { ...PREMIUM, annualFee }, annualSpendByCategory: {}, usedBenefitValues: [] }),
+      annualNetValue({
+        card: { ...PREMIUM, annualFee },
+        annualSpendByCategory: {},
+        usedBenefitValues: [],
+      }),
     ).toEqual({ ok: false, error: "INVALID_ANNUAL_FEE" });
   });
 
-  it.each(["entertainment", "__proto__", "Dining"])("rejects a category outside the allowlist (%j)", (key) => {
-    const annualSpendByCategory = JSON.parse(`{${JSON.stringify(key)}: 100}`);
-    expect(annualNetValue({ card: PREMIUM, annualSpendByCategory, usedBenefitValues: [] })).toEqual({
-      ok: false,
-      error: "INVALID_CATEGORY",
-    });
-  });
+  it.each(["entertainment", "__proto__", "Dining"])(
+    "rejects a category outside the allowlist (%j)",
+    (key) => {
+      const annualSpendByCategory = JSON.parse(`{${JSON.stringify(key)}: 100}`);
+      expect(
+        annualNetValue({ card: PREMIUM, annualSpendByCategory, usedBenefitValues: [] }),
+      ).toEqual({
+        ok: false,
+        error: "INVALID_CATEGORY",
+      });
+    },
+  );
 });
 
 describe("compareNetValue — keep vs alternative", () => {
   it("reports how much more the kept card is estimated to return", () => {
-    expect(compareNetValue(14_500, 9_000)).toEqual({ differenceCents: 5_500, outcome: "KEEP_HIGHER" });
+    expect(compareNetValue(14_500, 9_000)).toEqual({
+      differenceCents: 5_500,
+      outcome: "KEEP_HIGHER",
+    });
   });
 
   it("reports when the alternative is estimated to return more", () => {
-    expect(compareNetValue(-8_500, 2_000)).toEqual({ differenceCents: -10_500, outcome: "ALTERNATIVE_HIGHER" });
+    expect(compareNetValue(-8_500, 2_000)).toEqual({
+      differenceCents: -10_500,
+      outcome: "ALTERNATIVE_HIGHER",
+    });
   });
 
   it("reports equal estimates", () => {
@@ -136,7 +180,10 @@ describe("compareNetValue — keep vs alternative", () => {
   });
 
   it("compares against a no-fee baseline of $0 when no alternative is given", () => {
-    expect(compareNetValue(-8_500)).toEqual({ differenceCents: -8_500, outcome: "ALTERNATIVE_HIGHER" });
+    expect(compareNetValue(-8_500)).toEqual({
+      differenceCents: -8_500,
+      outcome: "ALTERNATIVE_HIGHER",
+    });
   });
 });
 
