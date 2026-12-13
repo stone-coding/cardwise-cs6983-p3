@@ -40,8 +40,7 @@ function rawFields(data: FormData): Record<string, unknown> {
 
 async function adminId(): Promise<{ ok: true; id: string } | AdminDenied> {
   const auth = await authorizeRequest("ADMIN");
-  if (auth.ok) return { ok: true, id: auth.user.id };
-  return { ok: false, error: auth.error === "FORBIDDEN" ? "FORBIDDEN" : "UNAUTHENTICATED" };
+  return auth.ok ? { ok: true, id: auth.user.id } : auth;
 }
 
 function cardIdOf(data: FormData): string | null {
