@@ -1,0 +1,84 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.1 C:/dev/cardwise-6ui
+
+ ❯ src/app/cpp/page.test.ts (2 tests | 2 failed) 35ms
+   ❯ /cpp page authorization (2)
+     × redirects anonymous users to sign-in before reading or parsing the query 28ms
+     × checks the signed-in user with the /cpp callback before parsing the query 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/cpp/page.test.ts > /cpp page authorization > redirects anonymous users to sign-in before reading or parsing the query
+AssertionError: promise resolved "{ …(10) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ <main
++   className="mx-auto max-w-3xl p-6"
++ >
++   <h1
++     className="text-2xl font-semibold"
++   >
++     Travel Points Calculator
++   </h1>
++   <p
++     className="mt-2 mb-6 text-slate-600"
++   >
++     Work out how many cents each point is worth on a redemption, and compare it with paying cash.
++   </p>
++   <CppCalculator
++     result={
++       {
++         "cpp": 1.5,
++         "netCashCents": 45000,
++         "ok": true,
+        }
++     }
++     values={
++       {
++         "baselineCpp": "",
++         "cashPrice": "500",
++         "pointsRequired": "30000",
++         "taxesFees": "50",
++       }
++     }
++   />
++ </main>
+
+ ❯ src/app/cpp/page.test.ts:31:68
+     29|     mocks.requireUser.mockRejectedValue(redirect);
+     30|
+     31|     await expect(CppPage({ searchParams: Promise.resolve(QUERY) })).re…
+       |                                                                    ^
+     32|     expect(mocks.requireUser).toHaveBeenCalledWith("/cpp");
+     33|     expect(mocks.parseCppInput).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/cpp/page.test.ts > /cpp page authorization > checks the signed-in user with the /cpp callback before parsing the query
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/cpp' ]
+
+Number of calls: 0
+
+ ❯ src/app/cpp/page.test.ts:40:31
+     38|
+     39|     await expect(CppPage({ searchParams: Promise.resolve(QUERY) })).re…
+     40|     expect(mocks.requireUser).toHaveBeenCalledWith("/cpp");
+       |                               ^
+     41|     expect(mocks.parseCppInput).toHaveBeenCalledOnce();
+     42|     expect(mocks.requireUser.mock.invocationCallOrder[0]).toBeLessThan(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  07:07:10
+   Duration  959ms (transform 45%, import 38%, tests 12%, worker 5%)
+
