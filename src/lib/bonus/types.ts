@@ -59,9 +59,6 @@ export type TrackerView = {
   deadline: string;
 };
 
-export type TrackerError =
-  "INVALID_USER" | "UNKNOWN_CARD" | "LIMIT_REACHED" | "INVALID_SPENT" | "NOT_FOUND";
-
 export type TrackerListResult =
   { ok: true; trackers: TrackerView[] } | { ok: false; error: "INVALID_USER" };
 

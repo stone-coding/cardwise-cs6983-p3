@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import type { Db } from "@/lib/db";
 import { MAX_AMOUNT_DOLLARS } from "@/lib/money";
 import type {
@@ -31,17 +32,9 @@ const VIEW_SELECT = {
   spentCents: true,
   deadline: true,
   cardProduct: { select: { name: true } },
-} as const;
+} as const satisfies Prisma.BonusTrackerSelect;
 
-type ViewRow = {
-  id: string;
-  label: string;
-  cardProductId: string | null;
-  targetSpendCents: number;
-  spentCents: number;
-  deadline: Date;
-  cardProduct: { name: string } | null;
-};
+type ViewRow = Prisma.BonusTrackerGetPayload<{ select: typeof VIEW_SELECT }>;
 
 function toView(row: ViewRow): TrackerView {
   return {
