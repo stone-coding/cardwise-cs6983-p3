@@ -85,9 +85,18 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 - At 375px wide, the page doesn't scroll sideways.
 - `npm run build` passes.
 
+## Security-reviewer run and triage
+Full report: [agents-runs/security-review-issue-6.md](agents-runs/security-review-issue-6.md) (run on head `ee14ee4`). The verdict was "approve from a security standpoint", with finding #1 to address before merge.
+
+| # | Finding | Triage |
+|---|---|---|
+| 1 | No automated test shows that `/cpp` refuses anonymous users. The page guard is the only gate because `/cpp` is outside the proxy matcher | **Fixed in `a1b7ddd`:** `src/app/cpp/page.test.ts` mocks `requireUser`. It asserts that an anonymous request rejects with the redirect before the query is parsed, and that a signed-in request calls `requireUser("/cpp")` before `parseCppInput`. The guard already existed, so the test was written after the code. To show the test really guards it, `requireUser` was removed temporarily: both tests failed ([04-guard-mutation.txt](cpp-calculator/04-guard-mutation.txt)). With the guard restored and `page.tsx` identical to `ee14ee4`, they pass ([05-guard-test.txt](cpp-calculator/05-guard-test.txt)), for 273 unit tests in total |
+| 2 | The proxy matcher doesn't include `/cpp` | **Accepted, deferred.** It is defense in depth only, and auth is frozen (#47, owner decision 1 above). Add `/cpp` to the matcher if auth is unfrozen under an approved issue |
+| 3 | A `cardNumber: "4111"` key in a test fixture could trip PAN-name scans | **Accepted, no change.** The key is there on purpose: the test shows that a card-number-like parameter is ignored and never reaches `CppInput` (A04). `"4111"` is 4 digits, not a PAN, and gitleaks passes |
+
 ## Wrap-up
-- Run the `security-reviewer` agent on the diff, save the report to `agents-runs/security-review-issue-6.md`, and triage it in this doc.
-- Update `EVIDENCE_INDEX.md` and open the PR from the template, listing the RED/GREEN/REFACTOR hashes.
+- Run the manual checklist on the Vercel preview and record the results here.
+- Update `EVIDENCE_INDEX.md`. The PR is open as a draft until the manual check is done.
 
 ## TDD commits
 | Step | Commit | Output |
@@ -97,6 +106,7 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 | GREEN `parseCppInput` | `ef5dd2c` | [02-green.txt](cpp-calculator/02-green.txt): 68 new tests, 271 unit total |
 | REFACTOR `parseDecimal2` | `bfedb10` | [03-refactor.txt](cpp-calculator/03-refactor.txt): `parse-amount` + `cpp` suites, 141 passing; 271 unit total |
 | Page `/cpp` | `ee14ee4` | `npm test` 271 passing, `npm run typecheck` clean, `npm run build` passes (`/cpp` is a dynamic route). `route-protection.ts` and `proxy.ts` unchanged. Manual check pending on the Vercel preview |
+| Test: `/cpp` denial (review #1) | `a1b7ddd` | [04-guard-mutation.txt](cpp-calculator/04-guard-mutation.txt) (guard removed: 2 failing), [05-guard-test.txt](cpp-calculator/05-guard-test.txt) (restored: 2 passing); 273 unit total |
 
 ### REFACTOR: this touches `src/lib/rewards` (owner-approved, 2026-12-13)
 GREEN parsed the CPP baseline with `parseAmount`, but the baseline is a cents-per-point value, not a dollar amount. The REFACTOR moves the shared shape check into a neutrally named `parseDecimal2` in `src/lib/rewards/parse-amount.ts` (a Rewards Optimizer file). `parseAmount` now delegates to it, and `parseCppInput` uses `parseDecimal2` for the baseline only.
