@@ -69,8 +69,6 @@ export async function createTracker(
   input: TrackerInput & { cardProductId?: string | null },
 ): Promise<CreateTrackerResult> {
   if (userId.trim() === "") return { ok: false, error: "INVALID_USER" };
-  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
-  if (!user) return { ok: false, error: "INVALID_USER" };
 
   const cardProductId = input.cardProductId ?? null;
   if (cardProductId !== null) {
@@ -81,22 +79,30 @@ export async function createTracker(
     if (!card) return { ok: false, error: "UNKNOWN_CARD" };
   }
 
-  if ((await db.bonusTracker.count({ where: { userId } })) >= MAX_TRACKERS_PER_USER) {
-    return { ok: false, error: "LIMIT_REACHED" };
-  }
+  return db.$transaction(async (tx): Promise<CreateTrackerResult> => {
+    // Lock the owner's row so concurrent creates for one user run one at a time and the limit
+    // check cannot be raced (security review). Parameterized tagged template, not string SQL.
+    const owner = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+    if (owner.length === 0) return { ok: false, error: "INVALID_USER" };
 
-  const row = await db.bonusTracker.create({
-    data: {
-      userId,
-      cardProductId,
-      label: input.label,
-      targetSpendCents: input.targetSpendCents,
-      spentCents: input.spentCents,
-      deadline: new Date(`${input.deadline}T00:00:00Z`),
-    },
-    select: SELECT,
+    if ((await tx.bonusTracker.count({ where: { userId } })) >= MAX_TRACKERS_PER_USER) {
+      return { ok: false, error: "LIMIT_REACHED" };
+    }
+
+    const row = await tx.bonusTracker.create({
+      data: {
+        userId,
+        cardProductId,
+        label: input.label,
+        targetSpendCents: input.targetSpendCents,
+        spentCents: input.spentCents,
+        deadline: new Date(`${input.deadline}T00:00:00Z`),
+      },
+      select: SELECT,
+    });
+    return { ok: true, tracker: toRecord(row) };
   });
-  return { ok: true, tracker: toRecord(row) };
 }
 
 /** Sets the amount spent so far on one of the user's own trackers. */
@@ -113,12 +119,12 @@ export async function updateTrackerSpent(
     where: { id: trackerId, userId },
     data: { spentCents },
   });
-  if (count === 0) return { ok: false, error: "NOT_FOUND" };
-  const row = await db.bonusTracker.findFirstOrThrow({
-    where: { id: trackerId, userId },
-    select: SELECT,
-  });
-  return { ok: true, tracker: toRecord(row) };
+  // Re-read without throwing: a concurrent delete between the two statements is NOT_FOUND.
+  const row =
+    count === 0
+      ? null
+      : await db.bonusTracker.findFirst({ where: { id: trackerId, userId }, select: SELECT });
+  return row ? { ok: true, tracker: toRecord(row) } : { ok: false, error: "NOT_FOUND" };
 }
 
 /** Deletes one of the user's own trackers. */

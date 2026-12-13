@@ -92,6 +92,21 @@ describe("createTracker", () => {
   });
 });
 
+describe("createTracker under concurrency (security-review finding 1)", () => {
+  it("never exceeds the per-user limit when creates race", async () => {
+    const alice = await newUser();
+    for (let i = 0; i < MAX_TRACKERS_PER_USER - 1; i++) await created(alice);
+
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => createTracker(db, alice, INPUT)),
+    );
+
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.filter((r) => !r.ok && r.error === "LIMIT_REACHED")).toHaveLength(4);
+    expect(await db.bonusTracker.count({ where: { userId: alice } })).toBe(MAX_TRACKERS_PER_USER);
+  });
+});
+
 describe("listTrackers", () => {
   it("returns only the user's own trackers, soonest deadline first", async () => {
     const alice = await newUser();
