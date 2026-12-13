@@ -24,3 +24,26 @@ export type ProgressError =
 
 export type BonusProgressResult =
   { ok: true; progress: BonusProgress } | { ok: false; error: ProgressError };
+
+export type TrackerInputError =
+  | "INVALID_LABEL"
+  | "INVALID_TARGET"
+  | "INVALID_SPENT"
+  | "INVALID_DEADLINE"
+  | "DEADLINE_IN_PAST"
+  | "DEADLINE_TOO_FAR"
+  | "UNKNOWN_CARD";
+
+/** Validated, bounded tracker fields, ready to persist. Never contains a user id. */
+export type TrackerInput = {
+  label: string;
+  targetSpendCents: number;
+  spentCents: number;
+  deadline: string;
+  cardId: string | null;
+};
+
+export type ParsedTrackerInput =
+  { ok: true; input: TrackerInput } | { ok: false; error: TrackerInputError };
+
+export type ParsedSpent = { ok: true; spentCents: number } | { ok: false; error: "INVALID_SPENT" };
