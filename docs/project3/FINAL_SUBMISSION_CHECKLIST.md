@@ -43,6 +43,10 @@
 - [ ] Showcase Google Form submitted (name, URLs, thumbnail, video, blog) — REQUIRES HUMAN ACTION
 - [ ] Canvas submission (repo URL + prod URL + blog + video)
 
+## 6a. Demo and showcase preparation
+- Speaking points for the 5–10 min video and the 3-min showcase cut: [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md)
+- Form values, Google Slides content, student-info checklist and post-submission checks: [`SHOWCASE_SUBMISSION.md`](SHOWCASE_SUBMISSION.md)
+
 ## 7. Final hygiene
 - [ ] Gitleaks full-history scan clean; no `.env` tracked
 - [ ] `npm ci && npm run lint && npm run typecheck && npm test && npm run build` pass on a fresh clone
