@@ -33,6 +33,8 @@ Dates are `YYYY-MM-DD` strings, and all math is in UTC.
 ### Parser: `src/lib/bonus/parse-tracker-input.ts` (server only, fixed error order)
 `parseTrackerInput(raw, today)` and `parseSpentInput(raw)`.
 
+**Decision (owner, 2026-12-13):** on create, a blank `spent` means $0. On update, `parseSpentInput` **rejects** a blank value with `INVALID_SPENT`, so a forgotten field never silently resets the running total to $0.
+
 | Field | Rule | Error |
 |---|---|---|
 | `label` | string, trimmed, 1–60 code points, no control characters | `INVALID_LABEL` |
@@ -66,12 +68,12 @@ Dates are `YYYY-MM-DD` strings, and all math is in UTC.
 `npm run test:integration` does not load `.env`. `vitest.integration.config.ts` uses `TEST_DATABASE_URL` from the environment, and otherwise falls back to `localhost:5433`. The local Postgres runs on 5432, with `TEST_DATABASE_URL` set in `.env`, so local runs use:
 
 ```bash
-node --env-file=.env node_modules/vitest/vitest.mjs run -c vitest.integration.config.ts
+TEST_DATABASE_URL="postgresql://cardwise:cardwise@localhost:5432/cardwise_test" npm run test:integration
 ```
 
-The `_test` database-name guard in `src/test/integration-global-setup.ts` still applies.
+These are the documented local-only credentials (the same as the Docker setup in CLAUDE.md). The owner confirmed they match `.env`, which Claude never reads. The PreToolUse hook `.claude/hooks/protect-env-bash.mjs` blocks any command that mentions `.env`, so `node --env-file=.env` was correctly refused. The `_test` database-name guard in `src/test/integration-global-setup.ts` still applies.
 
-Claude can't run that command: the PreToolUse hook `.claude/hooks/protect-env-bash.mjs` blocks any command that mentions `.env`, which is intended. So the human runs the integration suite locally, or exports `TEST_DATABASE_URL` in the shell that Claude Code inherits.
+The first baseline run failed with `spawnSync npx ENOENT`. The global setup started `npx` without a shell, and on Windows `npx` is `npx.cmd`. This was fixed on its own branch, `fix/integration-setup-windows` (`0ef54f1`, the same pattern as #53), and merged into this branch locally (`5a3f49f`) without waiting for its PR. Baseline after the fix: 70/70 in 4 files ([`00-integration-baseline.txt`](welcome-bonus-tracker/00-integration-baseline.txt)).
 
 ## Local lint on Windows
 This worktree has `core.autocrlf=true`, so the working-tree files have CRLF line endings, while the committed blobs are LF. Because of that, `npm run lint` (`prettier --check`) reports all 77 files on this machine, even unchanged ones. Locally, the gate is `npx eslint --max-warnings=0 .` plus `npx prettier --check --end-of-line auto .`. CI checks out LF and runs `npm run lint` unchanged.
