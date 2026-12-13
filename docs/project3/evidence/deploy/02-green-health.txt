@@ -1,0 +1,12 @@
+$ npx vitest run src/app/api/health   # at GREEN, 2026-12-13T18:59:50Z
+
+ RUN  v5.1.1 .
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:59:51
+   Duration  120ms (transform 39%, tests 38%, import 17%, worker 7%)
+
+$ npm test
+      Tests  206 passed (206)
