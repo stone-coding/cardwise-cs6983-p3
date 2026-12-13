@@ -77,25 +77,27 @@ export type RawTrackerInput = {
   deadline: RawField;
 };
 
+/** A plain-decimal string converted to cents by `convert`; null if not a string, malformed or out of range. */
+function centsFrom(raw: RawField, convert: (dollars: number) => number | null): number | null {
+  if (typeof raw !== "string") return null;
+  const dollars = parseAmount(raw);
+  return dollars === null ? null : convert(dollars);
+}
+
 /** Validates raw form strings (A03). Money becomes integer cents; the deadline must be a real date. */
 export function parseTrackerInput(raw: RawTrackerInput): ParsedTrackerInput {
   if (typeof raw.label !== "string") return { ok: false, error: "INVALID_LABEL" };
   const label = raw.label.trim();
   if (label === "" || label.length > MAX_LABEL_LENGTH) return { ok: false, error: "INVALID_LABEL" };
 
-  if (typeof raw.targetSpend !== "string") return { ok: false, error: "INVALID_TARGET" };
-  const target = parseAmount(raw.targetSpend);
-  const targetSpendCents = target === null ? null : toCents(target);
+  const targetSpendCents = centsFrom(raw.targetSpend, toCents);
   if (targetSpendCents === null) return { ok: false, error: "INVALID_TARGET" };
 
-  if (raw.spent !== undefined && raw.spent !== null && typeof raw.spent !== "string") {
-    return { ok: false, error: "INVALID_SPENT" };
-  }
-  let spentCents: number | null = 0;
-  if (raw.spent && raw.spent.trim() !== "") {
-    const spent = parseAmount(raw.spent);
-    spentCents = spent === null ? null : toNonNegativeCents(spent);
-  }
+  const spentBlank =
+    raw.spent === undefined ||
+    raw.spent === null ||
+    (typeof raw.spent === "string" && raw.spent.trim() === "");
+  const spentCents = spentBlank ? 0 : centsFrom(raw.spent, toNonNegativeCents);
   if (spentCents === null) return { ok: false, error: "INVALID_SPENT" };
 
   if (typeof raw.deadline !== "string") return { ok: false, error: "INVALID_DATE" };
