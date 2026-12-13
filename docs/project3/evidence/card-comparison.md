@@ -141,4 +141,4 @@ Each step is its own commit. Before each RED commit, the failing output is captu
 |---|---|---|
 | Plan | `c23359c` | this document |
 | Cycle 1 RED | `3b8d32d` | [`card-comparison/01-red.txt`](card-comparison/01-red.txt): the suite fails because `@/lib/comparison/compare` does not exist |
-| Cycle 1 GREEN | _this commit_ | [`card-comparison/02-green.txt`](card-comparison/02-green.txt): 14/14 comparison tests; full unit suite 217/217 |
+| Cycle 1 GREEN | `95096a0` | [`card-comparison/02-green.txt`](card-comparison/02-green.txt): 14/14 comparison tests; full unit suite 217/217 |

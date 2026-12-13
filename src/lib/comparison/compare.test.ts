@@ -60,6 +60,13 @@ function okResult(ids: string[], catalog: CatalogCard[] = CATALOG) {
   return result;
 }
 
+/** The cells of one row as `[cardId, value]` pairs, in column order. */
+function cellsOf(ids: string[], key: string) {
+  const row = okResult(ids).rows.find((r) => r.key === key);
+  if (!row) throw new Error(`row ${key} missing`);
+  return row.cells.map((c) => [c.cardId, c.value]);
+}
+
 describe("compareCards — accepts 2–3 distinct catalog cards (AC1)", () => {
   it("accepts two cards and keeps the chosen column order", () => {
     const result = okResult([GS, DP]);
@@ -110,5 +117,73 @@ describe("compareCards — rejects invalid selections (AC1)", () => {
 
   it("rejects every id when the catalog is empty", () => {
     expect(compareCards([DP, GS], [])).toEqual({ ok: false, error: "UNKNOWN_CARD" });
+  });
+});
+
+describe("compareCards — attribute rows (AC2)", () => {
+  it("lists the rows in a fixed order", () => {
+    expect(okResult([DP, GS]).rows.map((r) => r.key)).toEqual([
+      "annualFee",
+      "rate:dining",
+      "rate:groceries",
+      "rate:travel",
+      "rate:other",
+      "welcomeBonus",
+      "benefits",
+    ]);
+  });
+
+  it("orders every row's cells by the chosen columns", () => {
+    for (const row of okResult([GS, DP]).rows) {
+      expect(row.cells.map((c) => c.cardId)).toEqual([GS, DP]);
+    }
+  });
+
+  it("reports annual fees in exact integer cents", () => {
+    expect(cellsOf([DP, GS, TE], "annualFee")).toEqual([
+      [DP, 9500],
+      [GS, 0],
+      [TE, 39500],
+    ]);
+  });
+
+  it("reports an explicit category rate as not base", () => {
+    expect(cellsOf([GS, DP], "rate:groceries")[0]).toEqual([GS, { percent: 3, isBase: false }]);
+  });
+
+  it("shows the card's 'other' rate, marked base, for a category it does not list", () => {
+    expect(cellsOf([F2, DP], "rate:dining")[0]).toEqual([F2, { percent: 2, isBase: true }]);
+    expect(cellsOf([F2, DP], "rate:travel")[1]).toEqual([DP, { percent: 1, isBase: true }]);
+  });
+
+  it("never marks the 'other' row itself as base", () => {
+    expect(cellsOf([F2, DP], "rate:other")).toEqual([
+      [F2, { percent: 2, isBase: false }],
+      [DP, { percent: 1, isBase: false }],
+    ]);
+  });
+});
+
+describe("compareCards — missing data is Not listed, not 0 or blank (AC2)", () => {
+  it("treats a $0 annual fee as a listed value, not missing", () => {
+    expect(cellsOf([GS, F2], "annualFee")).toEqual([
+      [GS, 0],
+      [F2, 0],
+    ]);
+  });
+
+  it("reports a null welcome bonus as Not listed (null) and keeps listed text exactly", () => {
+    expect(cellsOf([F2, DP], "welcomeBonus")).toEqual([
+      [F2, null],
+      [DP, "20,000 points after $1,000 spend in 3 months"],
+    ]);
+  });
+
+  it("reports empty benefits as Not listed (null) and keeps listed items in catalog order", () => {
+    expect(cellsOf([GS, F2, TE], "benefits")).toEqual([
+      [GS, null],
+      [F2, null],
+      [TE, ["$200 annual travel credit", "Airport lounge access", "No foreign transaction fees"]],
+    ]);
   });
 });
