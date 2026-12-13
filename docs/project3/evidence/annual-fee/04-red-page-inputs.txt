@@ -1,0 +1,38 @@
+$ npx vitest run src/lib/annual-fee   # at RED, 2026-12-13T18:09:07Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/lib/annual-fee/parse-annual-fee-query.test.ts (0 test)
+ ❯ src/lib/annual-fee/analyze-catalog-card.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/annual-fee/analyze-catalog-card.test.ts [ src/lib/annual-fee/analyze-catalog-card.test.ts ]
+Error: Cannot find module './analyze-catalog-card' imported from ./src/lib/annual-fee/analyze-catalog-card.test.ts
+ ❯ src/lib/annual-fee/analyze-catalog-card.test.ts:3:1
+      1| import { describe, expect, it } from "vitest";
+      2| import type { CatalogCard } from "@/lib/catalog/types";
+      3| import { analyzeCatalogCard } from "./analyze-catalog-card";
+       | ^
+      4|
+      5| /** Catalog cards as `getCatalogCards()` returns them: annual fee in i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/annual-fee/parse-annual-fee-query.test.ts [ src/lib/annual-fee/parse-annual-fee-query.test.ts ]
+Error: Cannot find module './parse-annual-fee-query' imported from ./src/lib/annual-fee/parse-annual-fee-query.test.ts
+ ❯ src/lib/annual-fee/parse-annual-fee-query.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { parseAnnualFeeQuery } from "./parse-annual-fee-query";
+       | ^
+      3|
+      4| /**
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  32 passed (32)
+   Start at  10:09:07
+   Duration  154ms (import 35%, worker 22%, transform 21%, tests 20%, environment 1%)
+
