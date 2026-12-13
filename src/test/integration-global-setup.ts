@@ -9,7 +9,11 @@ import { assertSafeTestDatabaseUrl } from "./test-database-url";
 export default function setup(): void {
   const url = process.env.DATABASE_URL;
   assertSafeTestDatabaseUrl(url);
+  // On Windows `npx` is npx.cmd, which spawns only through a shell (ENOENT/EINVAL otherwise),
+  // the same fix as the Stop hook in #53. The arguments are fixed strings, so the shell sees no
+  // user input; macOS/Linux behaviour is unchanged.
   execFileSync("npx", ["prisma", "migrate", "deploy"], {
+    shell: process.platform === "win32",
     env: { ...process.env, DATABASE_URL: url },
     stdio: "inherit",
   });
