@@ -74,6 +74,23 @@ jobs:
 
       # The action hides its transcript (show_full_output is off, to avoid leaking tool output).
       # On failure, print only the final result message (e.g. the API error), never tool output or env.
+      # Failure-only: classify the key's shape without printing it (type prefix, stray characters).
+      - name: Classify the review key (failure only)
+        if: ${{ failure() && steps.review.outcome == 'failure' }}
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          case "$KEY" in
+            sk-ant-api*) kind="Console API key (sk-ant-api…)" ;;
+            sk-ant-oat*) kind="Claude OAuth token (sk-ant-oat…): needs claude_code_oauth_token, not anthropic_api_key" ;;
+            *) kind="unrecognised prefix (not an Anthropic API key)" ;;
+          esac
+          stray=no
+          case "$KEY" in *[[:space:]\"\']*) stray=yes ;; esac
+          echo "key type: $kind"
+          echo "whitespace or quotes inside the value: $stray"
+          echo "length: ${#KEY}"
+
       - name: Show review error (failure only)
         if: ${{ failure() && steps.review.outcome == 'failure' }}
         env:
