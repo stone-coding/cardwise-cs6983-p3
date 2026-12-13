@@ -1,0 +1,28 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 C:/dev/cardwise-20
+
+ ❯ src/app/bonus/page.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/bonus/page.test.ts [ src/app/bonus/page.test.ts ]
+Error: Cannot find package '@/app/bonus/bonus-tracker' imported from C:/dev/cardwise-20/src/app/bonus/page.test.ts
+ ❯ src/app/bonus/page.test.ts:3:1
+      1| import { isValidElement, type ReactElement, type ReactNode } from "rea…
+      2| import { afterEach, beforeEach, describe, expect, it, vi } from "vites…
+      3| import { BonusTracker, type BonusTrackerProps } from "@/app/bonus/bonu…
+       | ^
+      4| import type { TrackerView } from "@/lib/bonus/types";
+      5|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:04:21
+   Duration  343ms (worker 97%, environment 3%)
+
