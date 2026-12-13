@@ -1,0 +1,25 @@
+$ npx vitest run src/app/api/health   # at RED, 2026-12-13T18:56:36Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/app/api/health/route.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/health/route.test.ts [ src/app/api/health/route.test.ts ]
+Error: Cannot find package '@/app/api/health/route' imported from ./src/app/api/health/route.test.ts
+ ❯ src/app/api/health/route.test.ts:2:1
+      1| import { afterEach, describe, expect, it, vi } from "vitest";
+      2| import { GET } from "@/app/api/health/route";
+       | ^
+      3|
+      4| // Public liveness endpoint used by the production smoke stage (#26) t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:56:37
+   Duration  108ms (worker 96%, environment 4%)
+

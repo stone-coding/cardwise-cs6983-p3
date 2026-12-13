@@ -1,0 +1,25 @@
+$ npx vitest run src/lib/catalog/validate.test.ts   # at RED, 2026-12-13T18:23:22Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/lib/catalog/validate.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/catalog/validate.test.ts [ src/lib/catalog/validate.test.ts ]
+Error: Cannot find module './validate' imported from ./src/lib/catalog/validate.test.ts
+ ❯ src/lib/catalog/validate.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { MAX_BENEFITS, parseCatalogCardInput } from "./validate";
+       | ^
+      3|
+      4| /**
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:23:23
+   Duration  429ms (worker 96%, environment 4%)
+

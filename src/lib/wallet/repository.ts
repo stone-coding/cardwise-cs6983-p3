@@ -66,7 +66,12 @@ export async function listWalletCards(db: Db, userId: string): Promise<WalletCar
   const ids = getWalletCardIds(wallet, userId);
   if (!ids.ok) return ids;
   const owned = new Set(ids.cardIds);
-  return { ok: true, cards: (await getCatalogCards(db)).filter((card) => owned.has(card.id)) };
+  return {
+    ok: true,
+    cards: (await getCatalogCards(db, { includeArchived: true })).filter((card) =>
+      owned.has(card.id),
+    ),
+  };
 }
 
 /**
@@ -84,6 +89,7 @@ export async function optimizeWallet(
   const category = input.category as SpendCategory;
   return optimizeRewards(
     { amount: input.amount, category, walletCardIds: wallet.cardIds },
-    await getCatalogCards(db),
+    // Archived cards stay usable for users who already hold them (#22 AC3).
+    await getCatalogCards(db, { includeArchived: true }),
   );
 }

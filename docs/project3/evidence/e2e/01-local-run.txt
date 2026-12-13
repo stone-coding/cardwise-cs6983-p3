@@ -1,0 +1,29 @@
+$ npm run test:e2e   # 2026-12-13T18:51:57Z, local Chrome, Docker PostgreSQL cardwise_e2e_test
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "cardwise_e2e_test", schema "public" at "localhost:5433"
+
+2 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Loaded Prisma config from prisma.config.ts.
+
+Running seed command `tsx prisma/seed.ts` ...
+Seeded curated card catalog
+
+🌱  The seed command has been executed.
+
+Running 8 tests using 1 worker
+
+  ✓  1 [desktop] › e2e/auth.spec.ts:5:5 › authentication and access control › anonymous visit to /wallet is sent to sign-in with a safe callback (339ms)
+  ✓  2 [desktop] › e2e/auth.spec.ts:5:5 › authentication and access control › anonymous visit to /optimizer is sent to sign-in with a safe callback (220ms)
+  ✓  3 [desktop] › e2e/auth.spec.ts:14:3 › authentication and access control › a forged session cookie is not accepted (343ms)
+  ✓  4 [desktop] › e2e/auth.spec.ts:22:3 › authentication and access control › signed-in user reaches the wallet without signing in again (579ms)
+  ✓  5 [desktop] › e2e/wallet-optimizer.spec.ts:4:3 › wallet and Rewards Optimizer › @responsive add cards to the wallet, then get the best-card estimate (801ms)
+  ✓  6 [desktop] › e2e/wallet-optimizer.spec.ts:30:3 › wallet and Rewards Optimizer › invalid amount shows an error instead of a result (738ms)
+  ✓  7 [desktop] › e2e/wallet-optimizer.spec.ts:47:3 › wallet and Rewards Optimizer › one user's wallet is never shown to another user (1.2s)
+  ✓  8 [mobile-375] › e2e/wallet-optimizer.spec.ts:4:3 › wallet and Rewards Optimizer › @responsive add cards to the wallet, then get the best-card estimate (857ms)
+
+  8 passed (16.8s)

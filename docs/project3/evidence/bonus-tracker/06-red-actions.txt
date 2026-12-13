@@ -1,0 +1,26 @@
+$ npx vitest run src/app/tracker   # at RED, 2026-12-13T18:19:24Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/app/tracker/actions.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/tracker/actions.test.ts [ src/app/tracker/actions.test.ts ]
+Error: Cannot find package '@/app/tracker/actions' imported from ./src/app/tracker/actions.test.ts
+ ❯ src/app/tracker/actions.test.ts:23:3
+     21|
+     22| const { createTrackerAction, deleteTrackerAction, updateSpentAction } =
+     23|   await import("@/app/tracker/actions");
+       |   ^
+     24|
+     25| const form = (fields: Record<string, string | Blob>) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:19:25
+   Duration  118ms (worker 96%, environment 4%)
+

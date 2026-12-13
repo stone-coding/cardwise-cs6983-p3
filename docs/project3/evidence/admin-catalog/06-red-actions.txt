@@ -1,0 +1,26 @@
+$ npx vitest run src/app/admin   # at RED, 2026-12-13T18:28:19Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/app/admin/actions.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/admin/actions.test.ts [ src/app/admin/actions.test.ts ]
+Error: Cannot find package '@/app/admin/actions' imported from ./src/app/admin/actions.test.ts
+ ❯ src/app/admin/actions.test.ts:25:3
+     23|
+     24| const { archiveCardAction, createCardAction, restoreCardAction, update…
+     25|   await import("@/app/admin/actions");
+       |   ^
+     26|
+     27| const form = (fields: Record<string, string | string[]>) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:28:19
+   Duration  121ms (worker 96%, environment 4%)
+

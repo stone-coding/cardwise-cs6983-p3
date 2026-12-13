@@ -1,0 +1,26 @@
+$ npx vitest run src/app/tracker/page.test.ts   # at RED, 2026-12-13T18:20:52Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/app/tracker/page.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/tracker/page.test.ts [ src/app/tracker/page.test.ts ]
+Error: Cannot find package '@/app/tracker/tracker-manager' imported from ./src/app/tracker/page.test.ts
+ ❯ src/app/tracker/page.test.ts:3:1
+      1| import { isValidElement, type ReactElement, type ReactNode } from "rea…
+      2| import { afterEach, beforeEach, describe, expect, it, vi } from "vites…
+      3| import { TrackerManager, type TrackerManagerProps } from "@/app/tracke…
+       | ^
+      4|
+      5| // /tracker is not in the proxy matcher (auth is frozen, #47): require…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:20:53
+   Duration  121ms (worker 96%, environment 4%)
+

@@ -1,0 +1,72 @@
+name: AI PR review
+
+# CI stage "AI PR review" (#25): Claude reviews every pull request against the project's own
+# security and correctness rules (the same checklist as .claude/agents/security-reviewer.md) and
+# posts ONE summary comment. It is advisory: humans still approve and merge.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Least privilege: read the code, write a PR comment. No contents:write, no id-token.
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ai-review:
+    name: ai-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Forks never receive secrets; drafts are reviewed when marked ready.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft }}
+    steps:
+      - name: Check that the review key is configured
+        id: key
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ANTHROPIC_API_KEY repository secret is not set; AI review skipped."
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.key.outputs.present == 'true' }}
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Claude review
+        if: ${{ steps.key.outputs.present == 'true' }}
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: >-
+            --model claude-sonnet-5-5
+            --max-turns 30
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"
+          prompt: |
+            You are the CardWise PR reviewer for pull request #${{ github.event.pull_request.number }}
+            in ${{ github.repository }}.
+
+            1. Read the review standard: .claude/agents/security-reviewer.md (follow its hard rules:
+               read-only, never quote secret values, never open .env files), the "Security
+               considerations" section of CLAUDE.md, and docs/project3/DEFINITION_OF_DONE.md §2–§3.
+            2. Read the diff with `gh pr diff ${{ github.event.pull_request.number }}`, then the
+               surrounding code it touches.
+            3. Review for: OWASP A01 (server-side requireUser/requireAdmin/authorizeRequest before data
+               access, per-user scoping, IDOR), A03 (server-side validation, allowlists, no string-built
+               SQL), A04 (no card numbers/CVV/bank data), XSS, secrets, dependency pinning, workflow
+               permissions, missing tests for denial paths, and correctness bugs.
+            4. Post exactly ONE comment with `gh pr comment ${{ github.event.pull_request.number }}
+               --body-file <file>` titled "AI review (claude-code-action)". List findings as
+               severity (High/Medium/Low/Info), file:line, and a concrete fix; say "No findings" if
+               there are none, and list what you could not verify. Do not approve, request changes,
+               push, or edit files.
