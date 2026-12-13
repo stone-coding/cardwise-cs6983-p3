@@ -142,3 +142,14 @@ Each step is its own commit. Before each RED commit, the failing output is captu
 | Plan | `c23359c` | this document |
 | Cycle 1 RED | `3b8d32d` | [`card-comparison/01-red.txt`](card-comparison/01-red.txt): the suite fails because `@/lib/comparison/compare` does not exist |
 | Cycle 1 GREEN | `95096a0` | [`card-comparison/02-green.txt`](card-comparison/02-green.txt): 14/14 comparison tests; full unit suite 217/217 |
+| Cycle 2 RED | `0166ad1` | [`card-comparison/03-red-rows.txt`](card-comparison/03-red-rows.txt): 9 new tests fail because `rows` is undefined; 14 pass |
+| Cycle 2 GREEN | `c9da95f` | [`card-comparison/04-green-rows.txt`](card-comparison/04-green-rows.txt): 23/23; unit 226/226 |
+| Cycle 3 RED | `2b6c5a1` | [`card-comparison/05-red-best.txt`](card-comparison/05-red-best.txt): 12 new tests fail because `bestCardIds` is undefined; 23 pass |
+| Cycle 3 GREEN | `694bb66` | [`card-comparison/06-green-best.txt`](card-comparison/06-green-best.txt): 35/35; unit 238/238 |
+| Cycle 3 REFACTOR | `fbe60c0` | [`card-comparison/07-refactor.txt`](card-comparison/07-refactor.txt): 35/35, unit 238/238, no test files changed since `694bb66` |
+| Cycle 4 RED | `f7d06f9` | [`card-comparison/08-red-parse.txt`](card-comparison/08-red-parse.txt): the suite fails because `@/lib/comparison/parse-card-ids` does not exist |
+| Cycle 4 GREEN | `6efe789` | [`card-comparison/09-green-parse.txt`](card-comparison/09-green-parse.txt): 7/7; unit 245/245 |
+
+No REFACTOR commits after cycles 1, 2 and 4: there was nothing worth cleaning up, and the plan rules out empty refactor commits.
+
+Deviation from the plan: in cycle 3 RED, the determinism tests first compared each order against a result computed by `compareCards` itself, so they passed while `bestCardIds` was still `undefined`. Before the RED commit they were changed to compare against an explicit expected table, so all 6 failed for the right reason.
