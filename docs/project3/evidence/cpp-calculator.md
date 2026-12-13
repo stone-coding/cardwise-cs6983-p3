@@ -74,6 +74,8 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 **REFACTOR, if warranted** `refactor(cpp): …`. The tests don't change.
 
 ## Manual verification checklist (page)
+**Pending, to be done on the Vercel preview** for this branch. There is no local `.env` or database in the #6 worktree, so `npm run dev` with real sign-in isn't available here. Results get recorded below only once they have really been checked.
+
 - Signed out, `/cpp` redirects to `/signin?callbackUrl=%2Fcpp`. This is done by `requireUser`, not the proxy.
 - `/cpp` with no query shows the form only, with no error.
 - $500 cash, $50 fees and 30000 points show 1.50¢ and $450.00 net. With a 1.5 baseline, the verdict is equal; with 1.2, points are better; with 2, cash is better.
@@ -94,6 +96,7 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 | RED `parseCppInput` | `f2aafff` | [01-red.txt](cpp-calculator/01-red.txt) (module missing) |
 | GREEN `parseCppInput` | `ef5dd2c` | [02-green.txt](cpp-calculator/02-green.txt): 68 new tests, 271 unit total |
 | REFACTOR `parseDecimal2` | `bfedb10` | [03-refactor.txt](cpp-calculator/03-refactor.txt): `parse-amount` + `cpp` suites, 141 passing; 271 unit total |
+| Page `/cpp` | `ee14ee4` | `npm test` 271 passing, `npm run typecheck` clean, `npm run build` passes (`/cpp` is a dynamic route). `route-protection.ts` and `proxy.ts` unchanged. Manual check pending on the Vercel preview |
 
 ### REFACTOR: this touches `src/lib/rewards` (owner-approved, 2026-12-13)
 GREEN parsed the CPP baseline with `parseAmount`, but the baseline is a cents-per-point value, not a dollar amount. The REFACTOR moves the shared shape check into a neutrally named `parseDecimal2` in `src/lib/rewards/parse-amount.ts` (a Rewards Optimizer file). `parseAmount` now delegates to it, and `parseCppInput` uses `parseDecimal2` for the baseline only.
