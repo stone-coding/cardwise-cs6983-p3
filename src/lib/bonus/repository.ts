@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Db } from "@/lib/db";
 import { MAX_AMOUNT_DOLLARS } from "@/lib/money";
+import { MAX_TRACKERS_PER_USER } from "./limits";
 import type {
   TrackerCreateResult,
   TrackerInput,
@@ -18,7 +19,7 @@ import type {
  * NOT_FOUND (A01, no existence oracle). Input arrives already parsed by `parseTrackerInput`.
  */
 
-export const MAX_TRACKERS_PER_USER = 20;
+export { MAX_TRACKERS_PER_USER };
 const MAX_CENTS = MAX_AMOUNT_DOLLARS * 100;
 
 const INVALID_USER = { ok: false, error: "INVALID_USER" } as const;
