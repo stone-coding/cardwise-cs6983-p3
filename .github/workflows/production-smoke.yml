@@ -1,0 +1,66 @@
+name: Production smoke
+
+# CI/CD stage "production deploy + smoke test" (#26). Vercel deploys main to production through
+# its Git integration; this workflow waits until production serves the pushed commit (via
+# /api/health) and then checks the critical public and protected routes.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-smoke
+  cancel-in-progress: true
+
+env:
+  PRODUCTION_URL: https://cardwise-cs6983-p3.vercel.app
+
+jobs:
+  smoke:
+    name: production-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait for production to serve this commit
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 60); do
+            served=$(curl -fsS --max-time 10 "$PRODUCTION_URL/api/health" | jq -r '.commit // empty' || true)
+            echo "attempt $attempt: production serves '${served:-unknown}', expecting $EXPECTED_SHA"
+            if [ "$served" = "$EXPECTED_SHA" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::Production did not serve $EXPECTED_SHA within 15 minutes"
+          exit 1
+
+      - name: Smoke test critical routes
+        run: |
+          set -euo pipefail
+          check() { # args: path expected_status [expected_text]
+            local path="$1" want="$2" text="${3:-}"
+            local body status
+            body=$(mktemp)
+            status=$(curl -sS --max-time 15 -o "$body" -w '%{http_code}' "$PRODUCTION_URL$path")
+            if [ "$status" != "$want" ]; then
+              echo "::error::$path returned $status, expected $want"; exit 1
+            fi
+            if [ -n "$text" ] && ! grep -q "$text" "$body"; then
+              echo "::error::$path did not contain '$text'"; exit 1
+            fi
+            echo "ok  $path -> $status"
+          }
+          check / 200 "CardWise"
+          check /signin 200 "Sign in to CardWise"
+          check /api/health 200 '"status":"ok"'
+          check /api/auth/providers 200 "google"
+          # Protected route: anonymous users are redirected to sign-in, never served the page.
+          location=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code} %{redirect_url}' "$PRODUCTION_URL/wallet")
+          echo "/wallet -> $location"
+          case "$location" in
+            30[27]\ *"/signin?callbackUrl=%2Fwallet") echo "ok  /wallet redirects to sign-in" ;;
+            *) echo "::error::/wallet did not redirect anonymous users to sign-in"; exit 1 ;;
+          esac
