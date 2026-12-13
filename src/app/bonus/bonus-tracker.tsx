@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { formatCents } from "@/app/format";
+import { MAX_DEADLINE_YEARS, MAX_LABEL_LENGTH } from "@/lib/bonus/limits";
 import type {
   BonusActionResult,
   BonusError,
@@ -12,15 +13,15 @@ import type {
 
 const ERROR_MESSAGES: Record<BonusError, string> = {
   INVALID_USER: "Your session has expired. Sign in again to manage your trackers.",
-  INVALID_LABEL: "Enter a name of 1 to 60 characters (no line breaks).",
+  INVALID_LABEL: `Enter a name of 1 to ${MAX_LABEL_LENGTH} characters (no line breaks).`,
   INVALID_TARGET: "Enter a spend target between $0.01 and $1,000,000 (up to 2 decimal places).",
   INVALID_SPENT:
     "Enter the amount spent so far, between $0 and $1,000,000 (up to 2 decimal places).",
   INVALID_DEADLINE: "Enter a real deadline date.",
   DEADLINE_IN_PAST: "The deadline can't be in the past (dates use UTC).",
-  DEADLINE_TOO_FAR: "The deadline can be at most 2 years from today.",
+  DEADLINE_TOO_FAR: `The deadline can be at most ${MAX_DEADLINE_YEARS} years from today.`,
   UNKNOWN_CARD: "That card is not in the CardWise catalog.",
-  LIMIT_REACHED: "You can track up to 20 welcome bonuses. Delete one to add another.",
+  LIMIT_REACHED: "You have reached the tracker limit. Delete one to add another.",
   NOT_FOUND: "That tracker no longer exists. Refresh the page.",
 };
 const UNEXPECTED_ERROR = "Something went wrong saving your tracker. Please try again.";
@@ -174,7 +175,7 @@ export function BonusTracker(props: BonusTrackerProps) {
                 id="bonus-label"
                 name="label"
                 required
-                maxLength={60}
+                maxLength={MAX_LABEL_LENGTH}
                 placeholder="e.g. Travel Elite welcome bonus"
                 className={inputClass}
               />

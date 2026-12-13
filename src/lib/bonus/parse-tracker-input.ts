@@ -1,10 +1,8 @@
 import { toCents, toNonNegativeCents } from "@/lib/money";
 import { parseAmount } from "@/lib/rewards/parse-amount";
 import { addYearsUtc, parseIsoDate } from "./dates";
+import { MAX_DEADLINE_YEARS, MAX_LABEL_LENGTH } from "./limits";
 import type { ParsedSpent, ParsedTrackerInput, TrackerInputError } from "./types";
-
-export const MAX_LABEL_LENGTH = 60;
-export const MAX_DEADLINE_YEARS = 2;
 
 const CONTROL_CHARS = /\p{Cc}/u;
 
