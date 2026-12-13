@@ -1,0 +1,13 @@
+$ npx vitest run src/app/admin   # at GREEN, 2026-12-13T18:28:48Z
+
+ RUN  v5.1.1 .
+
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  10:28:49
+   Duration  117ms (tests 48%, import 31%, transform 15%, worker 5%)
+
+$ npm test
+ Test Files  11 passed (11)
+      Tests  267 passed (267)
