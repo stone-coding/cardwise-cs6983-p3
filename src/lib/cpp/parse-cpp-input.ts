@@ -1,4 +1,4 @@
-import { parseAmount } from "@/lib/rewards/parse-amount";
+import { parseAmount, parseDecimal2 } from "@/lib/rewards/parse-amount";
 import type { CppInput, CppQuery, ParsedCppInput } from "./types";
 
 const DIGITS_ONLY = /^\d+$/;
@@ -30,8 +30,7 @@ export function parseCppInput(query: CppQuery): ParsedCppInput {
   if (Array.isArray(baselineCpp)) return { ok: false, error: "INVALID_BASELINE" };
   const baselineText = baselineCpp?.trim() ?? "";
   if (baselineText === "") return { ok: true, input };
-  // A baseline is a plain decimal with up to 2 places, the same shape parseAmount accepts.
-  const baseline = parseAmount(baselineText);
+  const baseline = parseDecimal2(baselineText);
   if (baseline === null) return { ok: false, error: "INVALID_BASELINE" };
   return { ok: true, input: { ...input, baselineCpp: baseline } };
 }

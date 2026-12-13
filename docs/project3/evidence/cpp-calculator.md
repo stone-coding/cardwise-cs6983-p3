@@ -93,3 +93,10 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 | Plan | `d75ee9a` | this document |
 | RED `parseCppInput` | `f2aafff` | [01-red.txt](cpp-calculator/01-red.txt) (module missing) |
 | GREEN `parseCppInput` | `ef5dd2c` | [02-green.txt](cpp-calculator/02-green.txt): 68 new tests, 271 unit total |
+| REFACTOR `parseDecimal2` | _see below_ | [03-refactor.txt](cpp-calculator/03-refactor.txt): `parse-amount` + `cpp` suites, 141 passing; 271 unit total |
+
+### REFACTOR: this touches `src/lib/rewards` (owner-approved, 2026-12-13)
+GREEN parsed the CPP baseline with `parseAmount`, but the baseline is a cents-per-point value, not a dollar amount. The REFACTOR moves the shared shape check into a neutrally named `parseDecimal2` in `src/lib/rewards/parse-amount.ts` (a Rewards Optimizer file). `parseAmount` now delegates to it, and `parseCppInput` uses `parseDecimal2` for the baseline only.
+- **`parseAmount`'s behaviour is unchanged.** It has the same signature, the same regex and trimming, and the same return values. The Rewards Optimizer island (`src/app/rewards-optimizer.tsx`) still imports `parseAmount` and isn't edited.
+- **No test file is changed.** `src/lib/rewards/parse-amount.test.ts`, `parse-cpp-input.test.ts` and `calculate-cpp.test.ts` are byte-identical to GREEN (checked with `git diff --quiet`). The existing `parseAmount` tests cover `parseDecimal2` through the delegation.
+- `parseDecimal2` stays in `parse-amount.ts` rather than a new file. That way it's covered by the existing co-located tests without adding new tests in a REFACTOR step.
