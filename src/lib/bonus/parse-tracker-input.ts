@@ -10,6 +10,11 @@ const CONTROL_CHARS = /\p{Cc}/u;
 
 const fail = (error: TrackerInputError) => ({ ok: false, error }) as const;
 
+/** An optional form field that was left out or left blank. */
+function isMissing(raw: unknown): boolean {
+  return raw === undefined || (typeof raw === "string" && raw.trim() === "");
+}
+
 function parseLabel(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const label = raw.trim();
@@ -37,9 +42,7 @@ export function parseTrackerInput(raw: Record<string, unknown>, today: string): 
   const targetSpendCents = parseCents(raw.targetSpend, toCents);
   if (targetSpendCents === null) return fail("INVALID_TARGET");
 
-  const spentBlank =
-    raw.spent === undefined || (typeof raw.spent === "string" && raw.spent.trim() === "");
-  const spentCents = spentBlank ? 0 : parseCents(raw.spent, toNonNegativeCents);
+  const spentCents = isMissing(raw.spent) ? 0 : parseCents(raw.spent, toNonNegativeCents);
   if (spentCents === null) return fail("INVALID_SPENT");
 
   const deadline = parseIsoDate(raw.deadline);
@@ -49,12 +52,16 @@ export function parseTrackerInput(raw: Record<string, unknown>, today: string): 
   if (deadline > addYearsUtc(today, MAX_DEADLINE_YEARS)) return fail("DEADLINE_TOO_FAR");
 
   const { cardId } = raw;
-  if (cardId !== undefined && typeof cardId !== "string") return fail("UNKNOWN_CARD");
-  const card = cardId?.trim() ?? "";
-
+  if (!isMissing(cardId) && typeof cardId !== "string") return fail("UNKNOWN_CARD");
   return {
     ok: true,
-    input: { label, targetSpendCents, spentCents, deadline, cardId: card === "" ? null : card },
+    input: {
+      label,
+      targetSpendCents,
+      spentCents,
+      deadline,
+      cardId: typeof cardId === "string" && !isMissing(cardId) ? cardId.trim() : null,
+    },
   };
 }
 
