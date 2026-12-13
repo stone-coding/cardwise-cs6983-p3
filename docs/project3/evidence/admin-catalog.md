@@ -31,3 +31,9 @@
 
 ## Checks (local, 2026-12-13)
 `npm test`, `npm run test:integration`, `npm run typecheck`, `npm run lint` and `npm run build` all pass. `/admin` builds as a dynamic route. `prisma migrate diff` from the migrated test DB to `schema.prisma` is empty. The manual browser check and the CI run are still to be recorded on the PR.
+
+## E2E finding: HTTP status for non-admins (fixed)
+- Playwright (#24), running against the integrated tree, showed a signed-in USER on `/admin` getting **HTTP 200**. The page showed only Next's 403 screen, and no admin data was rendered or read.
+- **Cause:** the route-level `loading.tsx` wraps the page in a streaming Suspense boundary, so the 200 status is already sent before `requireAdmin` calls `forbidden()`.
+- **Fix:** removed `src/app/admin/loading.tsx`. The forms keep their own pending states ("Saving…", "Working…").
+- **Result:** the same E2E test then returned **403** with a fresh production build. Output before the fix: `admin-catalog/12-e2e-403-before.txt`. After: `admin-catalog/13-e2e-403-after.txt`.

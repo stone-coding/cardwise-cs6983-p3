@@ -1,0 +1,4 @@
+$ CI=1 npx playwright test e2e/m2-modules.spec.ts -g 'Admin catalog'   # WITHOUT admin/loading.tsx, fresh server (no reuse), 2026-12-13T19:55:29Z
+  ✓  1 [desktop] › e2e/m2-modules.spec.ts:91:3 › Admin catalog (#22) › a regular user is refused with 403 (506ms)
+  ✓  2 [desktop] › e2e/m2-modules.spec.ts:98:3 › Admin catalog (#22) › an admin adds and archives a card; archived cards cannot be added to wallets (1.2s)
+  2 passed (8.2s)
