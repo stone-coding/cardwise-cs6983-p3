@@ -93,7 +93,7 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 | Plan | `d75ee9a` | this document |
 | RED `parseCppInput` | `f2aafff` | [01-red.txt](cpp-calculator/01-red.txt) (module missing) |
 | GREEN `parseCppInput` | `ef5dd2c` | [02-green.txt](cpp-calculator/02-green.txt): 68 new tests, 271 unit total |
-| REFACTOR `parseDecimal2` | _see below_ | [03-refactor.txt](cpp-calculator/03-refactor.txt): `parse-amount` + `cpp` suites, 141 passing; 271 unit total |
+| REFACTOR `parseDecimal2` | `bfedb10` | [03-refactor.txt](cpp-calculator/03-refactor.txt): `parse-amount` + `cpp` suites, 141 passing; 271 unit total |
 
 ### REFACTOR: this touches `src/lib/rewards` (owner-approved, 2026-12-13)
 GREEN parsed the CPP baseline with `parseAmount`, but the baseline is a cents-per-point value, not a dollar amount. The REFACTOR moves the shared shape check into a neutrally named `parseDecimal2` in `src/lib/rewards/parse-amount.ts` (a Rewards Optimizer file). `parseAmount` now delegates to it, and `parseCppInput` uses `parseDecimal2` for the baseline only.
