@@ -14,7 +14,7 @@ Deadline: **2026-12-16 02:59** (Canvas). Internal target: **2026-12-15 12:00**.
 | Team members | Haomiao Shi, Togzhan Usseiin | ready |
 | GitHub repository (public) | https://github.com/stone-coding/cardwise-cs6983-p3 | public: yes (checked 2026-12-13) |
 | Production URL | https://cardwise-cs6983-p3.vercel.app | live |
-| Thumbnail URL (public image) | _to be added: a production screenshot committed to `docs/project3/showcase/thumbnail.png` and linked through its raw GitHub URL_ | pending |
+| Thumbnail URL (public image) | `https://raw.githubusercontent.com/stone-coding/cardwise-cs6983-p3/main/docs/project3/showcase/thumbnail.png` (1280×720 Rewards Optimizer screenshot, captured 2026-12-13 from a production build with Playwright; resolves once this PR is merged) | ready after merge |
 | Video URL (5–10 min) | _HUMAN_ | pending |
 | 3-minute showcase video URL (if the form asks) | _HUMAN_ | pending |
 | Blog post URL | _HUMAN (#29, Togzhan lead)_ | pending |
