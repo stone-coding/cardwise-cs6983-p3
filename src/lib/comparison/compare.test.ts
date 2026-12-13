@@ -67,6 +67,22 @@ function cellsOf(ids: string[], key: string) {
   return row.cells.map((c) => [c.cardId, c.value]);
 }
 
+/** The best card ids of one row. */
+function bestOf(ids: string[], key: string) {
+  const row = okResult(ids).rows.find((r) => r.key === key);
+  if (!row) throw new Error(`row ${key} missing`);
+  return row.bestCardIds;
+}
+
+const PERMUTATIONS_OF_DP_GS_TE = [
+  [DP, GS, TE],
+  [DP, TE, GS],
+  [GS, DP, TE],
+  [GS, TE, DP],
+  [TE, DP, GS],
+  [TE, GS, DP],
+];
+
 describe("compareCards — accepts 2–3 distinct catalog cards (AC1)", () => {
   it("accepts two cards and keeps the chosen column order", () => {
     const result = okResult([GS, DP]);
@@ -185,5 +201,55 @@ describe("compareCards — missing data is Not listed, not 0 or blank (AC2)", ()
       [F2, null],
       [TE, ["$200 annual travel credit", "Airport lounge access", "No foreign transaction fees"]],
     ]);
+  });
+});
+
+describe("compareCards — best value per row (AC3)", () => {
+  it("marks the lowest annual fee as best", () => {
+    expect(bestOf([DP, TE, GS], "annualFee")).toEqual([GS]);
+  });
+
+  it("marks every card tied on the lowest fee, sorted by card name", () => {
+    expect(bestOf([GS, F2], "annualFee")).toEqual([F2, GS]);
+  });
+
+  it("marks the highest category rate as best", () => {
+    expect(bestOf([DP, GS, TE], "rate:dining")).toEqual([DP]);
+    expect(bestOf([DP, GS, TE], "rate:travel")).toEqual([TE]);
+  });
+
+  it("lets a base ('other') rate compete as a real rate", () => {
+    // Dining: Grocery Saver 2% listed vs Flat Two 2% base -> tie.
+    expect(bestOf([GS, F2], "rate:dining")).toEqual([F2, GS]);
+    // Travel: Grocery Saver 1% base vs Flat Two 2% base -> Flat Two.
+    expect(bestOf([GS, F2], "rate:travel")).toEqual([F2]);
+  });
+
+  it("marks every card as best when all cards are equal on a row", () => {
+    expect(bestOf([GS, DP], "rate:other")).toEqual([DP, GS]);
+  });
+
+  it("never marks a best welcome bonus or benefits", () => {
+    expect(bestOf([DP, GS, TE], "welcomeBonus")).toEqual([]);
+    expect(bestOf([DP, GS, TE], "benefits")).toEqual([]);
+  });
+});
+
+describe("compareCards — best value is deterministic (AC3)", () => {
+  // Dining Plus: fee 9500, dining 4, groceries 1 (base), travel 1 (base), other 1
+  // Grocery Saver: fee 0, dining 2, groceries 3, travel 1 (base), other 1
+  // Travel Elite: fee 39500, dining 3, groceries 1 (base), travel 5, other 1
+  const expected = [
+    ["annualFee", [GS]],
+    ["rate:dining", [DP]],
+    ["rate:groceries", [GS]],
+    ["rate:travel", [TE]],
+    ["rate:other", [DP, GS, TE]],
+    ["welcomeBonus", []],
+    ["benefits", []],
+  ];
+
+  it.each(PERMUTATIONS_OF_DP_GS_TE)("gives identical best cards for order %s, %s, %s", (...ids) => {
+    expect(okResult(ids).rows.map((r) => [r.key, r.bestCardIds])).toEqual(expected);
   });
 });
