@@ -24,41 +24,45 @@ function isTrackerId(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "" && value.length <= MAX_TRACKER_ID_LENGTH;
 }
 
-async function sessionUserId(): Promise<string | null> {
-  const auth = await authorizeRequest("USER");
-  return auth.ok ? auth.user.id : null;
-}
+type Outcome = { ok: true } | { ok: false; error: BonusError };
 
-/** Refreshes /bonus only after a successful write; repository errors pass through unchanged. */
-function done(result: { ok: true } | { ok: false; error: BonusError }): BonusActionResult {
+/**
+ * Authorizes first, then runs `write` with the session user id. On success it refreshes /bonus;
+ * any error (auth, validation or repository) is returned unchanged and nothing is revalidated.
+ */
+async function asUser(
+  write: (userId: string) => Promise<Outcome> | Outcome,
+): Promise<BonusActionResult> {
+  const auth = await authorizeRequest("USER");
+  if (!auth.ok) return { ok: false, error: "INVALID_USER" };
+  const result = await write(auth.user.id);
   if (!result.ok) return result;
   revalidatePath("/bonus");
   return { ok: true };
 }
 
 export async function createTrackerAction(fields: unknown): Promise<BonusActionResult> {
-  const userId = await sessionUserId();
-  if (!userId) return { ok: false, error: "INVALID_USER" };
-  const parsed = parseTrackerInput(isRecord(fields) ? fields : {}, todayUtc());
-  if (!parsed.ok) return parsed;
-  return done(await createTracker(getDb(), userId, parsed.input));
+  return asUser((userId) => {
+    const parsed = parseTrackerInput(isRecord(fields) ? fields : {}, todayUtc());
+    return parsed.ok ? createTracker(getDb(), userId, parsed.input) : parsed;
+  });
 }
 
 export async function updateSpentAction(
   trackerId: unknown,
   spent: unknown,
 ): Promise<BonusActionResult> {
-  const userId = await sessionUserId();
-  if (!userId) return { ok: false, error: "INVALID_USER" };
-  if (!isTrackerId(trackerId)) return { ok: false, error: "NOT_FOUND" };
-  const parsed = parseSpentInput(spent);
-  if (!parsed.ok) return parsed;
-  return done(await updateTrackerSpent(getDb(), userId, trackerId, parsed.spentCents));
+  return asUser((userId) => {
+    if (!isTrackerId(trackerId)) return { ok: false, error: "NOT_FOUND" };
+    const parsed = parseSpentInput(spent);
+    return parsed.ok ? updateTrackerSpent(getDb(), userId, trackerId, parsed.spentCents) : parsed;
+  });
 }
 
 export async function deleteTrackerAction(trackerId: unknown): Promise<BonusActionResult> {
-  const userId = await sessionUserId();
-  if (!userId) return { ok: false, error: "INVALID_USER" };
-  if (!isTrackerId(trackerId)) return { ok: false, error: "NOT_FOUND" };
-  return done(await deleteTracker(getDb(), userId, trackerId));
+  return asUser((userId) =>
+    isTrackerId(trackerId)
+      ? deleteTracker(getDb(), userId, trackerId)
+      : { ok: false, error: "NOT_FOUND" },
+  );
 }
