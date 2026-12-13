@@ -1,0 +1,13 @@
+# Gitleaks configuration for CardWise (#16).
+# Extends the built-in default ruleset; nothing is allowlisted.
+#
+# Allowlist policy: add an entry only for a confirmed false positive, scoped as
+# narrowly as possible (a single path or regex), with a comment that explains
+# why. A full-history scan (`gitleaks git .`) found no leaks when this file was
+# created, so no allowlist is needed. `.env.example` holds placeholders only
+# and does not trigger any default rule.
+
+title = "CardWise gitleaks config"
+
+[extend]
+useDefault = true

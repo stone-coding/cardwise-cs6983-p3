@@ -1,0 +1,22 @@
+$ npm test
+> cardwise@0.1.0 test
+> vitest run
+ RUN  v5.1.1 /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-3
+ Test Files  4 passed (4)
+      Tests  108 passed (108)
+   Start at  09:19:24
+   Duration  138ms (transform 43%, import 27%, tests 22%, worker 8%)
+
+$ npm run test:integration
+> cardwise@0.1.0 test:integration
+> vitest run -c vitest.integration.config.ts
+ RUN  v5.1.1 /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-3
+Loaded Prisma config from prisma.config.ts.
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "cardwise_test", schema "public" at "localhost:5433"
+1 migration found in prisma/migrations
+No pending migrations to apply.
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  09:19:25
+   Duration  1.49s (tests 73%, import 19%, transform 7%, worker 1%)

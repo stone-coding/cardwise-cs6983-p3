@@ -1,0 +1,55 @@
+$ npm test
+> cardwise@0.1.0 test
+> vitest run
+ RUN  v5.1.1 /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-3
+ ❯ src/lib/auth/route-protection.test.ts (0 test)
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/lib/auth/route-protection.test.ts [ src/lib/auth/route-protection.test.ts ]
+Error: Cannot find package '@/lib/auth/route-protection' imported from /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-3/src/lib/auth/route-protection.test.ts
+ ❯ src/lib/auth/route-protection.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { hasSessionCookie, protectedRouteDecision } from "@/lib/auth/r…
+       | ^
+      3|
+      4| describe("protectedRouteDecision (optimistic proxy check)", () => {
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 3 passed (4)
+      Tests  94 passed (94)
+   Start at  09:18:25
+   Duration  353ms (transform 64%, import 15%, tests 12%, worker 8%)
+
+$ npm run test:integration
+> cardwise@0.1.0 test:integration
+> vitest run -c vitest.integration.config.ts
+ RUN  v5.1.1 /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-3
+Loaded Prisma config from prisma.config.ts.
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "cardwise_test", schema "public" at "localhost:5433"
+1 migration found in prisma/migrations
+┌─────────────────────────────────────────────────────────┐
+│  Update available 7.10.1 -> 8.0.0-rc.40                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+No pending migrations to apply.
+ ❯ src/lib/auth/authorize.int.test.ts (0 test)
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/lib/auth/authorize.int.test.ts [ src/lib/auth/authorize.int.test.ts ]
+Error: Cannot find package '@/lib/auth/authorize' imported from /Users/shihaomiao/Desktop/NEU/Courses/Fall2026/AI Coding/Project3/cardwise_2-wt/feat-3/src/lib/auth/authorize.int.test.ts
+ ❯ src/lib/auth/authorize.int.test.ts:4:1
+      2| import { afterAll, beforeAll, describe, expect, it } from "vitest";
+      3| import { createPrismaClient, type Db } from "@/lib/db";
+      4| import { assertOwner, authorize } from "@/lib/auth/authorize";
+       | ^
+      5|
+      6| let db: Db;
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  10 passed (10)
+   Start at  09:18:26
+   Duration  1.87s (tests 66%, transform 16%, import 16%, worker 1%)

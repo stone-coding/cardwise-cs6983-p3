@@ -1,0 +1,6 @@
+GET /wallet (no session cookie) -> 307 /signin?callbackUrl=%2Fwallet
+GET /optimizer (no session cookie) -> 307 /signin?callbackUrl=%2Foptimizer
+GET /admin/cards (no session cookie) -> 307 /signin?callbackUrl=%2Fadmin%2Fcards
+GET / (no session cookie) -> 200 
+GET /wallet (cookie present, not yet verified) -> 404 (proxy passes; server guard verifies)
+# Note: the last request returns 404 because /wallet has no page on this branch yet (#4 adds it). It shows that the proxy passes cookie-holding requests through; the page itself must call requireUser().

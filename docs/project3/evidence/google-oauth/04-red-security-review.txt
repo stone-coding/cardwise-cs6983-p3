@@ -1,0 +1,18 @@
+$ npx vitest run src/lib/auth/providers.test.ts
+     × returns the generic string for prototype key __proto__
+     × returns the generic string for prototype key constructor
+     × returns the generic string for prototype key toString
+     × returns the generic string for prototype key hasOwnProperty
+     × returns the generic string for prototype key valueOf
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 23 passed (28)
+$ npm run test:integration
+     × denies when Auth.js passes no account
+     × redirects a cross-provider email conflict to /signin with the error code
+     × redirects an unverified Google email to /signin with the error code
+     × returns true for an allowed first-time sign-in
+     × stores first-time emails in lower case so the unique index blocks case variants
+      Tests  5 failed | 65 passed (70)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '8AB3949B-6593-476A-AFCC-47ACDACD5B16@…' to be '8ab3949b-6593-476a-afcc-47acdacd5b16@…' // Object.is equality
+TypeError: decideSignIn is not a function

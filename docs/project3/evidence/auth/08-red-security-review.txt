@@ -1,0 +1,16 @@
+$ npx vitest run src/lib/auth
+     × rejects /
+     × rejects /	/evil.example (tab that browsers strip into //)
+     × rejects / /evil.example (space)
+     × rejects /%09/evil.example (encoded tab)
+     × rejects /%252F%252Fevil.example (double-encoded //)
+     × rejects /%255C%255Cevil.example (double-encoded \\)
+      Tests  6 failed | 34 passed (40)
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl hardening (security-reviewer finding #4 on #3) > rejects /
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl hardening (security-reviewer finding #4 on #3) > rejects /	/evil.example (tab that browsers strip into //)
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl hardening (security-reviewer finding #4 on #3) > rejects / /evil.example (space)
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl hardening (security-reviewer finding #4 on #3) > rejects /%09/evil.example (encoded tab)
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl hardening (security-reviewer finding #4 on #3) > rejects /%252F%252Fevil.example (double-encoded //)
+ FAIL  src/lib/auth/route-protection.test.ts > safeCallbackUrl hardening (security-reviewer finding #4 on #3) > rejects /%255C%255Cevil.example (double-encoded \\)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)

@@ -1,0 +1,32 @@
+$ docker exec cardwise-pg psql ... -c 'CREATE DATABASE cardwise_empty_check;'  # brand-new empty database
+$ DATABASE_URL=<local docker empty DB> npx prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "cardwise_empty_check", schema "public" at "localhost:5433"
+
+1 migration found in prisma/migrations
+
+Applying migration `20261206171205_init`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261206171205_init/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+$ npm run db:seed   # run 1
+
+🌱  The seed command has been executed.
+$ npm run db:seed   # run 2
+
+🌱  The seed command has been executed.
+
+$ psql: row counts after two seed runs
+ cards | rates 
+-------+-------
+    10 |    22
+(1 row)
+

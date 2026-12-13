@@ -1,0 +1,10 @@
+$ npm test
+ Test Files  4 passed (4)
+      Tests  119 passed (119)
+   Start at  09:20:58
+   Duration  142ms (transform 41%, import 28%, tests 24%, worker 7%)
+$ npm run test:integration
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  09:20:58
+   Duration  1.49s (tests 78%, import 18%, transform 4%, worker 1%)

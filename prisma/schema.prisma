@@ -1,0 +1,133 @@
+// CardWise data model. Stores card-PRODUCT metadata and per-user wallet/tracker data only.
+// Never add card numbers (PAN), CVV, bank credentials, or SSNs (OWASP A04).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SpendCategory {
+  dining
+  groceries
+  travel
+  other
+}
+
+// ---------- Users and Auth.js adapter tables ----------
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  email         String?        @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  walletCards   WalletCard[]
+  bonusTrackers BonusTracker[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---------- Curated card catalog (admin-managed, #22) ----------
+
+model CardProduct {
+  /// Kebab-case product ID, e.g. "cw-dining-plus"
+  id             String           @id
+  name           String           @unique
+  issuer         String
+  annualFeeCents Int
+  welcomeBonus   String?
+  benefits       String[]
+  /// Date the illustrative data was last checked
+  asOfDate       DateTime         @db.Date
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  rewardRates    CardRewardRate[]
+  walletCards    WalletCard[]
+  bonusTrackers  BonusTracker[]
+}
+
+model CardRewardRate {
+  cardId          String
+  category        SpendCategory
+  /// Reward rate in basis points (400 = 4%), kept integer to avoid float storage
+  rateBasisPoints Int
+  card            CardProduct   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, category])
+}
+
+// ---------- Per-user data (ownership enforced server-side, A01) ----------
+
+model WalletCard {
+  userId        String
+  cardProductId String
+  addedAt       DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardProduct   CardProduct @relation(fields: [cardProductId], references: [id], onDelete: Restrict)
+
+  @@id([userId, cardProductId])
+}
+
+model BonusTracker {
+  id               String       @id @default(cuid())
+  userId           String
+  cardProductId    String?
+  label            String
+  targetSpendCents Int
+  spentCents       Int          @default(0)
+  deadline         DateTime     @db.Date
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardProduct      CardProduct? @relation(fields: [cardProductId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
