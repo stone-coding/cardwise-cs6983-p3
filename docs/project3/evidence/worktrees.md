@@ -80,7 +80,9 @@ C:/dev/cardwise-6          b6f99eb [feat/10-playwright-mcp]
 C:/dev/cardwise-6ui        8fb5216 [feat/6-cpp-ui]
 ```
 
-> **REQUIRES HUMAN ACTION:** add the screenshot of `git worktree list` here, for example `![git worktree list](worktrees/git-worktree-list-2026-12-13.png)`.
+Screenshot taken from the main checkout when the worktrees were created. Both `git worktree add` commands report `HEAD is now at fb1c04d`, and `git worktree list` shows both new branches at `fb1c04d`:
+
+![git worktree add and git worktree list at creation: cardwise-5 and cardwise-6ui both at fb1c04d](git-worktree-list.png)
 
 ## Commit timeline of both branches
 ```
