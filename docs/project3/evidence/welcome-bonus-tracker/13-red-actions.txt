@@ -1,0 +1,28 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 C:/dev/cardwise-20
+
+ ❯ src/app/bonus/actions.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/bonus/actions.test.ts [ src/app/bonus/actions.test.ts ]
+Error: Cannot find package '@/app/bonus/actions' imported from C:/dev/cardwise-20/src/app/bonus/actions.test.ts
+ ❯ src/app/bonus/actions.test.ts:23:3
+     21|
+     22| const { createTrackerAction, deleteTrackerAction, updateSpentAction } =
+     23|   await import("@/app/bonus/actions");
+       |   ^
+     24|
+     25| const SESSION_USER = { ok: true, user: { id: "session-user", role: "US…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  09:24:42
+   Duration  475ms (worker 97%, environment 3%)
+
