@@ -38,6 +38,15 @@ export default async function Home() {
             Progress toward each bonus spending target and deadline
           </span>
         </Link>
+        <Link
+          className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
+          href="/annual-fee"
+        >
+          <span className="font-medium">Annual Fee Analyzer</span>
+          <span className="block text-sm text-slate-600">
+            Do a card&apos;s rewards and benefits cover its fee?
+          </span>
+        </Link>
       </nav>
       {user?.role === "ADMIN" && (
         <p className="mt-6 text-sm">

@@ -1,0 +1,13 @@
+$ npx vitest run src/app/annual-fee   # at GREEN, 2026-12-13T18:13:19Z
+
+ RUN  v5.1.1 .
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  10:13:19
+   Duration  191ms (transform 47%, import 45%, tests 5%, worker 3%)
+
+$ npm test
+ Test Files  13 passed (13)
+      Tests  270 passed (270)

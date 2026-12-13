@@ -13,8 +13,13 @@ export function rateFor(card: CardProduct, category: SpendCategory): number {
   return card.rates[category] ?? card.rates.other;
 }
 
-function isSpendCategory(value: string): value is SpendCategory {
+export function isSpendCategory(value: string): value is SpendCategory {
   return (SPEND_CATEGORIES as readonly string[]).includes(value);
+}
+
+/** Reward for a spend at a percentage rate, rounded half-up to whole cents. */
+export function rewardCentsFor(amountCents: number, ratePercent: number): number {
+  return Math.round((amountCents * ratePercent) / 100);
 }
 
 function rewardFor(card: CardProduct, category: SpendCategory, amountCents: number): CardReward {
@@ -23,7 +28,7 @@ function rewardFor(card: CardProduct, category: SpendCategory, amountCents: numb
     cardId: card.id,
     cardName: card.name,
     ratePercent,
-    rewardCents: Math.round((amountCents * ratePercent) / 100),
+    rewardCents: rewardCentsFor(amountCents, ratePercent),
   };
 }
 

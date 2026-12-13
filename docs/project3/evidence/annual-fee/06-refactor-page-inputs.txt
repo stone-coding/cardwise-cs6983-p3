@@ -1,0 +1,3 @@
+$ npm test   # at REFACTOR, 2026-12-13T18:11:42Z; no test changes except Prettier formatting of annual-fee.test.ts
+ Test Files  12 passed (12)
+      Tests  264 passed (264)

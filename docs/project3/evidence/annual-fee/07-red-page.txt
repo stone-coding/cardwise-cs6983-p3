@@ -1,0 +1,26 @@
+$ npx vitest run src/app/annual-fee   # at RED, 2026-12-13T18:12:31Z
+
+ RUN  v5.1.1 .
+
+ ❯ src/app/annual-fee/page.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/annual-fee/page.test.ts [ src/app/annual-fee/page.test.ts ]
+Error: Cannot find package '@/app/annual-fee/annual-fee-analyzer' imported from ./src/app/annual-fee/page.test.ts
+ ❯ src/app/annual-fee/page.test.ts:3:1
+      1| import { isValidElement, type ReactElement, type ReactNode } from "rea…
+      2| import { beforeEach, describe, expect, it, vi } from "vitest";
+      3| import {
+       | ^
+      4|   AnnualFeeAnalyzer,
+      5|   type AnnualFeeAnalyzerProps,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:12:31
+   Duration  140ms (worker 97%, environment 3%)
+
