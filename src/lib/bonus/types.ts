@@ -47,3 +47,27 @@ export type ParsedTrackerInput =
   { ok: true; input: TrackerInput } | { ok: false; error: TrackerInputError };
 
 export type ParsedSpent = { ok: true; spentCents: number } | { ok: false; error: "INVALID_SPENT" };
+
+/** A tracker as the UI sees it: plain data with the card name resolved and no user id. */
+export type TrackerView = {
+  id: string;
+  label: string;
+  cardProductId: string | null;
+  cardName: string | null;
+  targetSpendCents: number;
+  spentCents: number;
+  deadline: string;
+};
+
+export type TrackerError =
+  "INVALID_USER" | "UNKNOWN_CARD" | "LIMIT_REACHED" | "INVALID_SPENT" | "NOT_FOUND";
+
+export type TrackerListResult =
+  { ok: true; trackers: TrackerView[] } | { ok: false; error: "INVALID_USER" };
+
+export type TrackerCreateResult =
+  | { ok: true; tracker: TrackerView }
+  | { ok: false; error: "INVALID_USER" | "UNKNOWN_CARD" | "LIMIT_REACHED" };
+
+export type TrackerWriteResult =
+  { ok: true } | { ok: false; error: "INVALID_USER" | "INVALID_SPENT" | "NOT_FOUND" };
