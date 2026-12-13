@@ -30,7 +30,8 @@ type RepoResult = { ok: true } | { ok: false; error: AdminActionError };
 
 /** Form fields as raw values; a repeated field becomes an array so the validator rejects it. */
 function rawFields(data: FormData): Record<string, unknown> {
-  const raw: Record<string, unknown> = {};
+  // No prototype: a `__proto__` form field stays a plain key (security review finding 2).
+  const raw: Record<string, unknown> = Object.create(null);
   for (const key of new Set(data.keys())) {
     const values = data.getAll(key);
     raw[key] = values.length === 1 ? values[0] : values;

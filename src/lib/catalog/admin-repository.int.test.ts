@@ -141,6 +141,17 @@ describe("createCard", () => {
   });
 });
 
+describe("createCard under concurrency (security-review finding 1)", () => {
+  it("reports DUPLICATE_ID, not a crash, when two admins create the same id at once", async () => {
+    const admin = await newUser("ADMIN");
+    const card = newCard();
+    const results = await Promise.all([createCard(db, admin, card), createCard(db, admin, card)]);
+    expect(results).toEqual(
+      expect.arrayContaining([{ ok: true }, { ok: false, error: "DUPLICATE_ID" }]),
+    );
+  });
+});
+
 describe("updateCard", () => {
   it("replaces fields and rates, and records who changed it and when", async () => {
     const admin = await newUser("ADMIN");

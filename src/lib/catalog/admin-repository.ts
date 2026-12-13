@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import type { Db } from "@/lib/db";
 import { ratesToRows, rowsToRates } from "./rates";
 import type { CatalogCard } from "./types";
@@ -45,6 +46,20 @@ async function nameTakenByOther(db: Db, name: string, id: string): Promise<boole
   return other !== null && other.id !== id;
 }
 
+/**
+ * Maps a unique-constraint race (two admins saving the same id/name at once) to the duplicate
+ * codes the pre-checks return, instead of a generic error page (security review finding 1).
+ */
+function duplicateError(error: unknown): "DUPLICATE_ID" | "DUPLICATE_NAME" | null {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") {
+    return null;
+  }
+  // With the pg driver adapter the violated index is in meta.driverAdapterError.cause.constraint.
+  return JSON.stringify(error.meta ?? {}).includes("CardProduct_name_key")
+    ? "DUPLICATE_NAME"
+    : "DUPLICATE_ID";
+}
+
 /** Every card, including archived ones, sorted by name. */
 export async function listAllCards(db: Db, actorId: string | null): Promise<ListAllCardsResult> {
   const denied = await authorizeAdmin(db, actorId);
@@ -81,14 +96,20 @@ export async function createCard(
   }
   if (await nameTakenByOther(db, card.name, card.id)) return { ok: false, error: "DUPLICATE_NAME" };
 
-  await db.cardProduct.create({
-    data: {
-      id: card.id,
-      ...productFields(card),
-      updatedById: actorId,
-      rewardRates: { create: ratesToRows(card.rates) },
-    },
-  });
+  try {
+    await db.cardProduct.create({
+      data: {
+        id: card.id,
+        ...productFields(card),
+        updatedById: actorId,
+        rewardRates: { create: ratesToRows(card.rates) },
+      },
+    });
+  } catch (error) {
+    const duplicate = duplicateError(error);
+    if (duplicate) return { ok: false, error: duplicate };
+    throw error;
+  }
   return { ok: true };
 }
 
@@ -107,17 +128,22 @@ export async function updateCard(
   }
   if (await nameTakenByOther(db, card.name, cardId)) return { ok: false, error: "DUPLICATE_NAME" };
 
-  await db.$transaction([
-    db.cardRewardRate.deleteMany({ where: { cardId } }),
-    db.cardProduct.update({
-      where: { id: cardId },
-      data: {
-        ...productFields(card),
-        updatedById: actorId,
-        rewardRates: { create: ratesToRows(card.rates) },
-      },
-    }),
-  ]);
+  try {
+    await db.$transaction([
+      db.cardRewardRate.deleteMany({ where: { cardId } }),
+      db.cardProduct.update({
+        where: { id: cardId },
+        data: {
+          ...productFields(card),
+          updatedById: actorId,
+          rewardRates: { create: ratesToRows(card.rates) },
+        },
+      }),
+    ]);
+  } catch (error) {
+    if (duplicateError(error)) return { ok: false, error: "DUPLICATE_NAME" };
+    throw error;
+  }
   return { ok: true };
 }
 
