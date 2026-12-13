@@ -42,3 +42,18 @@
 |---|---|---|---|
 | Haomiao Shi | ☐ pending | | |
 | Togzhan Usseiin | ☐ pending | | |
+
+## Sprint 2 ownership update (2026-12-13)
+
+Haomiao recorded this update on 2026-12-13. It becomes the agreed split when Togzhan approves the PR that adds it, or it is corrected in that review.
+
+| Issue | Proposed above | Sprint 2 owner |
+|---|---|---|
+| #20 Welcome Bonus Tracker | Togzhan | Haomiao |
+| #22 Admin catalog CRUD | Togzhan | Haomiao |
+| #23 Integration tests + coverage gate | Togzhan | Haomiao |
+| #24 Playwright E2E + CI stage | Togzhan | Haomiao |
+| #27 UI polish | Togzhan | Togzhan (unchanged) |
+| #29 Blog post | Shared | Togzhan (lead) |
+
+All other Sprint 2 issues (#19, #21, #25, #26, #28, #30) keep the owners in the matrix above. The balance check at the Sprint 2 retrospective should use the real numbers (`git shortlog -sn`, PRs authored and reviewed) rather than this table.
