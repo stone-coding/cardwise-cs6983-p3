@@ -6,8 +6,14 @@
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86_400_000;
 
-function utcMs(date: string): number {
+/** Splits a `YYYY-MM-DD` string into numeric year, month (1-12) and day. */
+function parts(date: string): [year: number, month: number, day: number] {
   const [year, month, day] = date.split("-").map(Number);
+  return [year, month, day];
+}
+
+function utcMs(date: string): number {
+  const [year, month, day] = parts(date);
   return Date.UTC(year, month - 1, day);
 }
 
@@ -36,7 +42,7 @@ export function todayUtc(now: Date = new Date()): string {
 
 /** Adds whole years; Feb 29 becomes Feb 28 when the target year has no leap day. */
 export function addYearsUtc(date: string, years: number): string {
-  const [year, month, day] = date.split("-").map(Number);
+  const [year, month, day] = parts(date);
   const targetYear = year + years;
   const lastDayOfMonth = new Date(Date.UTC(targetYear, month, 0)).getUTCDate();
   return format(Date.UTC(targetYear, month - 1, Math.min(day, lastDayOfMonth)));
