@@ -140,6 +140,52 @@ describe("parseTrackerInput: rejects invalid fields", () => {
   );
 });
 
+describe("parseTrackerInput: security-review hardening (#20)", () => {
+  // Finding 1 (A04): a free-text label must not become a place to store a card number.
+  it.each([
+    "Visa 4111111111111111",
+    "4111 1111 1111 1111",
+    "4111-1111-1111-1111",
+    "Amex 378282246310005",
+    "1234567890123",
+  ])("rejects label %j containing a 13-19 digit run with INVALID_LABEL", (label) => {
+    expect(parseTrackerInput({ ...valid, label }, TODAY)).toEqual({
+      ok: false,
+      error: "INVALID_LABEL",
+    });
+  });
+
+  it.each(["Spend 4000 by 2027-03-13", "Bonus 2026 #2", "Call 555 0100", "123456789012"])(
+    "still accepts ordinary numbers in label %j",
+    (label) => {
+      expect(parseTrackerInput({ ...valid, label }, TODAY).ok).toBe(true);
+    },
+  );
+
+  // Finding 6: bidi overrides can make a label render misleadingly; ZWJ emoji stay allowed.
+  it.each(["evil‮txt", "a⁦b⁩"])("rejects bidi controls in %j", (label) => {
+    expect(parseTrackerInput({ ...valid, label }, TODAY)).toEqual({
+      ok: false,
+      error: "INVALID_LABEL",
+    });
+  });
+
+  it("accepts an emoji joined with a zero-width joiner", () => {
+    expect(parseTrackerInput({ ...valid, label: "Family 👨‍👩‍👧" }, TODAY).ok).toBe(true);
+  });
+
+  // Finding 2 (A03): card ids are bounded and kebab-case before any DB lookup.
+  it.each(["x".repeat(65), "CW-TRAVEL-ELITE", "cw travel", "cw_travel", "<script>", "cw-é"])(
+    "rejects malformed cardId %j with UNKNOWN_CARD",
+    (cardId) => {
+      expect(parseTrackerInput({ ...valid, cardId }, TODAY)).toEqual({
+        ok: false,
+        error: "UNKNOWN_CARD",
+      });
+    },
+  );
+});
+
 describe("parseTrackerInput: deadline window (today .. today + 2 years)", () => {
   it("rejects yesterday with DEADLINE_IN_PAST", () => {
     expect(parseTrackerInput({ ...valid, deadline: "2026-12-12" }, TODAY)).toEqual({

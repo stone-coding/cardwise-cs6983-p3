@@ -234,6 +234,29 @@ describe("IDOR: trackers are scoped to the authenticated user (A01)", () => {
   });
 });
 
+describe("admins get no access to other users' trackers (A01, security-review finding 3)", () => {
+  it("an ADMIN cannot list, update or delete another user's tracker", async () => {
+    const alice = await newUser();
+    const admin = await db.user.create({
+      data: { email: `bonus-admin-${randomUUID()}@test.invalid`, role: "ADMIN" },
+    });
+    createdUserIds.push(admin.id);
+    const aliceTracker = await created(alice);
+
+    expect(await listTrackers(db, admin.id)).toEqual({ ok: true, trackers: [] });
+    expect(await updateTrackerSpent(db, admin.id, aliceTracker, 0)).toEqual({
+      ok: false,
+      error: "NOT_FOUND",
+    });
+    expect(await deleteTracker(db, admin.id, aliceTracker)).toEqual({
+      ok: false,
+      error: "NOT_FOUND",
+    });
+    const row = await db.bonusTracker.findUniqueOrThrow({ where: { id: aliceTracker } });
+    expect(row.spentCents).toBe(25_075);
+  });
+});
+
 describe("invalid user id", () => {
   it.each(["", "   ", `ghost-${randomUUID()}`])(
     "returns INVALID_USER from every function for %j and writes nothing",
