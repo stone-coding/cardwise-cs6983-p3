@@ -163,7 +163,7 @@ describe("parseTrackerInput: security-review hardening (#20)", () => {
   );
 
   // Finding 6: bidi overrides can make a label render misleadingly; ZWJ emoji stay allowed.
-  it.each(["evil‮txt", "a⁦b⁩"])("rejects bidi controls in %j", (label) => {
+  it.each(["evil\u202Etxt", "a\u2066b\u2069"])("rejects bidi controls in %j", (label) => {
     expect(parseTrackerInput({ ...valid, label }, TODAY)).toEqual({
       ok: false,
       error: "INVALID_LABEL",
@@ -171,7 +171,9 @@ describe("parseTrackerInput: security-review hardening (#20)", () => {
   });
 
   it("accepts an emoji joined with a zero-width joiner", () => {
-    expect(parseTrackerInput({ ...valid, label: "Family 👨‍👩‍👧" }, TODAY).ok).toBe(true);
+    expect(parseTrackerInput({ ...valid, label: "Family 👨\u200D👩\u200D👧" }, TODAY).ok).toBe(
+      true,
+    );
   });
 
   // Finding 2 (A03): card ids are bounded and kebab-case before any DB lookup.
