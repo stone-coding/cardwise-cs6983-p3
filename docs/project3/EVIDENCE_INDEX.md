@@ -40,7 +40,8 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | TDD: database (#2) and auth (#3) | DB `33026be` → `a942eed` → `29f151b`, plus security cycle `905c01f` → `230e8f6` ([db/](evidence/db/)). Auth `e3f4c4e` → `db8e2c8`, `2e825e1` → `feb4fb2` → `0e96aba`, plus security cycle `209d965` → `a7e15d7` ([auth/](evidence/auth/)) | Merged (PRs #41, #42) |
 | TDD feature 2: Card Comparison | PR for #5 | _pending (Togzhan)_ |
 | TDD feature 3: CPP Calculator (pure logic) | PR #32 (Togzhan): `5807a3b` → `c7f9a97`, `03ee9e4` → `0eebb0d` → `496e341`, `5bd659f` → `6ee27fa` → `e5bf4c3` | Logic merged; #6 UI open |
-| TDD features 4–5 | #21 slice `6c881ed` → `85b1905` → `9b86e2f` on `feat/21-annual-fee-analyzer` (unmerged); #20 | _pending_ |
+| TDD feature 4: Welcome Bonus Tracker (Togzhan) | Six RED → GREEN → REFACTOR cycles (dates, progress, parser, repository against Postgres, server actions, page) on `feat/20-welcome-bonus-tracker`, starting at `107ebf9`. Per-user persistence and IDOR denial in `src/lib/bonus/repository.int.test.ts`. Hashes and captures are in [`evidence/welcome-bonus-tracker.md`](evidence/welcome-bonus-tracker.md) | Branch ready; PR not opened |
+| TDD feature 5 | #21 slice `6c881ed` → `85b1905` → `9b86e2f` on `feat/21-annual-fee-analyzer` (unmerged) | _pending_ |
 | Unit + integration tests | 203 unit and 70 integration tests on `main`. Integration runs against Postgres in the CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) | Exists |
 | Coverage | `coverage` artifact uploaded by CI ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662)). Unit coverage on `main` is **46.66% lines** (2026-12-06), below the 70% target | _gate pending (#23)_ |
 | Playwright E2E | CI run link | _pending (#24)_ |

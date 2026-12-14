@@ -1,6 +1,6 @@
 # Welcome Bonus Tracker: Module 4 (#20)
 
-Status: **planned.** Commit hashes and run captures are filled in as each step really happens.
+Status: **implemented on `feat/20-welcome-bonus-tracker`; not pushed.** Manual UI check, partner review and CI are still pending.
 
 ## Decisions (owner, 2026-12-13)
 1. The "due soon" window is **14 days**. A deadline of today is `due_soon`, not overdue.
@@ -83,12 +83,24 @@ Before each RED commit, the failing output is captured to `welcome-bonus-tracker
 
 | Cycle | RED | GREEN | REFACTOR |
 |---|---|---|---|
-| 1a dates | | | |
-| 1b `bonusProgress` | | | |
-| 2 parser | | | |
-| 3 repository (integration) | | | |
-| 4 server actions | | | |
-| 5 page | | | |
+| 1a dates | `107ebf9` ([01](welcome-bonus-tracker/01-red-dates.txt)) | `5a0e8df` ([02](welcome-bonus-tracker/02-green-dates.txt)) | `7a93e1d` ([03](welcome-bonus-tracker/03-refactor-dates.txt)) |
+| 1b `bonusProgress` | `5ff06fa` ([04](welcome-bonus-tracker/04-red-progress.txt)) | `53e5023` ([05](welcome-bonus-tracker/05-green-progress.txt)) | `d39185e` ([06](welcome-bonus-tracker/06-refactor-progress.txt)) |
+| 2 parser | `8792ef4` ([07](welcome-bonus-tracker/07-red-parser.txt)) | `20be5b3` ([08](welcome-bonus-tracker/08-green-parser.txt)) | `d0b3c23` ([09](welcome-bonus-tracker/09-refactor-parser.txt)) |
+| 3 repository (integration) | `4645e38` ([10](welcome-bonus-tracker/10-red-repository.txt)) | `1fd31b4` ([11](welcome-bonus-tracker/11-green-repository.txt)) | `5da1c8e` ([12](welcome-bonus-tracker/12-refactor-repository.txt)) |
+| 4 server actions | `b50889a` ([13](welcome-bonus-tracker/13-red-actions.txt)) | `723837c` ([14](welcome-bonus-tracker/14-green-actions.txt)) | `268e240` ([15](welcome-bonus-tracker/15-refactor-actions.txt)) |
+| 5 page | `7258f57` ([16](welcome-bonus-tracker/16-red-page.txt)) | `2919eff` ([17](welcome-bonus-tracker/17-green-page.txt)) | `fbd7cc5` ([18](welcome-bonus-tracker/18-refactor-page.txt)) |
+
+Every RED commit failed because its module did not exist yet (`Cannot find package '@/lib/bonus/…'`). No test file changed in any REFACTOR commit.
+
+**Also on this branch:**
+- `02ad80e`: `loading.tsx`, `error.tsx` and the dashboard link. `npm run build` passes, and `/bonus` is dynamic ([19](welcome-bonus-tracker/19-build.txt)).
+- `5a3f49f`: a merge of `fix/integration-setup-windows` (`0ef54f1`).
+
+**During GREEN in cycle 5,** the page first failed 4 of 6 tests: it imported `MAX_TRACKERS_PER_USER` from the repository module, which the page test mocks completely. The fix moved the limit to the I/O-free `src/lib/bonus/limits.ts`, and the page test was not changed. The REFACTOR commit then moved all the limits there.
+
+**Counts after the six cycles:** unit 397/397 (194 new bonus tests in 5 files; the baseline was 203), integration 95/95 (25 new), typecheck clean, ESLint clean.
+
+**Counts after the security cycle (below):** unit 415/415, integration 96/96.
 
 **1a dates.**
 - `parseIsoDate`: valid dates are accepted. `2026-02-30`, `2026-13-01`, `2026-1-5`, `12/31/2026`, `""`, arrays and non-strings are rejected. `2028-02-29` is accepted and `2027-02-29` is rejected. Whitespace is trimmed.
@@ -144,7 +156,26 @@ Before each RED commit, the failing output is captured to `welcome-bonus-tracker
 - The rows carry `bonusProgress` output for the fixed UTC today.
 - Then the UI island, loading and error files, and the dashboard link (verified by `npm run build` plus a manual check).
 
+## Security review triage
+The `security-reviewer` agent ran on the branch at `02ad80e`. Report: [`agents-runs/security-review-issue-20.md`](agents-runs/security-review-issue-20.md). It found no Critical, High or Medium issues, and its verdict was "approve".
+
+| # | Severity | Finding | Triage |
+|---|---|---|---|
+| 1 | Low | A free-text label could store a card number (A04) | **Fixed.** A label containing 13–19 digits in a row (single spaces or dashes allowed) gives `INVALID_LABEL`. There is no Luhn check, so it rejects more rather than less. Ordinary numbers such as "Spend 4000 by 2027-03-13" still pass. |
+| 2 | Low | `cardId` had no length cap before the DB lookup (A03) | **Fixed.** `cardId` must match `^[a-z0-9-]{1,64}$` in the parser, before any lookup. The DB catalog allowlist still applies afterwards. |
+| 3 | Low | No test that an ADMIN can't touch another user's tracker | **Fixed (test only).** The new integration test passed straight away, because the code was already scoped by `{ id, userId }`. It now pins that behaviour. |
+| 4 | Info | `/bonus` is not in the proxy's `PROTECTED_PREFIXES` | **Accepted.** Auth is frozen (#47, owner decision 7). `requireUser("/bonus")` runs before any data loads and is tested. The proxy is only an optimistic redirect. |
+| 5 | Info | Count-then-insert race on the 20-tracker limit | **Accepted** (owner decision 8, no migration). It only lets a user exceed their own cap. Listed under Known limitations. |
+| 6 | Info | Bidi override characters in labels | **Fixed.** U+202A–U+202E and U+2066–U+2069 give `INVALID_LABEL`. Not all `\p{Cf}`: that would also reject U+200D, which emoji sequences need, so a test keeps a ZWJ emoji label valid. |
+| 7 | Info | `label` is unbounded `text` in the database | **Accepted** (owner decision 8, no migration). Listed under Known limitations. |
+
+**Security cycle commits:**
+- RED: `236060c` ([20](welcome-bonus-tracker/20-red-security.txt)). 13 parser cases failed. The ADMIN test passed, as noted above.
+- Test-encoding fix: `61ca448`. The RED test strings had been written with literal invisible characters (U+202E, U+2066, U+2069, U+200D), because Claude's tool input turns `\u` escapes into characters. They are now written as escapes, with the same runtime values. No literal bidi or ZWJ bytes remain in `src/lib/bonus` or `src/app/bonus` (checked with a byte-level grep).
+- GREEN: `75da105` ([21](welcome-bonus-tracker/21-green-security.txt)). Unit 415/415, integration 96/96.
+
 ## Known limitations
+- `/bonus` is not in the proxy's optimistic cookie redirect (`PROTECTED_PREFIXES`), because auth is frozen (#47). `requireUser` is the real gate. This should be picked up if a new auth issue is approved.
 - There are no database CHECK constraints for the upper limits (cents ≤ 100,000,000), the label length, or the 20-tracker limit (decision 8). Two simultaneous creates can exceed 20 trackers, because the limit is a count followed by an insert.
 - "Today" is the UTC date, so for US users the day rolls over in the evening.
 - Update changes only `spent`.

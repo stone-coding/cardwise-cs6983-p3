@@ -68,7 +68,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test (+ coverage artifact)
 - **Money in integer cents.** Convert dollar input to cents once at the boundary; compute rewards in cents; format only for display. Never compare floating-point dollar amounts.
 - **Result objects, not exceptions, for user input errors.** The optimizer returns `{ ok: false, error: <code> }` for invalid amounts, empty wallets, unknown cards, or unknown categories. The UI maps codes to messages.
 - **Deterministic ordering.** Results are sorted by reward descending, then card name ascending. Every card that ties for the top reward is reported, along with an explicit tie flag. The recommendation never depends on input order.
-- **Server pages, client islands.** `/wallet` and `/optimizer` are server components behind `requireUser()` that load the user's wallet via `src/lib/wallet/repository.ts`, then pass plain data to client components. Mutations are server actions (`src/app/wallet/actions.ts`) that take the user id only from the session. Guards `await connection()` so session-dependent pages are never prerendered.
+- **Server pages, client islands.** `/wallet`, `/optimizer` and `/bonus` are server components behind `requireUser()` that load the user's data via a repository (`src/lib/wallet/repository.ts`, `src/lib/bonus/repository.ts`), then pass plain data to client components. Mutations are server actions (`src/app/wallet/actions.ts`, `src/app/bonus/actions.ts`) that take the user id only from the session. Client-supplied row ids (bonus trackers) are always scoped by `{ id, userId }`, and another user's row returns the same `NOT_FOUND` as a missing one. Guards `await connection()` so session-dependent pages are never prerendered.
 
 ## Coding conventions
 
