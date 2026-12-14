@@ -5,6 +5,12 @@ import { MAX_DEADLINE_YEARS, MAX_LABEL_LENGTH } from "./limits";
 import type { ParsedSpent, ParsedTrackerInput, TrackerInputError } from "./types";
 
 const CONTROL_CHARS = /\p{Cc}/u;
+/** Bidi embedding/override/isolate controls (U+202A-E, U+2066-9); ZWJ in emoji stays allowed. */
+const BIDI_CONTROLS = /[\u202A-\u202E\u2066-\u2069]/u;
+/** 13-19 digits, optionally separated by single spaces or dashes: looks like a card number (A04). */
+const CARD_NUMBER_LIKE = /\d(?:[ -]?\d){12,18}/;
+/** Catalog ids are short kebab-case strings (`cw-dining-plus`); anything else is never looked up. */
+const CARD_ID = /^[a-z0-9-]{1,64}$/;
 
 const fail = (error: TrackerInputError) => ({ ok: false, error }) as const;
 
@@ -17,7 +23,10 @@ function parseLabel(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const label = raw.trim();
   const length = [...label].length; // code points, so an emoji counts once
-  if (length === 0 || length > MAX_LABEL_LENGTH || CONTROL_CHARS.test(label)) return null;
+  if (length === 0 || length > MAX_LABEL_LENGTH) return null;
+  if (CONTROL_CHARS.test(label) || BIDI_CONTROLS.test(label) || CARD_NUMBER_LIKE.test(label)) {
+    return null;
+  }
   return label;
 }
 
@@ -50,7 +59,10 @@ export function parseTrackerInput(raw: Record<string, unknown>, today: string): 
   if (deadline > addYearsUtc(today, MAX_DEADLINE_YEARS)) return fail("DEADLINE_TOO_FAR");
 
   const { cardId } = raw;
-  if (!isMissing(cardId) && typeof cardId !== "string") return fail("UNKNOWN_CARD");
+  const card = typeof cardId === "string" ? cardId.trim() : cardId;
+  if (!isMissing(card) && (typeof card !== "string" || !CARD_ID.test(card))) {
+    return fail("UNKNOWN_CARD");
+  }
   return {
     ok: true,
     input: {
@@ -58,7 +70,7 @@ export function parseTrackerInput(raw: Record<string, unknown>, today: string): 
       targetSpendCents,
       spentCents,
       deadline,
-      cardId: typeof cardId === "string" && !isMissing(cardId) ? cardId.trim() : null,
+      cardId: typeof card === "string" && card !== "" ? card : null,
     },
   };
 }
