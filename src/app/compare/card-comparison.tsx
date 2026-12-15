@@ -1,4 +1,5 @@
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import type {
   ComparisonError,
   ComparisonResult,
@@ -105,7 +106,7 @@ export function CardComparison({ options, selectedIds, result }: CardComparisonP
                 id={select.id}
                 name="cards"
                 defaultValue={selectedIds[i] ?? ""}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+                className={inputClass}
               >
                 <option value="">{select.emptyOption}</option>
                 {options.map((card) => (

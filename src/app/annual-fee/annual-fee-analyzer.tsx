@@ -1,4 +1,5 @@
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import type { AnalyzeCatalogCardResult } from "@/lib/annual-fee/analyze-catalog-card";
 import {
   BENEFIT_FIELDS,
@@ -38,8 +39,6 @@ const CATEGORY_LABELS: Record<SpendCategory, string> = {
   travel: "Travel",
   other: "Everything else",
 };
-
-const inputClass = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2";
 
 /** Server-rendered GET form: inputs are validated on the server, never in the browser only. */
 export function AnnualFeeAnalyzer({ cards, values, result }: AnnualFeeAnalyzerProps) {

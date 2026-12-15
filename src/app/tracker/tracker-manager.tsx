@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import type { TrackerRecord } from "@/lib/tracker/repository";
 import type { TrackerProgress, TrackerStatus } from "@/lib/tracker/tracker";
 import {
@@ -37,8 +38,6 @@ const STATUS: Record<TrackerStatus, { label: string; className: string }> = {
   OVERDUE: { label: "Overdue", className: "bg-red-50 text-red-800" },
   COMPLETE: { label: "Complete", className: "bg-sky-50 text-sky-800" },
 };
-
-const inputClass = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2";
 
 function ActionError({ state }: { state: TrackerActionState }) {
   if (!state || state.ok) return null;

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import type { AdminCatalogCard } from "@/lib/catalog/admin-repository";
 import { SPEND_CATEGORIES, type SpendCategory } from "@/lib/rewards/types";
 import {
@@ -39,8 +40,6 @@ const CATEGORY_LABELS: Record<SpendCategory, string> = {
   travel: "Travel",
   other: "Other (everything else)",
 };
-
-const inputClass = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2";
 
 function Feedback({ state, success }: { state: AdminActionState; success: string }) {
   if (!state) return null;
@@ -118,6 +117,9 @@ function CardForm({ card }: { card?: AdminCatalogCard }) {
       </div>
       <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-4">
         <legend className="mb-1 text-sm font-medium text-slate-700">Reward rates (%)</legend>
+        <p id={field("rates-hint")} className="text-sm text-slate-600 sm:col-span-4">
+          Leave Dining, Groceries or Travel blank to use the Other rate.
+        </p>
         {SPEND_CATEGORIES.map((category) => (
           <div key={category}>
             <label htmlFor={field(`rate-${category}`)} className="text-sm text-slate-700">
@@ -129,7 +131,7 @@ function CardForm({ card }: { card?: AdminCatalogCard }) {
               inputMode="decimal"
               defaultValue={card?.rates[category]}
               required={category === "other"}
-              placeholder={category === "other" ? undefined : "Uses Other"}
+              aria-describedby={category === "other" ? undefined : field("rates-hint")}
               className={inputClass}
             />
           </div>
