@@ -1,6 +1,6 @@
 # Travel Points / CPP Calculator: Module 3 (#6)
 
-Status: **pure logic merged, page planned.** Commit hashes and run captures get filled in as each step really happens.
+Status: **page built and manually verified (2026-12-14); PR #54 awaiting partner review.** Commit hashes and run captures get filled in as each step really happens.
 
 ## Already done: pure `calculateCpp` (PR #32, HW4)
 `src/lib/cpp/calculate-cpp.ts` and `types.ts`. It takes **numbers** and returns `{ ok: true, netCashCents, cpp, verdict? }` or `{ ok: false, error: CppError }`. CPP = (cash − fees) / points × 100, computed in integer cents and rounded to 2 decimals. The verdict compares integer hundredths, so no floats are compared. Bounds: cash in (0, $1,000,000], fees in [0, $1,000,000], points a whole number in [1, 10,000,000], fees < cash, baseline in [0.01, 100]. The TDD history and session logs are in `docs/hw4/` (issue #6 annotations).
@@ -74,7 +74,7 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 **REFACTOR, if warranted** `refactor(cpp): …`. The tests don't change.
 
 ## Manual verification checklist (page)
-**Pending, to be done on the Vercel preview** for this branch. There is no local `.env` or database in the #6 worktree, so `npm run dev` with real sign-in isn't available here. Results get recorded below only once they have really been checked.
+**Done locally on 2026-12-14 by Togzhan Usseiin.** The check ran against `npm run dev` with a local Postgres database and the tester's own GitHub OAuth app (real sign-in), not on a Vercel preview. Every case below matched what was expected.
 
 - Signed out, `/cpp` redirects to `/signin?callbackUrl=%2Fcpp`. This is done by `requireUser`, not the proxy.
 - `/cpp` with no query shows the form only, with no error.
@@ -84,6 +84,15 @@ Before the RED commit, the failing output is captured to `cpp-calculator/NN-*.tx
 - Keyboard only: Tab through the inputs and submit. Focus is visible.
 - At 375px wide, the page doesn't scroll sideways.
 - `npm run build` passes.
+
+### Results (2026-12-14, local)
+All cases passed, as reported by the tester. Screenshots:
+
+| Screenshot | What it shows |
+|---|---|
+| [cpp-calculator-1.PNG](cpp-calculator/cpp-calculator-1.PNG) | `cashPrice=abc`: the cash field is highlighted and the error says "Enter a cash price between $0.01 and $1,000,000 (up to 2 decimal places)." The other entered values stay in the form, and the Assumptions box is visible |
+| [cpp-calculator-2.PNG](cpp-calculator/cpp-calculator-2.PNG) | $500 cash, $50 fees, 30000 points, 1.2 baseline: "Estimated **1.50¢** per point", $450.00 covered by points, and the verdict "Points are the better deal". The query is in the URL, so the result can be shared, and the Assumptions box sits next to the result |
+| [cpp-calculator-3.PNG](cpp-calculator/cpp-calculator-3.PNG) | The same query in the DevTools responsive view at 400 × 650 while signed in: the form fits the width with no sideways scroll |
 
 ## Security-reviewer run and triage
 Full report: [agents-runs/security-review-issue-6.md](agents-runs/security-review-issue-6.md) (run on head `ee14ee4`). The verdict was "approve from a security standpoint", with finding #1 to address before merge.
@@ -95,8 +104,8 @@ Full report: [agents-runs/security-review-issue-6.md](agents-runs/security-revie
 | 3 | A `cardNumber: "4111"` key in a test fixture could trip PAN-name scans | **Accepted, no change.** The key is there on purpose: the test shows that a card-number-like parameter is ignored and never reaches `CppInput` (A04). `"4111"` is 4 digits, not a PAN, and gitleaks passes |
 
 ## Wrap-up
-- Run the manual checklist on the Vercel preview and record the results here.
-- Update `EVIDENCE_INDEX.md`. The PR is open as a draft until the manual check is done.
+- Manual checklist: done locally on 2026-12-14 (see [Results](#results-2026-12-14-local)).
+- Update `EVIDENCE_INDEX.md` when the PR merges.
 
 ## TDD commits
 | Step | Commit | Output |
@@ -105,7 +114,7 @@ Full report: [agents-runs/security-review-issue-6.md](agents-runs/security-revie
 | RED `parseCppInput` | `f2aafff` | [01-red.txt](cpp-calculator/01-red.txt) (module missing) |
 | GREEN `parseCppInput` | `ef5dd2c` | [02-green.txt](cpp-calculator/02-green.txt): 68 new tests, 271 unit total |
 | REFACTOR `parseDecimal2` | `bfedb10` | [03-refactor.txt](cpp-calculator/03-refactor.txt): `parse-amount` + `cpp` suites, 141 passing; 271 unit total |
-| Page `/cpp` | `ee14ee4` | `npm test` 271 passing, `npm run typecheck` clean, `npm run build` passes (`/cpp` is a dynamic route). `route-protection.ts` and `proxy.ts` unchanged. Manual check pending on the Vercel preview |
+| Page `/cpp` | `ee14ee4` | `npm test` 271 passing, `npm run typecheck` clean, `npm run build` passes (`/cpp` is a dynamic route). `route-protection.ts` and `proxy.ts` unchanged. Manual check passed locally on 2026-12-14 ([results](#results-2026-12-14-local)) |
 | Test: `/cpp` denial (review #1) | `a1b7ddd` | [04-guard-mutation.txt](cpp-calculator/04-guard-mutation.txt) (guard removed: 2 failing), [05-guard-test.txt](cpp-calculator/05-guard-test.txt) (restored: 2 passing); 273 unit total |
 
 ### REFACTOR: this touches `src/lib/rewards` (owner-approved, 2026-12-13)
