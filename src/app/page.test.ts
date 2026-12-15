@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { findElement, textOf } from "@/test/find-element";
+import { isValidElement, type ReactNode } from "react";
+import { textOf } from "@/test/find-element";
 
 // Dashboard: public page linking the modules; the sign-in prompt shows only to anonymous users.
 const mocks = vi.hoisted(() => ({ getOptionalUser: vi.fn() }));
@@ -7,13 +8,12 @@ vi.mock("@/lib/auth/guards", () => ({ getOptionalUser: mocks.getOptionalUser }))
 
 const { default: Home } = await import("@/app/page");
 
-function hrefs(tree: Awaited<ReturnType<typeof Home>>): string[] {
-  const found: string[] = [];
-  findElement(tree, (e) => {
-    if (typeof e.props.href === "string") found.push(e.props.href);
-    return false;
-  });
-  return found;
+/** Every link href in document order (depth-first), so tests can assert link order. */
+function hrefs(node: ReactNode): string[] {
+  if (Array.isArray(node)) return node.flatMap(hrefs);
+  if (!isValidElement(node)) return [];
+  const { href, children } = node.props as { href?: unknown; children?: ReactNode };
+  return [...(typeof href === "string" ? [href] : []), ...hrefs(children)];
 }
 
 beforeEach(() => {
