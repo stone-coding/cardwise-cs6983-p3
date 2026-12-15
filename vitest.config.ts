@@ -7,7 +7,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    // Hook tests live next to the hooks they test (.claude/hooks/*.test.mjs).
+    include: ["src/**/*.test.ts", ".claude/hooks/**/*.test.mjs"],
     // Integration tests need PostgreSQL; they run via `npm run test:integration`.
     exclude: ["src/**/*.int.test.ts", "node_modules/**"],
     coverage: {

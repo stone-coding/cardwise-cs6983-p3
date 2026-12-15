@@ -1,0 +1,503 @@
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Opus 5.5 · Claude Enterprise
+ ▝▝   ▝▝   C:\dev\cardwise-6
+
+
+> Check git status. If the working tree is clean, fetch origin and create a new 
+  branch feat/9-review-pr-skill from origin/main. Show me the commands before   
+  running them.                                                                 
+
+● Login reached its time limit · Please run /login
+
+> /login 
+  ⎿  Login successful
+
+● Here are the commands I'll run, in order:
+
+  git status                                                # 1. confirm the 
+  working tree is clean
+  git fetch origin                                          # 2. only if clean
+  git switch -c feat/9-review-pr-skill origin/main          # 3. new branch from
+  the fresh origin/main
+
+  First, the status check:
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  14 skills available
+
+● The working tree is clean, so I'm running steps 2 and 3:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I ran git status, git fetch origin and git switch -c feat/9-review-pr-skill 
+  origin/main. You're now on feat/9-review-pr-skill, which starts at a9bb43b,
+  the current tip of origin/main. The fetch brought nothing new.
+
+  Watch out: because the branch came from origin/main, git set origin/main as
+  its upstream. A plain git push later would try to push to main. I'd remove
+  that link now:
+
+  git branch --unset-upstream
+
+  When you're ready to publish the branch, use git push -u origin 
+  feat/9-review-pr-skill. Do you want me to run the unset command?
+
+✻ Brewed for 47s · done 7:05
+
+> yes                                                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● feat/9-review-pr-skill no longer tracks origin/main, so a plain git push won't
+  go to main by accident. When you're ready to publish the branch, run git push
+  -u origin feat/9-review-pr-skill.
+
+✻ Cooked for 4s · done 7:07
+
+> I need to build a Claude Code skill /review-pr for issue #9. Explore only, do 
+  not create or edit any files.                                                 
+  Read @CLAUDE.md, docs/project3/DEFINITION_OF_DONE.md,                         
+  docs/project3/MASTER_PLAN.md and the PR template in .github/.                 
+  Summarize: (1) the C.L.E.A.R. definition, (2) the security checklist, (3)     
+  required PR template sections including AI-disclosure, (4) TDD commit order   
+  rules. If any file is missing, tell me.                                       
+  ⎿  Read CLAUDE.md (89 lines)
+
+  Searched for 3 patterns, read 3 files, listed 1 directory (ctrl+o to expand)
+
+● All four files are there. One thing is missing: the C.L.E.A.R. definition
+  itself isn't written down anywhere in the repo. I created and edited nothing.
+
+  1. C.L.E.A.R. definition: missing
+
+  - DEFINITION_OF_DONE.md §4 has an empty table with "TBD from course materials"
+    in every row, plus a REQUIRES HUMAN ACTION note asking for the W12 course
+    definition.
+  - I searched the whole repo and the letters are never expanded.
+    docs/assignments/PROJECT3.md:85 only requires that "C.L.E.A.R. framework
+    applied in PR reviews (visible in PR comments)".
+  - RUBRIC_TRACKER.md marks this item BLOCKED, and MASTER_PLAN.md §8 says the
+    definition must be supplied before the first PR.
+  - The skill can't do real C.L.E.A.R. checks until you paste that definition 
+    into DoD §4. I won't guess what the letters stand for. One option is for
+    /review-pr to read DoD §4 when it runs and stop with a message if the table
+    still says TBD.
+
+  2. Security checklist (DoD §3: a required gate)
+
+  - Secrets: none in code, docs, logs, screenshots, .mcp.json or PR text.
+    Gitleaks must pass both pre-commit and in CI.
+  - Dependencies: npm audit --audit-level=high is clean in CI. Any new
+    dependency is justified in the PR and pinned to an exact version.
+  - A01 Access control: every protected route or server action calls
+    requireUser/requireAdmin on the server. Tests cover cross-user access (IDOR)
+    and non-admin denial.
+  - A03 Injection and validation: all inputs are checked on the server (types,
+    bounds, allowlists). Data access goes only through Prisma, with no raw SQL
+    built from strings.
+  - A04 Insecure design: no card numbers, CVV, bank credentials or SSNs.
+  - A05 Misconfiguration: env vars are documented by name only, and workflow
+    permissions: grant only what's needed.
+  - XSS: no dangerouslySetInnerHTML.
+  - The security-reviewer sub-agent or a SAST tool has run on the diff, and each
+    finding is fixed or justified in the PR.
+
+  CLAUDE.md adds that amounts are capped at $1,000,000 and parsed with a strict
+  decimal pattern (no exponent or hex), and that .env* must never be read.
+
+  3. PR template sections (.github/pull_request_template.md)
+
+  1. Linked issue: Closes #
+  2. Summary: 2–5 bullets
+  3. Acceptance criteria: copied from the issue, ticked only when demonstrated
+  4. TDD commits: a table with RED (plus the failing output), GREEN and REFACTOR
+     commit hashes, and a "do not squash" note
+  5. Test results: lint, typecheck, npm test (passed/total), coverage, E2E
+  6. Security considerations: 4 checkboxes plus a link to the security-reviewer
+     or SAST output
+  7. Writer / reviewer agents: the writer session, the reviewer agent(s) and the
+     human partner reviewer
+  8. C.L.E.A.R. review: a C/L/E/A/R table with columns for each finding and its
+     resolution
+  9. AI disclosure:
+     - estimated AI-generated share (%)
+     - AI tools used (model, skills, sub-agents, MCP servers,
+       claude-code-action)
+     - human review performed
+
+     DoD §5 also asks for the writer agent/session and reviewer agent(s); those
+     are covered by section 7.
+  10. Preview deployment: the Vercel URL
+
+  4. TDD commit order rules
+
+  - Strict order, one commit per step (DoD §2, MASTER_PLAN §6, CLAUDE.md):
+    a. RED: test(<scope>): … (RED). Failing tests only, run first to confirm
+       they fail for the right reason, with the output captured.
+    b. GREEN: feat(<scope>): … (GREEN). The minimum code to pass.
+    c. REFACTOR: refactor(<scope>): …. Tests stay the same and stay green.
+  - Tests and their implementation never go in the same first commit.
+  - Edge cases are required: invalid amounts, empty wallet, unknown IDs, ties,
+    duplicate IDs, cent rounding, and authorization failures.
+  - The PR is merged without squashing (a merge commit or rebase-merge) so the
+    TDD commits stay visible.
+  - npm test and npm run typecheck pass before every commit.
+
+  Other gaps worth knowing
+
+  - npm run lint doesn't exist. package.json only has test and typecheck, yet
+    the DoD and the PR template both require lint. The skill would have to skip
+    that check or flag it.
+  - The two reviewer sub-agents don't exist yet. clear-reviewer and
+    security-reviewer are planned under issue #13, so a /review-pr that calls
+    them has nothing to call until #13 lands.
+  - No issue #9 text locally. I haven't read issue #9 on GitHub. Its acceptance
+    criteria should shape the skill, so gh issue view 9 is a good next read.
+
+✻ Churned for 29s · done 7:09
+
+> Fetch https://johnguerra.co/lectures/aiCoding_fall2026/11_Claude_Code_Extensi 
+  bility/ and find the "C.L.E.A.R. Framework" and "C.L.E.A.R. in Practice"      
+  slides. Fill the table in docs/project3/DEFINITION_OF_DONE.md §4 with that    
+  definition (what to check + AI-specific risk for each letter), cite the       
+  source as Week 11 lecture (not W12), and remove the TBD and REQUIRES HUMAN    
+  ACTION markers. Show me the diff before committing, then commit as            
+  "docs(dod): add C.L.E.A.R. definition from W11 lecture (#9)".                 
+
+  Read 1 file (ctrl+o to expand)
+
+● I haven't fetched the page or changed any files. The project's
+  .claude/settings.json blocks web access on purpose: it denies WebFetch, curl
+  and wget. I won't get around that with another tool such as PowerShell's
+  Invoke-WebRequest. I also won't fill the table from memory, because the
+  definition has to come from the lecture itself.
+
+  To unblock this, pick one:
+
+  1. Paste the slides here (recommended). Copy the text of the "C.L.E.A.R.
+     Framework" and "C.L.E.A.R. in Practice" slides into your next message. I'll
+     fill DoD §4 from exactly that text, show you the diff, and commit once you
+     approve. The team's no-network rule stays as it is.
+  2. Allow fetches from that one site. This means changing the shared deny list,
+     for example replacing the blanket WebFetch with a rule for johnguerra.co
+     only. In Claude Code a deny in any settings file wins, so
+     settings.local.json alone can't override it. Since the file is committed
+     and shared, Haomiao should agree to the change.
+
+  Once I have the content, the plan is:
+  - Fill the C/L/E/A/R rows with what to check and the AI-specific risk for each
+    letter.
+  - Cite the source as the Week 11 lecture, "Claude Code Extensibility".
+  - Remove the TBD and REQUIRES HUMAN ACTION markers.
+  - Show you git diff, then commit with docs(dod): add C.L.E.A.R. definition 
+    from W11 lecture (#9) after you approve.
+
+  The template comment, RUBRIC_TRACKER.md and MASTER_PLAN.md also say "W12" and
+  "BLOCKED". I'll leave those alone unless you want them in the same commit.
+
+✻ Baked for 12s · done 7:16
+
+> Here is the C.L.E.A.R. framework from the Week 11 lecture "Claude Code        
+  Extensibility" (CS 6983, John Alexis Guerra Gómez), section "Code Review for  
+  AI-Generated Code". It is a structured approach to reviewing AI-generated     
+  code:                                                                         
+                                                                                
+  C — Context                                                                   
+    What to check: Does the code fit the project's architecture and             
+  conventions? Does it use the right patterns?                                  
+    AI-specific risk: AI may invent its own conventions.                        
+                                                                                
+  L — Logic                                                                     
+    What to check: Is the business logic correct? Are edge cases and error      
+  handling covered?                                                             
+    AI-specific risk: AI often handles only the happy path.                     
+                                                                                
+  E — Evidence                                                                  
+    What to check: Do tests exist, and do they really verify the behavior?      
+    AI-specific risk: AI writes tests that pass but don't actually verify       
+  behavior.                                                                     
+                                                                                
+  A — Architecture                                                              
+    What to check: Does it follow established patterns? Are any new             
+  dependencies added?                                                           
+    AI-specific risk: AI adds unnecessary libraries.                            
+                                                                                
+  R — Risk                                                                      
+    What to check: Security issues (SQL injection, XSS, auth checks),           
+  performance concerns, data exposure.                                          
+    AI-specific risk: AI-generated code has more security issues than           
+  human-written code (the lecture cites ~1.57x).                                
+                                                                                
+  Tasks:                                                                        
+  1. Fill the table in docs/project3/DEFINITION_OF_DONE.md §4 with this         
+  definition: one row per letter, columns "What to check" and "AI-specific      
+  risk". Cite the source as the Week 11 lecture "Claude Code Extensibility"     
+  (not W12).                                                                    
+  2. Remove the TBD and REQUIRES HUMAN ACTION markers in §4.                    
+  3. Update the "W12" and "BLOCKED" mentions about C.L.E.A.R. in the template   
+  comment, RUBRIC_TRACKER.md and MASTER_PLAN.md so the docs no longer           
+  contradict each other.                                                        
+  4. Do not change anything else.                                               
+  5. Show me the full git diff and wait for my approval before committing.      
+  6. After I approve, commit as: docs(dod): add C.L.E.A.R. definition from W11  
+  lecture (#9)                                                                  
+
+  Searched for 1 pattern, read 2 files (ctrl+o to expand)
+
+● Update(docs\project3\DEFINITION_OF_DONE.md)
+  ⎿  Added 9 lines, removed 7 lines
+      31  - [ ] The `security-reviewer` sub-agent (or a SAST tool) has ru
+          n on the diff, and its findings are fixed or justified in the P
+          R.
+      32 
+      33  ## 4. C.L.E.A.R. review framework
+      34 -> **REQUIRES HUMAN ACTION:** paste the course's official C.L.E.
+         -A.R. definition here (W12 materials). The repository does not c
+         -ontain it, and nothing here guesses what the letters stand for.
+      34 +A structured approach to reviewing AI-generated code.          
+      35 
+      36 -| Letter | Course definition (paste verbatim) | What reviewers 
+         -check in CardWise |                                            
+      36 +**Source:** CS 6983 Week 11 lecture "Claude Code Extensibility"
+         + (John Alexis Guerra Gómez), section "Code Review for AI-Genera
+         +ted Code".                                                     
+      37 +                                                               
+      38 +| Letter | What to check | AI-specific risk |                  
+      39  |---|---|---|
+      38 -| C | _TBD from course materials_ | _TBD_ |                    
+      39 -| L | _TBD_ | _TBD_ |                                          
+      40 -| E | _TBD_ | _TBD_ |                                          
+      41 -| A | _TBD_ | _TBD_ |                                          
+      42 -| R | _TBD_ | _TBD_ |                                          
+      40 +| **C — Context** | Does the code fit the project's architectur
+         +e and conventions? Does it use the right patterns? | AI may inv
+         +ent its own conventions. |                                     
+      41 +| **L — Logic** | Is the business logic correct? Are edge cases
+         + and error handling covered? | AI often handles only the happy 
+         +path. |                                                        
+      42 +| **E — Evidence** | Do tests exist, and do they really verify 
+         +the behavior? | AI writes tests that pass but don't actually ve
+         +rify behavior. |                                               
+      43 +| **A — Architecture** | Does it follow established patterns? A
+         +re any new dependencies added? | AI adds unnecessary libraries.
+         + |                                                             
+      44 +| **R — Risk** | Security issues (SQL injection, XSS, auth chec
+         +ks), performance concerns, data exposure. | AI-generated code h
+         +as more security issues than human-written code (the lecture ci
+         +tes ~1.57x). |                                                 
+      45 
+      46  ## 5. AI disclosure (every PR)
+      47  - Estimated % AI-generated code, as an honest estimate.
+
+● Update(docs\project3\RUBRIC_TRACKER.md)
+  ⎿  Added 1 line, removed 1 line
+      48  | Custom sub-agent(s) in `.claude/agents/` with execution evide
+          nce | #13 | 1 | Togzhan | Agent files + output on real PRs | PL
+          ANNED | |
+      49  | ≥2 features developed in parallel in worktrees | #7 | 1 | Tog
+          zhan (+ Haomiao) | `git worktree list`, overlapping branch hist
+          ory | PLANNED | |
+      50  | ≥2 PRs with writer/reviewer pattern | #14 | 1–2 | Both | PR l
+          inks | PLANNED | |
+      51 -| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both |
+         - PR comments | BLOCKED (course C.L.E.A.R. definition not in rep
+         -o) | |                                                         
+      51 +| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both |
+         + PR comments | PLANNED (definition in DoD §4, from Week 11 lect
+         +ure) | |                                                       
+      52  | AI disclosure metadata in PRs | #14, PR template | 1–2 | Both
+           | PR bodies | IN PROGRESS | `.github/pull_request_template.md`
+           (template only) |
+      53 
+      54  ## C. Testing & TDD — 30 pts
+
+● Update(docs\project3\RUBRIC_TRACKER.md)
+  ⎿  Added 1 line, removed 1 line
+       96  | ≥3 async standups/sprint/partner (≥12 total) | #1, #19 | 1–2
+            | Both | `STANDUPS.md` | REQUIRES HUMAN ACTION | |
+       97  | GitHub Issues with testable acceptance criteria | — | — | Bo
+           th | Issues #1–#31 | IN PROGRESS | [Issues](https://github.com
+           /stone-coding/cardwise-cs6983-p3/issues) (created; to be confi
+           rmed at planning) |
+       98  | Branch-per-issue with partner PR reviews | #14 | 1–2 | Both
+           | PR history | BLOCKED (Togzhan collaborator access) | |
+       99 -| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | P
+          -R comments | BLOCKED (C.L.E.A.R. definition) | |              
+       99 +| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | P
+          +R comments | PLANNED (C.L.E.A.R. definition in DoD §4) | |    
+      100  | Balanced contributions | all | 1–2 | Both | `git shortlog -s
+           n`, PR counts | PLANNED | |
+      101 
+      102  ## F. Documentation & Demo — 15 pts
+
+● Update(docs\project3\MASTER_PLAN.md)
+  ⎿  Added 1 line, removed 1 line
+      149  | Togzhan's GitHub username; add as collaborator (Write) | Tog
+           zhan → Haomiao | 11-26 | #14, assignments, branch protection |
+      150  | Team approves sprint dates and owners | Both | 11-25 meeting
+            | All assignments |
+      151  | Individual HW5 submissions (own skill, MCP demo, evidence, r
+           etrospective) | Each partner | 12-07 02:59 | Not a P3 dependen
+           cy (#11 reminder) |
+      152 -| Supply the course definition of C.L.E.A.R. (W12 materials) |
+          - Either | Before first PR | #13, #14, PR template |           
+      152 +| Supply the course definition of C.L.E.A.R. (Week 11 lecture 
+          +"Claude Code Extensibility"). Done: see DoD §4 | Either | Befo
+          +re first PR | #13, #14, PR template |                         
+      153  | Neon (or other Postgres) account; preview and prod databases
+            | Haomiao | 11-28 | #2, #17 |
+      154  | Vercel account/project linked to repo; env vars | Haomiao |
+           11-30 | #17, #26 |
+      155  | GitHub Actions secrets: `DATABASE_URL` (test), `AUTH_SECRET`
+           , `ANTHROPIC_API_KEY` (AI review), Vercel token/org/project ID
+           s (if deploying via Actions) | Haomiao | 12-01 / 12-08 | #15,
+           #23–#26 |
+
+● Update(docs\project3\MASTER_PLAN.md)
+  ⎿  Added 1 line, removed 1 line
+      171  | Short Sprint 2 (9 days) with all CI/CD and deliverables | Mi
+           ssed stages or video | Pull CI stages 1–3 and 5 plus preview i
+           nto Sprint 1; feature freeze 12-13 |
+      172  | AI review / deploy secrets unavailable | Stages 6–8 not gree
+           n | Request keys in Sprint 1; fall back to `claude -p` with a
+           personal key |
+      173  | Individual HW5 deadline (12-07) competes with Sprint 1 time
+           | Sprint 1 slips | Each partner's HW5 skill and MCP are the sa
+           me assets P3 needs (#8–#10), so building them on real Sprint 1
+            tasks serves both, while HW5 evidence stays in individual fol
+           ders |
+      174 -| Undefined C.L.E.A.R. expansion | Reviews don't match course 
+          -rubric | Get the definition from course materials before the f
+          -irst PR |                                                     
+      174 +| Undefined C.L.E.A.R. expansion | Reviews don't match course 
+          +rubric Resolved: definition from the Week 11 lecture is in DoD
+          + §4 |                                                         
+      175  | Catalog accuracy (real card names) | Misleading info | As-of
+            dates, "estimate" labels, simplified-rules disclaimer, team d
+           ecision on real vs fictional names |
+      176 
+      177  ## 10. Bonus (only after required rubric items are secure)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● My last edit dropped a column separator in the risk table, so I'm fixing that:
+● Update(docs\project3\MASTER_PLAN.md)
+  ⎿  Added 1 line, removed 1 line
+      171  | Short Sprint 2 (9 days) with all CI/CD and deliverables | Mi
+           ssed stages or video | Pull CI stages 1–3 and 5 plus preview i
+           nto Sprint 1; feature freeze 12-13 |
+      172  | AI review / deploy secrets unavailable | Stages 6–8 not gree
+           n | Request keys in Sprint 1; fall back to `claude -p` with a
+           personal key |
+      173  | Individual HW5 deadline (12-07) competes with Sprint 1 time
+           | Sprint 1 slips | Each partner's HW5 skill and MCP are the sa
+           me assets P3 needs (#8–#10), so building them on real Sprint 1
+            tasks serves both, while HW5 evidence stays in individual fol
+           ders |
+      174 -| Undefined C.L.E.A.R. expansion | Reviews don't match course 
+          -rubric Resolved: definition from the Week 11 lecture is in DoD
+          - §4 |                                                         
+      174 +| Undefined C.L.E.A.R. expansion | Reviews don't match course 
+          +rubric | Resolved: definition from the Week 11 lecture is in D
+          +oD §4 |                                                       
+      175  | Catalog accuracy (real card names) | Misleading info | As-of
+            dates, "estimate" labels, simplified-rules disclaimer, team d
+           ecision on real vs fictional names |
+      176 
+      177  ## 10. Bonus (only after required rubric items are secure)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've changed 3 files and nothing is committed. Here is the full diff:
+
+  --- a/docs/project3/DEFINITION_OF_DONE.md
+  +++ b/docs/project3/DEFINITION_OF_DONE.md
+  @@ -31,15 +31,17 @@
+   ## 4. C.L.E.A.R. review framework
+  -> **REQUIRES HUMAN ACTION:** paste the course's official C.L.E.A.R. 
+  definition here (W12 materials). The repository does not contain it, and 
+  nothing here guesses what the letters stand for.
+  +A structured approach to reviewing AI-generated code.
+
+  -| Letter | Course definition (paste verbatim) | What reviewers check in 
+  CardWise |
+  +**Source:** CS 6983 Week 11 lecture "Claude Code Extensibility" (John Alexis 
+  Guerra Gómez), section "Code Review for AI-Generated Code".
+  +
+  +| Letter | What to check | AI-specific risk |
+   |---|---|---|
+  -| C | _TBD from course materials_ | _TBD_ |
+  -| L | _TBD_ | _TBD_ |
+  -| E | _TBD_ | _TBD_ |
+  -| A | _TBD_ | _TBD_ |
+  -| R | _TBD_ | _TBD_ |
+  +| **C — Context** | Does the code fit the project's architecture and 
+  conventions? Does it use the right patterns? | AI may invent its own 
+  conventions. |
+  +| **L — Logic** | Is the business logic correct? Are edge cases and error 
+  handling covered? | AI often handles only the happy path. |
+  +| **E — Evidence** | Do tests exist, and do they really verify the behavior? 
+  | AI writes tests that pass but don't actually verify behavior. |
+  +| **A — Architecture** | Does it follow established patterns? Are any new 
+  dependencies added? | AI adds unnecessary libraries. |
+  +| **R — Risk** | Security issues (SQL injection, XSS, auth checks), 
+  performance concerns, data exposure. | AI-generated code has more security 
+  issues than human-written code (the lecture cites ~1.57x). |
+
+  --- a/docs/project3/MASTER_PLAN.md
+  +++ b/docs/project3/MASTER_PLAN.md
+  @@ -152 @@ (§8 human actions)
+  -| Supply the course definition of C.L.E.A.R. (W12 materials) | Either | 
+  Before first PR | #13, #14, PR template |
+  +| Supply the course definition of C.L.E.A.R. (Week 11 lecture "Claude Code 
+  Extensibility"). Done: see DoD §4 | Either | Before first PR | #13, #14, PR 
+  template |
+  @@ -174 @@ (§9 risks)
+  -| Undefined C.L.E.A.R. expansion | Reviews don't match course rubric | Get 
+  the definition from course materials before the first PR |
+  +| Undefined C.L.E.A.R. expansion | Reviews don't match course rubric | 
+  Resolved: definition from the Week 11 lecture is in DoD §4 |
+
+  --- a/docs/project3/RUBRIC_TRACKER.md
+  +++ b/docs/project3/RUBRIC_TRACKER.md
+  @@ -51 @@ (B. Claude Code Mastery)
+  -| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both | PR comments |
+  BLOCKED (course C.L.E.A.R. definition not in repo) | |
+  +| C.L.E.A.R. applied in PR review comments | #14 | 1–2 | Both | PR comments |
+  PLANNED (definition in DoD §4, from Week 11 lecture) | |
+  @@ -99 @@ (E. Pair Process)
+  -| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | PR comments | 
+  BLOCKED (C.L.E.A.R. definition) | |
+  +| C.L.E.A.R. in reviews + AI disclosure | #14 | 1–2 | Both | PR comments | 
+  PLANNED (C.L.E.A.R. definition in DoD §4) | |
+
+  Things to check before you approve:
+  - PR template is unchanged. Its comment never says "W12" or "BLOCKED"; it just
+    points to DoD §4, which now has the definition.
+  - New status is PLANNED. No PR has C.L.E.A.R. comments yet, so the two tracker
+    rows can't be VERIFIED. If you'd rather use IN PROGRESS, say so.
+  - I left one "W12" in place. docs/assignments/PROJECT3.md:82 still says
+    "(W12)". That file is the course's own assignment text, so I didn't edit it.
+    That means the repo will still contain one "W12" next to the new "Week 11"
+    citations.
+  - The diff is clean. One edit briefly broke a table column in MASTER_PLAN.md;
+    I fixed it, and the diff above is the corrected version.
+
+  When you approve, I'll stage these 3 files and commit as docs(dod): add 
+  C.L.E.A.R. definition from W11 lecture (#9).
+
+✻ Churned for 41s · done 7:22
+
+> approved, commit it                                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Committed as 347aa8b docs(dod): add C.L.E.A.R. definition from W11 lecture 
+  (#9) on feat/9-review-pr-skill. It includes only the 3 docs files, and the
+  working tree is clean. Nothing is pushed; when you're ready, run git push -u 
+  origin feat/9-review-pr-skill.
+
+  Next up is reading issue #9's acceptance criteria (for example with gh issue 
+  view 9), then planning the /review-pr skill itself.
+
+✻ Cooked for 6s · done 7:24
