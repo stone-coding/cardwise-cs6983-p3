@@ -94,9 +94,9 @@ function TrackerItem({ tracker }: { tracker: TrackerView }) {
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
-        <form action={updateAction} className="flex items-end gap-2">
+        <form action={updateAction} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="trackerId" value={tracker.id} />
-          <div>
+          <div className="min-w-0 flex-1">
             <label htmlFor={`spent-${tracker.id}`} className="text-sm text-slate-700">
               Amount spent so far (USD)
             </label>
