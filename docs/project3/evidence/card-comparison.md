@@ -1,6 +1,6 @@
 # Card Comparison: Module 2 (#5)
 
-Status (2026-12-13): the pure module (cycles 1–4) and the `/compare` page are implemented and committed locally on `feat/5-card-comparison`. The security review is done and triaged. **Not pushed.** Still to do: the human manual verification, `EVIDENCE_INDEX.md`, and the PR.
+Status (2026-12-14): the pure module (cycles 1–4) and the `/compare` page are implemented, the security review is done and triaged, and the human manual verification passed locally (see [Manual verification results](#manual-verification-results-2026-12-14)). Draft PR #55 is open.
 
 ## Decisions (owner, 2026-12-12)
 1. A category the card does not list shows the card's `other` rate, labelled "(base)". "Not listed" is only for a `null` welcome bonus and empty `benefits`.
@@ -134,7 +134,20 @@ Each step is its own commit. Before each RED commit, the failing output is captu
 **Results:**
 - `npm run build`: passed at `036ddb8`, and `/compare` is a dynamic (ƒ) route ([`card-comparison/10-page-build.txt`](card-comparison/10-page-build.txt)).
 - Signed-out denial: covered by unit tests (`d427e5b`, below). The real redirect in a browser is still part of the manual check.
-- **The other manual items have not been run yet.** They need a human with a dev server and a real sign-in, and the results go here.
+- Manual check: see the next section.
+
+### Manual verification results (2026-12-14)
+Run by Togzhan Usseiin on a local dev server (`npm run dev`, `http://localhost:3000`), against local Docker Postgres with the seeded catalog, signed in through the author's own GitHub OAuth app. It was **not** run on a Vercel preview. The author reports that **every item in the checklist above passed**.
+
+Screenshots:
+
+| Screenshot | What it shows |
+|---|---|
+| [`card-comparison-1.PNG`](card-comparison/card-comparison-1.PNG) | Three cards (`?cards=cw-dining-plus&cards=cw-flat-one-five&cards=cw-grocery-max`): per-card "Data as of 2026-12-06", a "Best" badge on the lowest fee ($0.00) and on the highest rate in each row, "(base)" on unlisted categories, a "Not listed" benefits cell, and no Best on the welcome bonus or benefits rows. |
+| [`card-comparison-2.PNG`](card-comparison/card-comparison-2.PNG) | Duplicate selection (`?cards=cw-dining-plus&cards=cw-dining-plus&cards=cw-grocery-max`): the `DUPLICATE_CARD` alert "Choose different cards: the same card was selected more than once." and no table, plus the estimates disclaimer. |
+| [`card-comparison-3.PNG`](card-comparison/card-comparison-3.PNG) | Mobile emulation in Chrome DevTools (iPhone preset, 393 × 852) while signed in: the selects stack in one column and the table is clipped inside its scroll region, with no sideways page scroll. |
+
+The other checklist items (signed-out redirect, the one-card, unknown-id and four-card messages, keyboard-only use, and 375px) passed by the author's report. There are no separate screenshots of them.
 
 ### As built (`036ddb8`)
 - `src/app/compare/page.tsx`: calls `requireUser("/compare")` first, then reads `searchParams` and `getCatalogCards()`. Then `parseCardIds` → `compareCards`. With no `cards` param, it shows the picker only.
