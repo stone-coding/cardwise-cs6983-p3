@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 import { AdminCatalog } from "@/app/admin/admin-catalog";
 import { requireAdmin } from "@/lib/auth/guards";
 import { listAllCards } from "@/lib/catalog/admin-repository";
 import { getDb } from "@/lib/db";
+
+export const metadata: Metadata = { title: "Catalog admin" };
 
 export default async function AdminPage() {
   const admin = await requireAdmin("/admin");

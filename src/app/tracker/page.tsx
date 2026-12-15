@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { TrackerManager } from "@/app/tracker/tracker-manager";
 import { requireUser } from "@/lib/auth/guards";
 import { getCatalogCards } from "@/lib/catalog/repository";
 import { getDb } from "@/lib/db";
 import { listTrackers } from "@/lib/tracker/repository";
 import { trackerProgress } from "@/lib/tracker/tracker";
+
+export const metadata: Metadata = { title: "Welcome Bonus Tracker" };
 
 export default async function TrackerPage() {
   const user = await requireUser("/tracker");

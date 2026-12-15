@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CppCalculator, CPP_FIELDS, type CppFormValues } from "@/app/cpp/cpp-calculator";
 import { requireUser } from "@/lib/auth/guards";
 import { calculateCpp } from "@/lib/cpp/calculate-cpp";
@@ -5,6 +6,8 @@ import { parseCppInput } from "@/lib/cpp/parse-cpp-input";
 import type { CppResult } from "@/lib/cpp/types";
 
 type SearchParams = Record<string, string | string[] | undefined>;
+
+export const metadata: Metadata = { title: "Travel Points Calculator" };
 
 export default async function CppPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireUser("/cpp");

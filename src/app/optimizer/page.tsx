@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { RewardsOptimizer } from "@/app/rewards-optimizer";
 import { requireUser } from "@/lib/auth/guards";
 import { signInPath } from "@/lib/auth/route-protection";
 import { getDb } from "@/lib/db";
 import { listWalletCards } from "@/lib/wallet/repository";
+
+export const metadata: Metadata = { title: "Rewards Optimizer" };
 
 export default async function OptimizerPage() {
   const user = await requireUser("/optimizer");
