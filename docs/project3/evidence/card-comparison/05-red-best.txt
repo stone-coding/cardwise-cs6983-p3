@@ -1,0 +1,228 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.1 C:/dev/cardwise-5
+
+ ❯ src/lib/comparison/compare.test.ts (35 tests | 12 failed) 56ms
+   ❯ compareCards — best value per row (AC3) (6)
+     × marks the lowest annual fee as best 12ms
+     × marks every card tied on the lowest fee, sorted by card name 2ms
+     × marks the highest category rate as best 1ms
+     × lets a base ('other') rate compete as a real rate 1ms
+     × marks every card as best when all cards are equal on a row 1ms
+     × never marks a best welcome bonus or benefits 1ms
+   ❯ compareCards — best value is deterministic (AC3) (6)
+     × gives identical best cards for order cw-dining-plus, cw-grocery-saver, cw-travel-elite 6ms
+     × gives identical best cards for order cw-dining-plus, cw-travel-elite, cw-grocery-saver 4ms
+     × gives identical best cards for order cw-grocery-saver, cw-dining-plus, cw-travel-elite 3ms
+     × gives identical best cards for order cw-grocery-saver, cw-travel-elite, cw-dining-plus 2ms
+     × gives identical best cards for order cw-travel-elite, cw-dining-plus, cw-grocery-saver 2ms
+     × gives identical best cards for order cw-travel-elite, cw-grocery-saver, cw-dining-plus 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value per row (AC3) > marks the lowest annual fee as best
+AssertionError: expected undefined to deeply equal [ 'cw-grocery-saver' ]
+
+- Expected:
+[
+  "cw-grocery-saver",
+]
+
++ Received:
+undefined
+
+ ❯ src/lib/comparison/compare.test.ts:209:47
+    207| describe("compareCards — best value per row (AC3)", () => {
+    208|   it("marks the lowest annual fee as best", () => {
+    209|     expect(bestOf([DP, TE, GS], "annualFee")).toEqual([GS]);
+       |                                               ^
+    210|   });
+    211|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value per row (AC3) > marks every card tied on the lowest fee, sorted by card name
+AssertionError: expected undefined to deeply equal [ 'cw-flat-two', 'cw-grocery-saver' ]
+
+- Expected:
+[
+  "cw-flat-two",
+  "cw-grocery-saver",
+]
+
++ Received:
+undefined
+
+ ❯ src/lib/comparison/compare.test.ts:213:43
+    211|
+    212|   it("marks every card tied on the lowest fee, sorted by card name", (…
+    213|     expect(bestOf([GS, F2], "annualFee")).toEqual([F2, GS]);
+       |                                           ^
+    214|   });
+    215|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value per row (AC3) > marks the highest category rate as best
+AssertionError: expected undefined to deeply equal [ 'cw-dining-plus' ]
+
+- Expected:
+[
+  "cw-dining-plus",
+]
+
++ Received:
+undefined
+
+ ❯ src/lib/comparison/compare.test.ts:217:49
+    215|
+    216|   it("marks the highest category rate as best", () => {
+    217|     expect(bestOf([DP, GS, TE], "rate:dining")).toEqual([DP]);
+       |                                                 ^
+    218|     expect(bestOf([DP, GS, TE], "rate:travel")).toEqual([TE]);
+    219|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value per row (AC3) > lets a base ('other') rate compete as a real rate
+AssertionError: expected undefined to deeply equal [ 'cw-flat-two', 'cw-grocery-saver' ]
+
+- Expected:
+[
+  "cw-flat-two",
+  "cw-grocery-saver",
+]
+
++ Received:
+undefined
+
+ ❯ src/lib/comparison/compare.test.ts:223:45
+    221|   it("lets a base ('other') rate compete as a real rate", () => {
+    222|     // Dining: Grocery Saver 2% listed vs Flat Two 2% base -> tie.
+    223|     expect(bestOf([GS, F2], "rate:dining")).toEqual([F2, GS]);
+       |                                             ^
+    224|     // Travel: Grocery Saver 1% base vs Flat Two 2% base -> Flat Two.
+    225|     expect(bestOf([GS, F2], "rate:travel")).toEqual([F2]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value per row (AC3) > marks every card as best when all cards are equal on a row
+AssertionError: expected undefined to deeply equal [ Array(2) ]
+
+- Expected:
+[
+  "cw-dining-plus",
+  "cw-grocery-saver",
+]
+
++ Received:
+undefined
+
+ ❯ src/lib/comparison/compare.test.ts:229:44
+    227|
+    228|   it("marks every card as best when all cards are equal on a row", () …
+    229|     expect(bestOf([GS, DP], "rate:other")).toEqual([DP, GS]);
+       |                                            ^
+    230|   });
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value per row (AC3) > never marks a best welcome bonus or benefits
+AssertionError: expected undefined to deeply equal []
+
+- Expected:
+[]
+
++ Received:
+undefined
+
+ ❯ src/lib/comparison/compare.test.ts:233:50
+    231|
+    232|   it("never marks a best welcome bonus or benefits", () => {
+    233|     expect(bestOf([DP, GS, TE], "welcomeBonus")).toEqual([]);
+       |                                                  ^
+    234|     expect(bestOf([DP, GS, TE], "benefits")).toEqual([]);
+    235|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value is deterministic (AC3) > gives identical best cards for order cw-dining-plus, cw-grocery-saver, cw-travel-elite
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value is deterministic (AC3) > gives identical best cards for order cw-dining-plus, cw-travel-elite, cw-grocery-saver
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value is deterministic (AC3) > gives identical best cards for order cw-grocery-saver, cw-dining-plus, cw-travel-elite
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value is deterministic (AC3) > gives identical best cards for order cw-grocery-saver, cw-travel-elite, cw-dining-plus
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value is deterministic (AC3) > gives identical best cards for order cw-travel-elite, cw-dining-plus, cw-grocery-saver
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — best value is deterministic (AC3) > gives identical best cards for order cw-travel-elite, cw-grocery-saver, cw-dining-plus
+AssertionError: expected [ [ 'annualFee', undefined ], …(6) ] to deeply equal [ [ 'annualFee', …(1) ], …(6) ]
+
+- Expected
++ Received
+
+  [
+    [
+      "annualFee",
+-     [
+-       "cw-grocery-saver",
+-     ],
++     undefined,
+    ],
+    [
+      "rate:dining",
+-     [
+-       "cw-dining-plus",
+-     ],
++     undefined,
+    ],
+    [
+      "rate:groceries",
+-     [
+-       "cw-grocery-saver",
++     undefined,
+    ],
+-   ],
+    [
+      "rate:travel",
+-     [
+-       "cw-travel-elite",
++     undefined,
+    ],
+-   ],
+    [
+      "rate:other",
+-     [
+-       "cw-dining-plus",
+-       "cw-grocery-saver",
+-       "cw-travel-elite",
++     undefined,
+    ],
+-   ],
+    [
+      "welcomeBonus",
+-     [],
++     undefined,
+    ],
+    [
+      "benefits",
+-     [],
++     undefined,
+    ],
+  ]
+
+ ❯ src/lib/comparison/compare.test.ts:253:67
+    251|
+    252|   it.each(PERMUTATIONS_OF_DP_GS_TE)("gives identical best cards for or…
+    253|     expect(okResult(ids).rows.map((r) => [r.key, r.bestCardIds])).toEq…
+       |                                                                   ^
+    254|   });
+    255| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 23 passed (35)
+   Start at  07:31:30
+   Duration  1.10s (transform 53%, tests 22%, import 20%, worker 5%)
+

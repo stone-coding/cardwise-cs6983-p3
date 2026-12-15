@@ -1,0 +1,7 @@
+# Mutation check: requireUser("/compare") temporarily removed from page.tsx (not committed)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/app/compare/page.test.ts > /compare page — access control (A01) > lets requireUser redirect an anonymous user before the catalog is loaded
+AssertionError: expected [Function] to throw error including 'NEXT_REDIRECT' but got 'Cannot read properties of undefined (…'
+ FAIL  src/app/compare/page.test.ts > /compare page — access control (A01) > loads the catalog only after requireUser succeeds
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/compare' ]
+      Tests  2 failed | 5 passed (7)

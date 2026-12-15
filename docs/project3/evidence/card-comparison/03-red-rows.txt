@@ -1,0 +1,142 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.1 C:/dev/cardwise-5
+
+ ❯ src/lib/comparison/compare.test.ts (23 tests | 9 failed) 38ms
+   ❯ compareCards — attribute rows (AC2) (6)
+     × lists the rows in a fixed order 8ms
+     × orders every row's cells by the chosen columns 1ms
+     × reports annual fees in exact integer cents 1ms
+     × reports an explicit category rate as not base 1ms
+     × shows the card's 'other' rate, marked base, for a category it does not list 1ms
+     × never marks the 'other' row itself as base 1ms
+   ❯ compareCards — missing data is Not listed, not 0 or blank (AC2) (3)
+     × treats a $0 annual fee as a listed value, not missing 1ms
+     × reports a null welcome bonus as Not listed (null) and keeps listed text exactly 0ms
+     × reports empty benefits as Not listed (null) and keeps listed items in catalog order 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — attribute rows (AC2) > lists the rows in a fixed order
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ src/lib/comparison/compare.test.ts:125:31
+    123| describe("compareCards — attribute rows (AC2)", () => {
+    124|   it("lists the rows in a fixed order", () => {
+    125|     expect(okResult([DP, GS]).rows.map((r) => r.key)).toEqual([
+       |                               ^
+    126|       "annualFee",
+    127|       "rate:dining",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — attribute rows (AC2) > orders every row's cells by the chosen columns
+TypeError: okResult.rows is not iterable
+ ❯ src/lib/comparison/compare.test.ts:137:41
+    135|
+    136|   it("orders every row's cells by the chosen columns", () => {
+    137|     for (const row of okResult([GS, DP]).rows) {
+       |                                         ^
+    138|       expect(row.cells.map((c) => c.cardId)).toEqual([GS, DP]);
+    139|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — attribute rows (AC2) > reports annual fees in exact integer cents
+TypeError: Cannot read properties of undefined (reading 'find')
+ ❯ cellsOf src/lib/comparison/compare.test.ts:65:29
+     63| /** The cells of one row as `[cardId, value]` pairs, in column order. …
+     64| function cellsOf(ids: string[], key: string) {
+     65|   const row = okResult(ids).rows.find((r) => r.key === key);
+       |                             ^
+     66|   if (!row) throw new Error(`row ${key} missing`);
+     67|   return row.cells.map((c) => [c.cardId, c.value]);
+ ❯ src/lib/comparison/compare.test.ts:143:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — attribute rows (AC2) > reports an explicit category rate as not base
+TypeError: Cannot read properties of undefined (reading 'find')
+ ❯ cellsOf src/lib/comparison/compare.test.ts:65:29
+     63| /** The cells of one row as `[cardId, value]` pairs, in column order. …
+     64| function cellsOf(ids: string[], key: string) {
+     65|   const row = okResult(ids).rows.find((r) => r.key === key);
+       |                             ^
+     66|   if (!row) throw new Error(`row ${key} missing`);
+     67|   return row.cells.map((c) => [c.cardId, c.value]);
+ ❯ src/lib/comparison/compare.test.ts:151:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — attribute rows (AC2) > shows the card's 'other' rate, marked base, for a category it does not list
+TypeError: Cannot read properties of undefined (reading 'find')
+ ❯ cellsOf src/lib/comparison/compare.test.ts:65:29
+     63| /** The cells of one row as `[cardId, value]` pairs, in column order. …
+     64| function cellsOf(ids: string[], key: string) {
+     65|   const row = okResult(ids).rows.find((r) => r.key === key);
+       |                             ^
+     66|   if (!row) throw new Error(`row ${key} missing`);
+     67|   return row.cells.map((c) => [c.cardId, c.value]);
+ ❯ src/lib/comparison/compare.test.ts:155:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — attribute rows (AC2) > never marks the 'other' row itself as base
+TypeError: Cannot read properties of undefined (reading 'find')
+ ❯ cellsOf src/lib/comparison/compare.test.ts:65:29
+     63| /** The cells of one row as `[cardId, value]` pairs, in column order. …
+     64| function cellsOf(ids: string[], key: string) {
+     65|   const row = okResult(ids).rows.find((r) => r.key === key);
+       |                             ^
+     66|   if (!row) throw new Error(`row ${key} missing`);
+     67|   return row.cells.map((c) => [c.cardId, c.value]);
+ ❯ src/lib/comparison/compare.test.ts:160:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — missing data is Not listed, not 0 or blank (AC2) > treats a $0 annual fee as a listed value, not missing
+TypeError: Cannot read properties of undefined (reading 'find')
+ ❯ cellsOf src/lib/comparison/compare.test.ts:65:29
+     63| /** The cells of one row as `[cardId, value]` pairs, in column order. …
+     64| function cellsOf(ids: string[], key: string) {
+     65|   const row = okResult(ids).rows.find((r) => r.key === key);
+       |                             ^
+     66|   if (!row) throw new Error(`row ${key} missing`);
+     67|   return row.cells.map((c) => [c.cardId, c.value]);
+ ❯ src/lib/comparison/compare.test.ts:169:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — missing data is Not listed, not 0 or blank (AC2) > reports a null welcome bonus as Not listed (null) and keeps listed text exactly
+TypeError: Cannot read properties of undefined (reading 'find')
+ ❯ cellsOf src/lib/comparison/compare.test.ts:65:29
+     63| /** The cells of one row as `[cardId, value]` pairs, in column order. …
+     64| function cellsOf(ids: string[], key: string) {
+     65|   const row = okResult(ids).rows.find((r) => r.key === key);
+       |                             ^
+     66|   if (!row) throw new Error(`row ${key} missing`);
+     67|   return row.cells.map((c) => [c.cardId, c.value]);
+ ❯ src/lib/comparison/compare.test.ts:176:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/lib/comparison/compare.test.ts > compareCards — missing data is Not listed, not 0 or blank (AC2) > reports empty benefits as Not listed (null) and keeps listed items in catalog order
+TypeError: Cannot read properties of undefined (reading 'find')
+ ❯ cellsOf src/lib/comparison/compare.test.ts:65:29
+     63| /** The cells of one row as `[cardId, value]` pairs, in column order. …
+     64| function cellsOf(ids: string[], key: string) {
+     65|   const row = okResult(ids).rows.find((r) => r.key === key);
+       |                             ^
+     66|   if (!row) throw new Error(`row ${key} missing`);
+     67|   return row.cells.map((c) => [c.cardId, c.value]);
+ ❯ src/lib/comparison/compare.test.ts:183:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 14 passed (23)
+   Start at  07:28:21
+   Duration  1.03s (transform 49%, import 25%, tests 19%, worker 7%)
+
