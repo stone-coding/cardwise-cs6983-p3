@@ -105,3 +105,17 @@ These were not posted on the proposed dates above, so they are listed separately
   - No access to Vercel preview deployments (access request sent)
   - No local database/.env, so I can’t run the app locally (resolved 2026-12-13: local Postgres set up and app run locally)
 - Links: https://aicodingneusj.slack.com/archives/D0C5PKXH269/p1797318140977189
+
+## Posting times (added at consolidation, 2026-12-15)
+
+Decoded from each Slack permalink's message timestamp (`p…` = Unix time), shown in PST. The entry headings above give the date each standup reports on; the table shows when it was actually posted.
+
+| Standup | Reported date | Actually posted (PST) | Permalink |
+|---|---|---|---|
+| Togzhan 1 | 2026-11-25 | 2026-12-06 23:11:38 | `p1796627498452099` |
+| Togzhan 2 | 2026-12-06 | 2026-12-06 23:11:58 | `p1796627518613039` |
+| Togzhan 3 | 2026-12-12 | 2026-12-14 23:02:20 | `p1797318140977189` |
+
+**Haomiao:** posted no Sprint 1 standups. The template entries above stay blank and have not been backfilled.
+
+**Requirement status:** at least 3 standups per partner. Togzhan: 3 recorded. Haomiao: 0. Not met at the team level.
