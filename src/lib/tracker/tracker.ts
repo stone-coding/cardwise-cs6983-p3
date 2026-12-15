@@ -68,6 +68,13 @@ export type TrackerInput = {
 export type ParsedTrackerInput =
   { ok: true; value: TrackerInput } | { ok: false; error: TrackerInputError };
 
+/** C0/C1 control characters anywhere in the label (trim() only removes them at the ends). */
+const CONTROL_CHARS = /\p{Cc}/u;
+/** Bidi embedding/override/isolate controls (U+202A-E, U+2066-9); ZWJ in emoji stays allowed. */
+const BIDI_CONTROLS = /[\u202A-\u202E\u2066-\u2069]/u;
+/** 13-19 digits, optionally separated by single spaces or dashes: looks like a card number (A04). */
+const CARD_NUMBER_LIKE = /\d(?:[ -]?\d){12,18}/;
+
 /** Anything a form or query can deliver (string, string[], File, null, undefined); only strings pass. */
 type RawField = unknown;
 
@@ -90,6 +97,9 @@ export function parseTrackerInput(raw: RawTrackerInput): ParsedTrackerInput {
   if (typeof raw.label !== "string") return { ok: false, error: "INVALID_LABEL" };
   const label = raw.label.trim();
   if (label === "" || label.length > MAX_LABEL_LENGTH) return { ok: false, error: "INVALID_LABEL" };
+  if (CONTROL_CHARS.test(label) || BIDI_CONTROLS.test(label) || CARD_NUMBER_LIKE.test(label)) {
+    return { ok: false, error: "INVALID_LABEL" };
+  }
 
   const targetSpendCents = centsFrom(raw.targetSpend, toCents);
   if (targetSpendCents === null) return { ok: false, error: "INVALID_TARGET" };
