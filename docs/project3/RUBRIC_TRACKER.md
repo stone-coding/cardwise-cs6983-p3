@@ -7,7 +7,7 @@
 - **BLOCKED:** waiting on a dependency.
 - **REQUIRES HUMAN ACTION:** only a person can do it (accounts, meetings, writing, approvals).
 
-**Owners are PROPOSED** until confirmed (see `TEAM_RESPONSIBILITIES.md`).
+**Owners are PROPOSED** until confirmed (see `TEAM_RESPONSIBILITIES.md`). Sprint 2 owners follow the 2026-12-13 update in that file.
 
 **Rule:** a row moves to VERIFIED only when the "Actual evidence" column links to a real commit, CI run, PR, deployment, or screenshot.
 
@@ -21,10 +21,10 @@ Excellent: production-ready, deployed on Vercel, polished UI, 2+ user roles, rea
 | Module 1 Rewards Optimizer (+ wallet) | #4 | 1 | Haomiao | Merged PR, prod URL | IN PROGRESS (merged; prod URL pending #26) | PR #43 merged: persistent per-user wallet + optimizer behind `requireUser`. Manual check: [`evidence/manual-verification-2026-12-06.md`](evidence/manual-verification-2026-12-06.md) |
 | Module 2 Card Comparison | #5 | 1 | Togzhan | Merged PR, prod URL | PLANNED | |
 | Module 3 CPP Calculator | #6 | 1 | Togzhan | Merged PR, prod URL | IN PROGRESS | Pure logic merged in PR #32 (Togzhan); UI pending |
-| Module 4 Welcome Bonus Tracker | #20 | 2 | Togzhan | Merged PR, prod URL | PLANNED | |
+| Module 4 Welcome Bonus Tracker | #20 | 2 | Haomiao (Sprint 2) | Merged PR, prod URL | PLANNED | |
 | Module 5 Annual Fee Analyzer | #21 | 2 | Haomiao | Merged PR, prod URL | IN PROGRESS | Pure calculator slice on branch `feat/21-annual-fee-analyzer` (`6c881ed` → `85b1905` → `9b86e2f`), unmerged; UI and catalog fees wait on #2/#4 |
 | Persistent data (Postgres + Prisma) | #2 | 1 | Haomiao | Migration + seed; data survives redeploy | VERIFIED | Production wallets survived redeploy `dpl_GpsM…` ([`evidence/deployment.md` §7](evidence/deployment.md)); preview writes isolated on a Neon branch. PR #41: schema, 2 migrations, insert-only seed, CI `integration` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
-| 2+ user roles (USER/ADMIN) enforced server-side | #3, #22 | 1–2 | Haomiao / Togzhan | Authz tests; admin page demo | IN PROGRESS | PR #42: DB-read roles, `requireAdmin` → 403, IDOR tests ([`evidence/auth.md`](evidence/auth.md)). Google + GitHub OAuth with role-safe provisioning (PR #50, #47 closed; [`evidence/google-oauth.md`](evidence/google-oauth.md)). Admin page pending #22 |
+| 2+ user roles (USER/ADMIN) enforced server-side | #3, #22 | 1–2 | Haomiao | Authz tests; admin page demo | IN PROGRESS | PR #42: DB-read roles, `requireAdmin` → 403, IDOR tests ([`evidence/auth.md`](evidence/auth.md)). Google + GitHub OAuth with role-safe provisioning (PR #50, #47 closed; [`evidence/google-oauth.md`](evidence/google-oauth.md)). Admin page pending #22 |
 | Polished, responsive, accessible UI; loading/error states | #27 | 2 | Togzhan (lead) | Screenshots at 375px, Lighthouse a11y | PLANNED | |
 | Deployed on Vercel (public production URL) | #26 | 2 | Haomiao | Prod URL | IN PROGRESS | https://cardwise-cs6983-p3.vercel.app; production deployment `dpl_8Pbo…` @ `dff1954` applied both migrations and the seed to Neon `main` and is healthy ([`evidence/deployment.md` §6](evidence/deployment.md)). #17 closed. Deploy-on-merge stage pending #26 |
 | Real problem, portfolio-worthy | all | — | Both | README + video | PLANNED | |
@@ -59,11 +59,11 @@ Excellent: TDD red-green-refactor for 3+ features visible in git; 70%+ coverage;
 | TDD feature 1: Rewards Optimizer | #4 | HW4 + 1 | Haomiao | RED→GREEN→REFACTOR commits | VERIFIED | HW4 `044484a` → `d563392`, `568acc0` → `1d6f0e2`, `6fd9c0d`; wallet `8761956` → `637bbf8` → `661226c`, `b5b9d23` → `a875f25` → `f595ecf` (PR #43, merge commit) |
 | TDD feature 2: Card Comparison | #5 | 1 | Togzhan | RED→GREEN→REFACTOR commits | PLANNED | |
 | TDD feature 3: CPP Calculator | #6 | 1 | Togzhan | RED→GREEN→REFACTOR commits | IN PROGRESS | PR #32 (Togzhan): `5807a3b` → `c7f9a97`, `03ee9e4` → `0eebb0d` → `496e341`, `5bd659f` → `6ee27fa` → `e5bf4c3` |
-| TDD features 4–5 (Bonus Tracker, Annual Fee), preferred | #20, #21 | 2 | Togzhan / Haomiao | RED→GREEN→REFACTOR commits | IN PROGRESS | #21 Annual Fee: `6c881ed` → `85b1905` → `9b86e2f` (unmerged); #20 not started |
+| TDD features 4–5 (Bonus Tracker, Annual Fee), preferred | #20, #21 | 2 | Haomiao (Sprint 2) | RED→GREEN→REFACTOR commits | IN PROGRESS | #21 Annual Fee: `6c881ed` → `85b1905` → `9b86e2f` (unmerged); #20 not started |
 | Unit tests | all | 1–2 | Both | Vitest | IN PROGRESS | 203 unit tests on `main` (2026-12-06) |
-| Integration tests (DB + authorization, incl. denial paths) | #23 | 2 | Togzhan | Vitest integration suite in CI | IN PROGRESS | 70 integration tests on `main` (catalog, authorization incl. IDOR/demoted admin, wallet, OAuth account policy) in the CI `integration` job; #23 extends them |
-| ≥1 Playwright E2E | #24 | 2 | Togzhan | E2E in CI | PLANNED | |
-| ≥70% coverage, enforced in CI | #23 | 2 | Togzhan | Coverage report + threshold failure | IN PROGRESS | Coverage artifact in CI (#15); unit coverage 46.66% lines on `main` (2026-12-06); threshold pending #23 |
+| Integration tests (DB + authorization, incl. denial paths) | #23 | 2 | Haomiao (Sprint 2) | Vitest integration suite in CI | IN PROGRESS | 70 integration tests on `main` (catalog, authorization incl. IDOR/demoted admin, wallet, OAuth account policy) in the CI `integration` job; #23 extends them |
+| ≥1 Playwright E2E | #24 | 2 | Haomiao (Sprint 2) | E2E in CI | PLANNED | |
+| ≥70% coverage, enforced in CI | #23 | 2 | Haomiao (Sprint 2) | Coverage report + threshold failure | IN PROGRESS | Coverage artifact in CI (#15); unit coverage 46.66% lines on `main` (2026-12-06); threshold pending #23 |
 
 ## D. CI/CD & Production — 35 pts
 Excellent: all 8 pipeline stages green; 4+ security gates; OWASP in CLAUDE.md.
@@ -72,8 +72,8 @@ Excellent: all 8 pipeline stages green; 4+ security gates; OWASP in CLAUDE.md.
 |---|---|---|---|---|---|---|
 | 1. Lint (ESLint + Prettier) | #15 | 1 | Haomiao | Green CI run | VERIFIED | [green](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662), [blocked demo](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681847954) |
 | 2. Typecheck (`tsc --noEmit`) | #15 | 1 | Haomiao | Green CI run | VERIFIED | [run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662) |
-| 3. Unit + integration tests | #15, #23 | 1–2 | Haomiao / Togzhan | Green CI run | VERIFIED | `test` + `integration` jobs ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
-| 4. E2E (Playwright) | #24 | 2 | Togzhan | Green CI run | PLANNED | |
+| 3. Unit + integration tests | #15, #23 | 1–2 | Haomiao | Green CI run | VERIFIED | `test` + `integration` jobs ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47684370802)) |
+| 4. E2E (Playwright) | #24 | 2 | Haomiao (Sprint 2) | Green CI run | PLANNED | |
 | 5. Security scan (`npm audit`) | #15 | 1 | Haomiao | Green CI run | VERIFIED | `audit` job ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662)) |
 | 6. AI PR review (claude-code-action / `claude -p`) | #25 | 2 | Haomiao | AI comment on PR | REQUIRES HUMAN ACTION (API key secret) | |
 | 7. Vercel preview deploy | #17 | 1 | Haomiao | Preview URL on PR | VERIFIED | PR #44 preview `dpl_4DuBAX…`: `vercel-build` migrations and seed on the Neon branch `preview/feat/17-vercel-preview`; manual sign-in, wallet and optimizer check ([`evidence/deployment.md`](evidence/deployment.md)) |
