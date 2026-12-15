@@ -22,7 +22,7 @@ export type TrackerManagerProps = {
 
 const ERROR_MESSAGES: Record<TrackerActionError, string> = {
   INVALID_USER: "Your session has expired. Sign in again to manage your trackers.",
-  INVALID_LABEL: "Enter a name of 1–60 characters.",
+  INVALID_LABEL: "Enter a name of 1–60 characters, without card numbers or hidden characters.",
   INVALID_TARGET: "Enter a target spend above $0 and up to $1,000,000 (up to 2 decimal places).",
   INVALID_SPENT: "Enter the amount spent from $0 to $1,000,000 (up to 2 decimal places).",
   INVALID_DATE: "Enter a real deadline date.",
