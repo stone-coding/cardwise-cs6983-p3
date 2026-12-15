@@ -23,7 +23,7 @@ Status: **Met** (evidence exists on main), **Partial**, **Gap** (something is mi
 | MCP via `.mcp.json` | Met | GitHub MCP; evidence in `docs/project3/evidence/mcp.md`. Playwright MCP was #52 |
 | Agents with evidence | Met | `security-reviewer` sub-agent; reports posted on #60, #61 and #62 |
 | Parallel worktrees | Met | `docs/project3/evidence/worktrees.md`; #60–#66 were developed in parallel worktrees |
-| 2+ PRs with writer/reviewer, C.L.E.A.R. and AI disclosure | Partial | Haomiao's C.L.E.A.R. reviews are on Togzhan's #33 and #52–#55. Writer (Claude) plus security-reviewer agent on #60–#62. **Togzhan has not reviewed any of Haomiao's PRs; review was requested on #57–#59** |
+| 2+ PRs with writer/reviewer, C.L.E.A.R. and AI disclosure | Met | Haomiao's C.L.E.A.R. reviews are on Togzhan's #33 and #52–#55. Writer (Claude) plus security-reviewer agent on #60–#62. Togzhan reviewed #57, #58 and #59 with `/review-pr` (C.L.E.A.R. comments) on 2026-12-14 PST: she **approved #58** and **requested changes on #57 and #59**. The owner merged #57 and #59 over those requests (DoD partner-approval exception) |
 
 ## Testing & TDD (30)
 
@@ -51,17 +51,17 @@ Status: **Met** (evidence exists on main), **Partial**, **Gap** (something is mi
 
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| 2 sprint plannings | **Human** | `sprint-1/PLANNING.md` exists. **`sprint-2/PLANNING.md` meeting record is unfilled**; #57 (Sprint 2 ownership) is waiting for Togzhan |
+| 2 sprint plannings | **Human** | `sprint-1/PLANNING.md` exists. **`sprint-2/PLANNING.md` meeting record is unfilled.** #57 (Sprint 2 ownership) was merged on 2026-12-14 while Togzhan's review **disputed the split** (she says #20, #22, #23 and #24 were reassigned without asking her). The ownership table stays labelled PROPOSED |
 | 2 retrospectives | **Human** | **Both `RETROSPECTIVE.md` files are empty templates ("NOT YET HELD")** |
 | 3+ standups per sprint per partner | **Human** | **All 12 entries in `sprint-1/STANDUPS.md` and `sprint-2/STANDUPS.md` are blank on main.** Each partner must write their own entries with the actual dates; they must not be backdated |
-| Branch-per-issue with PR reviews | Partial | Branch per issue: Met. Reviews: one direction only (see above) |
+| Branch-per-issue with PR reviews | Met | Branch per issue, with reviews in both directions (see above) |
 | Contribution balance | Risk | Commits on main: about 168 by Haomiao (two git identities) and 17 by Togzhan. The rubric allows a ±10% individual adjustment. Togzhan's #33, #54 and #55 are open |
 
 ## Documentation & Demo (15)
 
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| README with Mermaid | **Pending merge** | Written in #58 (with MIT `LICENSE`). Main still has the starter README |
+| README with Mermaid | Met | Merged in #58 (`600387c`) with MIT `LICENSE`; Togzhan approved it and agreed to MIT for her contributions |
 | Thumbnail | Pending merge | `docs/project3/showcase/thumbnail.png` in #59. Its raw URL only works after #59 merges |
 | Blog post (pair, published) | Human | Not started in the repo |
 | Video 5–10 min | Human | Script in `DEMO_SCRIPT.md` (#59) |
@@ -71,15 +71,13 @@ Status: **Met** (evidence exists on main), **Partial**, **Gap** (something is mi
 
 1. ~~Fix the AI review key~~: done 2026-12-13 (see the CI/CD table).
 2. **Both:** write your own standups (3 per sprint each) with the actual dates, then hold and record both retrospectives and the Sprint 2 planning record.
-3. **Togzhan:** review #57–#59 (and ideally any of #60–#67 after the fact, using C.L.E.A.R.). Decide on and merge #33, #54 and #55.
+3. **Togzhan:** decide on and merge #33, #54 and #55 (she asked that they be merged without squashing). Reviews of #57–#59: done 2026-12-14.
 4. **Both:** publish the blog post, record the video, and write your reflections.
 5. **Haomiao:** after #59 merges, check that the thumbnail raw URL loads, then submit the Showcase form and Canvas.
 6. **Optional housekeeping:** the Neon branches for merged #61 and #67 now count toward the 10-branch limit (9 of 10 used). Delete them in the Neon console before opening new PRs.
 
-## 2026-12-15 09:00 PST fallback (if Togzhan has not reviewed #57–#59)
+## 2026-12-15 09:00 PST fallback: no longer needed
 
-- [ ] Check the status of #57, #58 and #59 (reviews, CI, preview) and report it to Haomiao.
-- [ ] **Haomiao decides** for each PR: keep waiting, or merge with a recorded DoD exception comment (the same wording as #60–#67, with the partner-approval box left unchecked). Claude does not merge these without that decision.
-- [ ] If merged: check that the README and `LICENSE` are on main, that the thumbnail raw URL returns the image, and that production smoke is green for the merge commit.
-- [ ] #57 records Sprint 2 ownership *for partner confirmation*. If merged without Togzhan, the doc must still say the ownership is unconfirmed.
-- [ ] Submission target: 2026-12-15 12:00 (hard deadline 2026-12-16 02:59).
+Togzhan reviewed #57–#59 on 2026-12-14 PST. #58 was approved and merged. The owner merged #57 and #59 with merge commits despite her change requests, without revising the ownership split or the demo script.
+
+Submission target: 2026-12-15 12:00 (hard deadline 2026-12-16 02:59).
