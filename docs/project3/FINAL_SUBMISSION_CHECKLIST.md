@@ -35,10 +35,10 @@
 - [ ] Contribution balance reviewed (`git shortlog -sn`)
 
 ## 6. Deliverables (human-authored)
-- [ ] README with Mermaid architecture, setup, env vars (names only), testing, deploy, all URLs
-- [ ] Technical blog post published (pair) — URL:
-- [ ] Video 5–10 min (app + Claude Code workflow) — URL:
-- [ ] Haomiao's 500-word reflection, self-written — REQUIRES HUMAN ACTION
+- [x] README with Mermaid architecture, setup, env vars (names only), testing, deploy, all URLs (final links added 2026-12-15)
+- [x] Technical blog post published — URL: https://medium.com/@stone.haomiao.shi/building-cardwise-with-claude-code-from-ai-assisted-development-to-production-7df089e93776 (written and published by Haomiao; the pair-text criterion in #29 is not met)
+- [x] Video 5–10 min (app + Claude Code workflow) — URL: https://youtu.be/L_BieSJiRL4; 3-min showcase: https://www.youtube.com/watch?v=U8ZElJjD12s
+- [x] Haomiao's 500-word reflection, self-written (written; link kept in the private submission materials, not published here)
 - [ ] Togzhan's 500-word reflection, self-written — REQUIRES HUMAN ACTION
 - [ ] Showcase Google Form submitted (name, URLs, thumbnail, video, blog) — REQUIRES HUMAN ACTION
 - [ ] Canvas submission (repo URL + prod URL + blog + video)

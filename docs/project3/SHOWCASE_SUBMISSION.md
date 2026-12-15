@@ -14,11 +14,11 @@ Deadline: **2026-12-16 02:59** (Canvas). Internal target: **2026-12-15 12:00**.
 | Team members | Haomiao Shi, Togzhan Usseiin | ready |
 | GitHub repository (public) | https://github.com/stone-coding/cardwise-cs6983-p3 | public: yes (checked 2026-12-13) |
 | Production URL | https://cardwise-cs6983-p3.vercel.app | live |
-| Thumbnail URL (public image) | `https://raw.githubusercontent.com/stone-coding/cardwise-cs6983-p3/main/docs/project3/showcase/thumbnail.png` (1280×720 Rewards Optimizer screenshot, captured 2026-12-13 from a production build with Playwright; resolves once this PR is merged) | ready after merge |
-| Video URL (5–10 min) | _HUMAN_ | pending |
-| 3-minute showcase video URL (if the form asks) | _HUMAN_ | pending |
-| Blog post URL | _HUMAN (#29, Togzhan lead)_ | pending |
-| Slides URL (Google Slides) | _HUMAN_ | pending |
+| Thumbnail URL (public image) | `https://raw.githubusercontent.com/stone-coding/cardwise-cs6983-p3/main/docs/project3/showcase/thumbnail.png` (1280×720 Rewards Optimizer screenshot, captured 2026-12-13 from a production build with Playwright; verified public 2026-12-15: image/png, 1280×720) | ready |
+| Video URL (5–10 min) | https://youtu.be/L_BieSJiRL4 | uploaded; public link verified 2026-12-15 |
+| 3-minute showcase video URL (if the form asks) | https://www.youtube.com/watch?v=U8ZElJjD12s | uploaded; public link verified 2026-12-15 |
+| Blog post URL | https://medium.com/@stone.haomiao.shi/building-cardwise-with-claude-code-from-ai-assisted-development-to-production-7df089e93776 | published by Haomiao 2026-12-14 (author: Haomiao only; see #29) |
+| Slides URL (Google Slides) | https://docs.google.com/presentation/d/12DSgZgMo_1pr6igWEMTiYRuxgIyF1X4Q6tYCd-iD9gE/edit?usp=sharing | anyone with the link can view (checked 2026-12-15) |
 
 ## 2. Google Slides content
 

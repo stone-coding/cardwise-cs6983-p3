@@ -4,6 +4,10 @@ CardWise helps people who hold several credit cards decide which card to use for
 
 - **Production:** https://cardwise-cs6983-p3.vercel.app
 - **Repository:** https://github.com/stone-coding/cardwise-cs6983-p3
+- **Demo video (full, 5–10 min):** https://youtu.be/L_BieSJiRL4
+- **Showcase video (3 min):** https://www.youtube.com/watch?v=U8ZElJjD12s
+- **Slides:** https://docs.google.com/presentation/d/12DSgZgMo_1pr6igWEMTiYRuxgIyF1X4Q6tYCd-iD9gE/edit?usp=sharing
+- **Technical blog (Medium):** https://medium.com/@stone.haomiao.shi/building-cardwise-with-claude-code-from-ai-assisted-development-to-production-7df089e93776
 - **Team:** Haomiao Shi and Togzhan Usseiin (Northeastern CS 6983, Project 3)
 
 > All reward figures are **estimates**. Card names are fictional, and rates and fees are simplified, illustrative values with an as-of date. They do not model spending caps, merchant-category nuances, activation or issuer terms. CardWise is not financial advice.
