@@ -89,6 +89,6 @@ Checks the agent could not run, done by the main session:
 
 | # | Severity | Finding | Resolution |
 |---|---|---|---|
-| 1 | Info | Screenshots show the whole browser window, including personal tab titles and the profile avatar. No secrets | **Owner decision:** crop to the viewport, or accept the tab titles, before the PNGs are committed |
+| 1 | Info | Screenshots show the whole browser window, including personal tab titles and the profile avatar. No secrets | **Accepted by the owner:** committed uncropped. The tab titles are not sensitive and contain no secrets |
 | 2 | Low | Root layout queries the DB through `getOptionalUser()`; there is no `global-error.tsx` for layout errors | **Justified, pre-existing.** `AuthStatus` in the same root layout already called `getOptionalUser()` on `main`, so a DB outage already fell through to Next's generic page, which discloses nothing. A `global-error.tsx` is listed as a follow-up |
 | 3 | Info | `required` on the annual-fee `<select>` is inert under `noValidate` | **Kept on purpose:** it still exposes `aria-required` to assistive technology, and the server (`parseAnnualFeeQuery`) is the real check |
