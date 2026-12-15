@@ -2,7 +2,7 @@
 
 A single place to find every grading artifact. Each row links directly to real evidence. A row stays **pending** until the work actually exists. Raw evidence lives in [`docs/project3/evidence/`](evidence/), plus PRs, CI runs, and deployments.
 
-_Last updated: 2026-12-06 (Sprint 1)._
+_Last updated: 2026-12-15 (final delivery). Engineering baseline: 717 passing tests (598 unit, 103 integration, 16 E2E), 96.68% combined statement coverage in scope; see [`FINAL_AUDIT.md`](FINAL_AUDIT.md)._
 
 **Key URLs**
 
@@ -11,8 +11,8 @@ _Last updated: 2026-12-06 (Sprint 1)._
 | Repository | https://github.com/stone-coding/cardwise-cs6983-p3 |
 | Production app | https://cardwise-cs6983-p3.vercel.app (migrated and seeded on the #44 merge, [`evidence/deployment.md` §6](evidence/deployment.md); full production criteria in #26) |
 | Vercel preview | PR #44 previews and fresh preview `dpl_FVwN…`; [`evidence/deployment.md`](evidence/deployment.md) §4 and §7 (Neon preview branches, write-isolation test) |
-| Blog post | _pending (#29)_ |
-| Video demo | _pending (#30)_ |
+| Blog post | https://medium.com/@stone.haomiao.shi/building-cardwise-with-claude-code-from-ai-assisted-development-to-production-7df089e93776 (written and published by Haomiao, 2026-12-14) |
+| Video demo | Full (5–10 min): https://youtu.be/L_BieSJiRL4 · 3-min showcase: https://www.youtube.com/watch?v=U8ZElJjD12s · Slides: https://docs.google.com/presentation/d/12DSgZgMo_1pr6igWEMTiYRuxgIyF1X4Q6tYCd-iD9gE/edit?usp=sharing |
 | CI workflow runs | https://github.com/stone-coding/cardwise-cs6983-p3/actions |
 | Backlog / milestones | [Issues](https://github.com/stone-coding/cardwise-cs6983-p3/issues) · [Sprint 1](https://github.com/stone-coding/cardwise-cs6983-p3/milestone/1) · [Sprint 2](https://github.com/stone-coding/cardwise-cs6983-p3/milestone/2) |
 
@@ -64,16 +64,16 @@ _Last updated: 2026-12-06 (Sprint 1)._
 
 | Artifact | Location | Status |
 |---|---|---|
-| Sprint 1 planning / standups / retro | [`docs/sprints/sprint-1/`](../sprints/sprint-1/) | _human-authored; pending (#1)_ |
-| Sprint 2 planning / standups / retro | [`docs/sprints/sprint-2/`](../sprints/sprint-2/) | _pending (#19)_ |
+| Sprint 1 planning / standups / retro | [`docs/sprints/sprint-1/`](../sprints/sprint-1/); Togzhan's standups and retro via PR [#74](https://github.com/stone-coding/cardwise-cs6983-p3/pull/74) (`3869e3c`); Haomiao's retro: [`evidence/retrospectives/haomiao-sprint-1-slack.md`](evidence/retrospectives/haomiao-sprint-1-slack.md) | **Partial (#1).** Retrospective held asynchronously in writing by both partners (Togzhan 2026-12-14; Haomiao Slack 2026-12-15 00:36:58 PST); no meeting. Standups: Togzhan 3, Haomiao 0. Planning record: not filled |
+| Sprint 2 planning / standups / retro | [`docs/sprints/sprint-2/`](../sprints/sprint-2/); Haomiao's retro: [`evidence/retrospectives/haomiao-sprint-2-slack.md`](evidence/retrospectives/haomiao-sprint-2-slack.md) | **Partial (#19).** Haomiao's individual retrospective completed (Slack 2026-12-15 00:37:05 PST); Togzhan's pending. Standups and planning record: not recorded |
 | PR template (C.L.E.A.R. + AI disclosure) | [`.github/pull_request_template.md`](../../.github/pull_request_template.md) | Used on PRs #35, #37–#39, #41–#44 |
 | Branch-per-issue PRs | PRs [#32](https://github.com/stone-coding/cardwise-cs6983-p3/pull/32) (Togzhan), [#33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33) (Togzhan), #34–#44 (Haomiao) | Exists |
-| Contribution balance | `git shortlog -sn --all`, PR author/reviewer list | _pending (end of Sprint 2)_ |
+| Contribution balance | `git shortlog -sn origin/main`, PR author/reviewer list | At `c4f55c7`: commits on `main` Haomiao 184 (two git identities), Togzhan 63; merged PRs Haomiao 28, Togzhan 6; PRs reviewed Haomiao 5, Togzhan 3 |
 
 ## Documentation & Demo
 
 | Artifact | Location | Status |
 |---|---|---|
-| README + Mermaid diagram | [`README.md`](../../README.md) | _pending (#28)_ |
-| Blog / video / showcase | URLs above | _pending (#29, #30)_ |
-| Individual reflections | Submitted by each partner | _pending; student-authored only_ |
+| README + Mermaid diagram | [`README.md`](../../README.md) | Exists (#28; PR #58, final links 2026-12-15) |
+| Blog / video / showcase | URLs above | Published / uploaded (#29, #30); showcase form submission pending (human) |
+| Individual reflections | Submitted by each partner | Haomiao: written (kept private, not linked here); Togzhan: hers to write and submit |
