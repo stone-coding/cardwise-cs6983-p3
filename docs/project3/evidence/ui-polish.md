@@ -69,7 +69,15 @@ Lighthouse checks only an automated subset. Both reports list 10 "additional ite
 
 Checklist results:
 
-> _TODO (Togzhan): record what you checked by hand and whether each passed. For example: each page at 375px, tab order and focus ring, 403 on `/admin` as a non-admin, the 404 page, the `/annual-fee` missing-card message, screen reader. The PR request contained only the template placeholder, so no results are recorded here yet._
+| Check | Pages | Result |
+|---|---|---|
+| 375px: nav wraps, no sideways scroll | `/`, `/compare`, `/cpp`, `/tracker`, `/annual-fee` | OK |
+| Keyboard focus ring visible when tabbing | `/`, `/wallet` | OK |
+| Unknown URL shows the styled 404 page | `/nope` | OK |
+| Submitting without a card shows the app's own message, not a browser bubble | `/annual-fee` | OK |
+| Lighthouse accessibility | `/cpp` | 100 |
+
+**Not checked by hand** (covered by E2E only): 375px on `/optimizer`, `/wallet`, `/admin`, `/privacy`, `/terms` and `/signin`, and the HTTP 403 page for a non-admin on `/admin`. No screen-reader pass was done.
 
 ## 6. Security review
 Raw report: [`agents-runs/security-review-issue-27.md`](agents-runs/security-review-issue-27.md). The `security-reviewer` sub-agent ran on 2026-12-15. It found **no Critical, High or Medium issues** and approves from a security standpoint.
