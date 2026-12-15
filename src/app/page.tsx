@@ -22,6 +22,15 @@ export default async function Home() {
         </Link>
         <Link
           className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
+          href="/compare"
+        >
+          <span className="font-medium">Card Comparison</span>
+          <span className="block text-sm text-slate-600">
+            Compare two or three cards side by side
+          </span>
+        </Link>
+        <Link
+          className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
           href="/cpp"
         >
           <span className="font-medium">Travel Points Calculator</span>
