@@ -1,0 +1,71 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 C:/dev/cardwise-27
+
+ ❯ src/app/annual-fee/page.test.ts (9 tests | 3 failed) 29ms
+   ❯ AnnualFeeAnalyzer states (3)
+     × explains what to do before the form is submitted 12ms
+     × shows an empty-catalog message instead of the form when there are no cards 3ms
+     × lets the server report a missing card instead of the browser's validation bubble 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/annual-fee/page.test.ts > AnnualFeeAnalyzer states > explains what to do before the form is submitted
+AssertionError: expected 'CardChoose a card…Dining Plus (annual…' to contain 'Choose a card and enter your yearly s…'
+
+Expected: "Choose a card and enter your yearly spend"
+Received: "CardChoose a card…Dining Plus (annual fee $95.00)Estimated yearly spend (USD)DiningGroceriesTravelEverything elseBenefits you actually use (USD per year)Only values you enter here count. Leave a field blank if you don't use a benefit.Benefit 1Benefit 2Benefit 3Estimate net valueEstimates only, not financial advice. Rewards use the card's simplified, illustrative catalog rates (no caps, activation or merchant-category nuances). Card names are fictional."
+
+ ❯ src/app/annual-fee/page.test.ts:128:26
+    126|   it("explains what to do before the form is submitted", () => {
+    127|     const tree = AnnualFeeAnalyzer({ cards: CARDS, values: EMPTY_VALUE…
+    128|     expect(textOf(tree)).toContain("Choose a card and enter your yearl…
+       |                          ^
+    129|   });
+    130|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/app/annual-fee/page.test.ts > AnnualFeeAnalyzer states > shows an empty-catalog message instead of the form when there are no cards
+AssertionError: expected 'CardChoose a card…Estimated yearly sp…' to contain 'The card catalog is empty'
+
+Expected: "The card catalog is empty"
+Received: "CardChoose a card…Estimated yearly spend (USD)DiningGroceriesTravelEverything elseBenefits you actually use (USD per year)Only values you enter here count. Leave a field blank if you don't use a benefit.Benefit 1Benefit 2Benefit 3Estimate net valueEstimates only, not financial advice. Rewards use the card's simplified, illustrative catalog rates (no caps, activation or merchant-category nuances). Card names are fictional."
+
+ ❯ src/app/annual-fee/page.test.ts:133:26
+    131|   it("shows an empty-catalog message instead of the form when there ar…
+    132|     const tree = AnnualFeeAnalyzer({ cards: [], values: EMPTY_VALUES, …
+    133|     expect(textOf(tree)).toContain("The card catalog is empty");
+       |                          ^
+    134|     expect(findElement(tree, (e) => e.type === "form")).toBeNull();
+    135|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/app/annual-fee/page.test.ts > AnnualFeeAnalyzer states > lets the server report a missing card instead of the browser's validation bubble
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/app/annual-fee/page.test.ts:139:75
+    137|   it("lets the server report a missing card instead of the browser's v…
+    138|     const tree = AnnualFeeAnalyzer({ cards: CARDS, values: EMPTY_VALUE…
+    139|     expect(findElement(tree, (e) => e.type === "form")?.props.noValida…
+       |                                                                           ^
+    140|   });
+    141| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)
+   Start at  01:56:34
+   Duration  596ms (import 50%, transform 29%, tests 16%, worker 4%)
+

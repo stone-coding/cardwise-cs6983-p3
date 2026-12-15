@@ -45,6 +45,12 @@ _Last updated: 2026-12-15 (final delivery). Engineering baseline: 717 passing te
 | Coverage | `coverage` artifact uploaded by CI ([run](https://github.com/stone-coding/cardwise-cs6983-p3/actions/runs/47681842662)). Unit coverage on `main` is **46.66% lines** (2026-12-06), below the 70% target | _gate pending (#23)_ |
 | Playwright E2E | CI run link | _pending (#24)_ |
 
+## Application Quality
+
+| Artifact | Location | Status |
+|---|---|---|
+| Responsive, accessible UI; loading/error states (#27, Togzhan) | [`evidence/ui-polish.md`](evidence/ui-polish.md): audit and gap table, TDD `0da0a85` → `e1c3584`, `94e4c0c` → `1d1abe0`, `77ec3f2` → `4e52602` ([RED captures](evidence/ui-polish/)); E2E [`e2e/ui-polish.spec.ts`](../../e2e/ui-polish.spec.ts) checks no horizontal scroll at 375px, the nav landmark, titles and 403/404; Lighthouse a11y 100 on `/` and `/cpp` ([screenshots](evidence/ui-polish/)); [security review](evidence/agents-runs/security-review-issue-27.md) (no High/Medium) | Branch `feat/27-ui-polish`, PR pending; follow-ups 6, 7, 12, 15 deferred |
+
 ## CI/CD & Security
 
 | Artifact | Location | Status |
