@@ -182,7 +182,7 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
         )}
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Estimates only. Card names are fictional and rates are simplified and illustrative (no caps,
         activation, or merchant-category nuances). Not financial advice.
       </p>

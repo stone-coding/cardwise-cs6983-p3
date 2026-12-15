@@ -258,7 +258,7 @@ export function AdminCatalog({ cards }: AdminCatalogProps) {
         <CardForm />
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Archived cards cannot be added to wallets, but users who already hold them keep seeing them.
         Catalog data is illustrative product metadata only: never enter card numbers or account
         data.

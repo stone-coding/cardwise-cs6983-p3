@@ -223,7 +223,7 @@ export function TrackerManager({ trackers, cards }: TrackerManagerProps) {
         </div>
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         You enter every amount yourself. CardWise never connects to your bank or reads transactions.
         Bonus terms vary by issuer; check your card&apos;s terms for what counts as eligible spend.
       </p>

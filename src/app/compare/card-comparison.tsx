@@ -156,7 +156,7 @@ export function CardComparison({ options, selectedIds, result }: CardComparisonP
                   {result.cards.map((card) => (
                     <th key={card.id} scope="col" className="p-3 align-bottom">
                       {card.name}
-                      <span className="block text-xs font-normal text-slate-500">
+                      <span className="block text-xs font-normal text-slate-600">
                         Data as of {card.asOfDate}
                       </span>
                     </th>
@@ -190,7 +190,7 @@ export function CardComparison({ options, selectedIds, result }: CardComparisonP
         )}
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Estimates only. Card names are fictional and rates are simplified and illustrative (no caps,
         activation, or merchant-category nuances). &quot;(base)&quot; means the card does not list
         that category and earns its everyday rate. Lowest fee and highest rate are labelled Best;

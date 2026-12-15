@@ -107,7 +107,7 @@ export function CppCalculator({ values, result, baselineCpp }: CppCalculatorProp
               aria-invalid={invalidField === field.name ? true : undefined}
               className={`${inputClass} aria-invalid:border-red-600`}
             />
-            <p id={`${field.name}-hint`} className="mt-1 text-xs text-slate-500">
+            <p id={`${field.name}-hint`} className="mt-1 text-xs text-slate-600">
               {field.hint}
             </p>
           </div>

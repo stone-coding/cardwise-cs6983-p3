@@ -151,7 +151,7 @@ export function AnnualFeeAnalyzer({ cards, values, result }: AnnualFeeAnalyzerPr
         </section>
       )}
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Estimates only, not financial advice. Rewards use the card&apos;s simplified, illustrative
         catalog rates (no caps, activation or merchant-category nuances). Card names are fictional.
       </p>
