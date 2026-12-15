@@ -169,3 +169,50 @@ describe("parseTrackerInput: rejects invalid input (AC3, A03)", () => {
     });
   });
 });
+
+/**
+ * Security-review hardening ported from #70. Invisible characters are written only as \u
+ * escapes, and test titles name them instead of printing them.
+ */
+describe("parseTrackerInput: label hardening (security review, #70)", () => {
+  // A04: a free-text label must not become a place to store a card number.
+  it.each([
+    "Visa 4111111111111111",
+    "4111 1111 1111 1111",
+    "4111-1111-1111-1111",
+    "Amex 378282246310005",
+    "1234567890123",
+  ])("rejects a label containing a 13-19 digit run (%j)", (label) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  it.each(["Spend 4000 by 2027-03-13", "Bonus 2026 #2", "123456789012"])(
+    "still accepts ordinary numbers in a label (%j)",
+    (label) => {
+      expect(parseTrackerInput({ ...VALID, label }).ok).toBe(true);
+    },
+  );
+
+  // Bidi overrides and isolates can make a label render misleadingly.
+  it.each([
+    { name: "U+202E right-to-left override", label: "evil\u202Etxt" },
+    { name: "U+202A left-to-right embedding", label: "a\u202Ab" },
+    { name: "U+2066 and U+2069 isolates", label: "a\u2066b\u2069" },
+  ])("rejects a label with a bidi control ($name)", ({ label }) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  it.each([
+    { name: "U+0000 NUL", label: "a\u0000b" },
+    { name: "U+000A line feed", label: "line\u000Abreak" },
+    { name: "U+0009 tab", label: "tab\u0009here" },
+    { name: "U+007F delete", label: "del\u007Fete" },
+  ])("rejects a label with an interior control character ($name)", ({ label }) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  it("accepts an emoji sequence joined with U+200D zero-width joiners", () => {
+    const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+    expect(parseTrackerInput({ ...VALID, label: `Family ${family}` }).ok).toBe(true);
+  });
+});
