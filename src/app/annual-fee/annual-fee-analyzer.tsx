@@ -42,11 +42,20 @@ const CATEGORY_LABELS: Record<SpendCategory, string> = {
 
 /** Server-rendered GET form: inputs are validated on the server, never in the browser only. */
 export function AnnualFeeAnalyzer({ cards, values, result }: AnnualFeeAnalyzerProps) {
+  if (cards.length === 0) {
+    return (
+      <p className="rounded-lg border border-slate-200 bg-white p-5 text-slate-600">
+        The card catalog is empty, so there is nothing to analyze yet.
+      </p>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <form
         method="get"
         action="/annual-fee"
+        noValidate
         className="space-y-5 rounded-lg border border-slate-200 bg-white p-5"
       >
         <div>
@@ -117,6 +126,12 @@ export function AnnualFeeAnalyzer({ cards, values, result }: AnnualFeeAnalyzerPr
           Estimate net value
         </button>
       </form>
+
+      {result === null && (
+        <p className="text-slate-600">
+          Choose a card and enter your yearly spend, then select Estimate net value.
+        </p>
+      )}
 
       {result && !result.ok && (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-red-800">
