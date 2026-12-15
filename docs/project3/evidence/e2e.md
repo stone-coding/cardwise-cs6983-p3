@@ -39,5 +39,14 @@ This spec found the `/admin` 200-vs-403 status bug, fixed in #62 (`3f6b365`).
 ## Results
 - Local, 2026-12-13: **8 passed** ([output](e2e/01-local-run.txt)). The first local run failed on an ambiguous `role=alert` selector, because Next's route announcer also has that role. I fixed the selector, not the app.
 - Local, 2026-12-13, with the Milestone 2 specs: **16 passed** ([output](e2e/02-local-run-m2-modules.txt)).
-- Local, 2026-12-15, Windows 10 + native PostgreSQL (port 5432), with `compare-cpp.spec.ts` at `caab73f`: **23 passed, 1 skipped** ([output](e2e/03-local-run-compare-cpp.txt)). The skip is expected: the 375px scroll check runs only in the `mobile-375` project, where it passes. Command: `E2E_DATABASE_URL=postgresql://cardwise:cardwise@localhost:5432/cardwise_e2e_test npm run test:e2e`.
+- Local, 2026-12-15, Windows 10 + native PostgreSQL (port 5432), with `compare-cpp.spec.ts` at `caab73f`: **23 passed, 1 skipped** ([output](e2e/03-local-run-compare-cpp.txt)). The skip is expected: the 375px scroll check runs only in the `mobile-375` project, where it passes. Command: `E2E_DATABASE_URL=<local *_test URL, port 5432> npm run test:e2e`.
 - CI: _record the `e2e` job URL from the PR._
+
+## Security review (compare-cpp)
+The `security-reviewer` sub-agent reviewed `main...e87c798` on 2026-12-15 and found **no High or Medium findings** (verdict: approve). [Full report](e2e/security-review-compare-cpp.md).
+
+| # | Severity | Finding | Triage |
+|---|---|---|---|
+| 1 | Low (A05) | The evidence showed the full local connection string, including the throwaway test password, where DoD asks for env vars by name only. | **Fixed.** This doc and the header line of `03-local-run-compare-cpp.txt` now name `E2E_DATABASE_URL` only. The Playwright output itself is unchanged. The local `cardwise` role is used only for local dev and test databases (the developer confirms this; it was not checked by the agent). |
+| 2 | Info (A03) | `shell: true` on win32 for `execFileSync("npx", …)` in both global setups. | **Justified.** All arguments are fixed literals, and the database URL is passed through `env`, not the command line, so no external input reaches `cmd.exe`. The project runs Node 22, so the Node 24 deprecation (DEP0190) doesn't apply yet. |
+| 3 | Info (A05) | The `db` fixture doesn't call `assertSafeTestDatabaseUrl` itself. | **Justified / follow-up.** This predates the branch. Playwright's global setup always runs first and refuses any non-local or non-`_test` database. I left it for Haomiao to decide, rather than change their fixture further in this PR. |

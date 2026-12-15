@@ -1,5 +1,5 @@
 # npm run test:e2e at caab73f, 2026-12-15T08:41Z, Windows 10, native PostgreSQL 5432 (TimeZone America/Los_Angeles), local Chrome
-# E2E_DATABASE_URL=postgresql://cardwise:cardwise@localhost:5432/cardwise_e2e_test npm run test:e2e
+# E2E_DATABASE_URL=<local *_test URL, port 5432> npm run test:e2e   (connection string redacted per security review #1)
 
 > cardwise@0.1.0 test:e2e
 > playwright test
