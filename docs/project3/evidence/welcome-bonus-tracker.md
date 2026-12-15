@@ -1,6 +1,6 @@
 # Welcome Bonus Tracker: Module 4 (#20)
 
-Status: **implemented on `feat/20-welcome-bonus-tracker`; not pushed.** Manual UI check, partner review and CI are still pending.
+Status: **implemented on `feat/20-welcome-bonus-tracker`; draft PR #70.** The manual UI check passed on 2026-12-14 (see [Manual UI check](#manual-ui-check-2026-12-14)). Partner review, CI on the latest push and the Vercel preview are still pending.
 
 ## Decisions (owner, 2026-12-13)
 1. The "due soon" window is **14 days**. A deadline of today is `due_soon`, not overdue.
@@ -173,6 +173,24 @@ The `security-reviewer` agent ran on the branch at `02ad80e`. Report: [`agents-r
 - RED: `236060c` ([20](welcome-bonus-tracker/20-red-security.txt)). 13 parser cases failed. The ADMIN test passed, as noted above.
 - Test-encoding fix: `61ca448`. The RED test strings had been written with literal invisible characters (U+202E, U+2066, U+2069, U+200D), because Claude's tool input turns `\u` escapes into characters. They are now written as escapes, with the same runtime values. No literal bidi or ZWJ bytes remain in `src/lib/bonus` or `src/app/bonus` (checked with a byte-level grep).
 - GREEN: `75da105` ([21](welcome-bonus-tracker/21-green-security.txt)). Unit 415/415, integration 96/96.
+
+## Manual UI check (2026-12-14)
+Togzhan ran this on the local dev server (`npm run dev`, `http://localhost:3000/bonus`) with a real sign-in, and reports that **every check passed**. The checklist is the one planned in PR #70.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Create trackers | Pass | Screenshot 1: three trackers, Test A, B and C |
+| Status badges at about +30 days, +10 days and today | Pass | Screenshot 1: Test A `On track` (2027-01-15, 31 days left), Test B `Due soon` (2026-12-25, 10 days left), Test C due 2026-12-15, "due today" |
+| Update spent above the target | Pass | Screenshot 1: Test C "$5,000.00 of $3,000.00 (100%) · $0.00 to go", badge `Complete`, full bar |
+| Delete a tracker | Pass | Owner-reported (not in a screenshot) |
+| `/bonus` signed out redirects to `/signin?callbackUrl=%2Fbonus` | Pass | Owner-reported (not in a screenshot) |
+| 375px width | Pass | Screenshot 2: Chrome DevTools device mode at 375 × 667. Single column, no horizontal scroll, labelled "New total spent (USD)" input |
+
+Screenshots:
+- [`welcome-bonus-tracker-1.PNG`](welcome-bonus-tracker/welcome-bonus-tracker-1.PNG): desktop width, three trackers with the Complete, Due soon and On track badges.
+- [`welcome-bonus-tracker-2.PNG`](welcome-bonus-tracker/welcome-bonus-tracker-2.PNG): the same page at 375px in DevTools device mode.
+
+**UTC "today" seen in practice.** The check ran on the evening of 2026-12-14 (local time), when the server's UTC date was already 2026-12-15. So Test C's 2026-12-15 deadline shows "due today", and the other day counts are counted from 12-15. This is decision 3 and the "Today is the UTC date" limitation below, not a bug.
 
 ## Known limitations
 - `/bonus` is not in the proxy's optimistic cookie redirect (`PROTECTED_PREFIXES`), because auth is frozen (#47). `requireUser` is the real gate. This should be picked up if a new auth issue is approved.
