@@ -116,6 +116,28 @@ Decoded from each Slack permalink's message timestamp (`p…` = Unix time), show
 | Togzhan 2 | 2026-12-06 | 2026-12-06 23:11:58 | `p1796627518613039` |
 | Togzhan 3 | 2026-12-12 | 2026-12-14 23:02:20 | `p1797318140977189` |
 
-**Haomiao:** posted no Sprint 1 standups. The template entries above stay blank and have not been backfilled.
+**Haomiao:** posted no Sprint 1 standups. The template entries above stay blank and have not been backfilled. A reconstructed activity summary, clearly labelled and **not** a standup, is at the end of this file.
 
 **Requirement status:** at least 3 standups per partner. Togzhan: 3 recorded. Haomiao: 0. Not met at the team level.
+
+## Haomiao: reconstructed activity summaries (compiled 2026-12-15; NOT standups)
+
+> These are **retrospective summaries compiled on 2026-12-15**, not standups posted at the time. Each one summarises a day on which Haomiao's work is recorded in timestamped GitHub evidence (commits, PRs and his own comments). "Next" and "Blockers" are filled in only where a record from that day states them; otherwise they say "not recorded at the time". They do not satisfy the "standup posted on or near the date" requirement.
+
+### 2026-11-25 (reconstructed)
+- **Contemporaneous evidence:** commit `7d763d6` (18:57 PST)
+- **Done:** added the Project 3 master plan, rubric tracker, Definition of Done, evidence index, sprint templates and PR template; proposed ownership in `TEAM_RESPONSIBILITIES.md`
+- **Next:** not recorded at the time (the plan proposed a planning meeting for 2026-11-25; none took place)
+- **Blockers:** not recorded at the time
+
+### 2026-12-02 (reconstructed)
+- **Contemporaneous evidence:** commits `1e7aebb`–`b44c2a4` (09:20–09:53 PST); [#21 implementation update](https://github.com/stone-coding/cardwise-cs6983-p3/issues/21#issuecomment-7353838550) (09:59 PST)
+- **Done:** wallet service with TDD (`8761956` RED → `637bbf8` GREEN → `661226c` REFACTOR, #4); `/add-feature` skill v1 → v2 (#8); GitHub MCP (#10); Annual Fee Analyzer pure logic (`6c881ed` → `85b1905` → `9b86e2f`, #21)
+- **Next (stated in the #21 update):** card annual fees from the catalog (#2) and the UI
+- **Blockers:** none recorded; the #21 UI depended on #2
+
+### 2026-12-06 (reconstructed)
+- **Contemporaneous evidence:** PRs #34–#51 opened and merged (09:03–12:30 PST); [#17 closure](https://github.com/stone-coding/cardwise-cs6983-p3/issues/17#issuecomment-7463635348) (11:42 PST); [#47 closure](https://github.com/stone-coding/cardwise-cs6983-p3/issues/47#issuecomment-7464414976) (12:31 PST)
+- **Done:** CI (#35), Gitleaks (#39), `security-reviewer` agent (#37), hooks (#38), database (#41), auth (#42), wallet (#43), Vercel deploy (#44), CLAUDE.md docs (#45, #46), Privacy/Terms (#49), Google OAuth (#50, #51)
+- **Next:** not recorded at the time
+- **Blockers (stated in the #47 closure):** intermittent post-redeploy `OAuthAccountNotLinked`, documented and not claimed fixed
