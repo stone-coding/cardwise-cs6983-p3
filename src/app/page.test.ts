@@ -28,6 +28,23 @@ describe("dashboard", () => {
     expect(textOf(tree)).toContain("estimates");
   });
 
+  it("lists the five modules in scope order, then the wallet", async () => {
+    mocks.getOptionalUser.mockResolvedValue({ id: "u1", role: "USER" });
+    expect(hrefs(await Home())).toEqual([
+      "/optimizer",
+      "/compare",
+      "/cpp",
+      "/tracker",
+      "/annual-fee",
+      "/wallet",
+    ]);
+  });
+
+  it("tells anonymous users that the tools need sign-in", async () => {
+    mocks.getOptionalUser.mockResolvedValue(null);
+    expect(textOf(await Home())).toContain("to use the tools");
+  });
+
   it("hides the sign-in prompt for a signed-in user", async () => {
     mocks.getOptionalUser.mockResolvedValue({ id: "u1", role: "USER" });
     expect(hrefs(await Home())).not.toContain("/signin");
