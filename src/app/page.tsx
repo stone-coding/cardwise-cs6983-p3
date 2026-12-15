@@ -22,6 +22,15 @@ export default async function Home() {
         </Link>
         <Link
           className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
+          href="/cpp"
+        >
+          <span className="font-medium">Travel Points Calculator</span>
+          <span className="block text-sm text-slate-600">
+            Cents per point on a redemption, compared with paying cash
+          </span>
+        </Link>
+        <Link
+          className="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400"
           href="/wallet"
         >
           <span className="font-medium">Your wallet</span>

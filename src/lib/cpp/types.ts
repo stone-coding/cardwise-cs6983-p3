@@ -19,6 +19,16 @@ export type CppError =
 /** How the redemption compares to the baseline, at 2-decimal precision. */
 export type CppVerdict = "POINTS_BETTER" | "CASH_BETTER" | "EQUAL";
 
+/** Raw `/cpp` query values, shaped like Next's `searchParams` (a repeated key arrives as an array). */
+export type CppQuery = {
+  cashPrice?: string | string[];
+  taxesFees?: string | string[];
+  pointsRequired?: string | string[];
+  baselineCpp?: string | string[];
+};
+
+export type ParsedCppInput = { ok: true; input: CppInput } | { ok: false; error: CppError };
+
 export type CppResult =
   | {
       ok: true;

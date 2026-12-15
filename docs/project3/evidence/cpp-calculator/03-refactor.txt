@@ -1,0 +1,12 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.1 C:/dev/cardwise-6ui
+
+
+ Test Files  3 passed (3)
+      Tests  141 passed (141)
+   Start at  06:54:22
+   Duration  588ms (transform 45%, import 25%, tests 19%, worker 10%)
+
