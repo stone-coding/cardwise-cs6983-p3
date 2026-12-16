@@ -107,11 +107,12 @@ Copied verbatim from Togzhan's messages. Only the bullet characters were changed
 - Links: https://aicodingneusj.slack.com/archives/D0C5PKXH269/p1797325875321209
 
 ### Standup — 2026-12-15, evening (Togzhan)
-- Posted (actual date/time): recorded directly in this file on 2026-12-15 (evening); no Slack link
+- Posted (actual date/time): 2026-12-15 19:32:17 PST (Slack)
 - Standup 12/15 (evening)
 - Done: merged my PRs #69, #73, #75, #78, #79 (agent /review-pr review on each since partner review wasn't available); closed #7, #9, #14 with evidence comments.
 - Next: Sprint 2 standups + evidence docs PR, reflection, my video segment.
 - Blockers: Vercel preview fails on every PR (deployment, not code), needs a look from whoever has Vercel access.
+- Links: https://aicodingneusj.slack.com/archives/D0C5PKXH269/p1797391937592659
 
 ## Haomiao: reconstructed activity summaries (compiled 2026-12-15; NOT standups)
 
