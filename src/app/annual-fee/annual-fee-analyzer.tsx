@@ -1,4 +1,5 @@
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import type { AnalyzeCatalogCardResult } from "@/lib/annual-fee/analyze-catalog-card";
 import {
   BENEFIT_FIELDS,
@@ -39,15 +40,22 @@ const CATEGORY_LABELS: Record<SpendCategory, string> = {
   other: "Everything else",
 };
 
-const inputClass = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2";
-
 /** Server-rendered GET form: inputs are validated on the server, never in the browser only. */
 export function AnnualFeeAnalyzer({ cards, values, result }: AnnualFeeAnalyzerProps) {
+  if (cards.length === 0) {
+    return (
+      <p className="rounded-lg border border-slate-200 bg-white p-5 text-slate-600">
+        The card catalog is empty, so there is nothing to analyze yet.
+      </p>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <form
         method="get"
         action="/annual-fee"
+        noValidate
         className="space-y-5 rounded-lg border border-slate-200 bg-white p-5"
       >
         <div>
@@ -119,6 +127,12 @@ export function AnnualFeeAnalyzer({ cards, values, result }: AnnualFeeAnalyzerPr
         </button>
       </form>
 
+      {result === null && (
+        <p className="text-slate-600">
+          Choose a card and enter your yearly spend, then select Estimate net value.
+        </p>
+      )}
+
       {result && !result.ok && (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-red-800">
           {ERROR_MESSAGES[result.error]}
@@ -152,7 +166,7 @@ export function AnnualFeeAnalyzer({ cards, values, result }: AnnualFeeAnalyzerPr
         </section>
       )}
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Estimates only, not financial advice. Rewards use the card&apos;s simplified, illustrative
         catalog rates (no caps, activation or merchant-category nuances). Card names are fictional.
       </p>

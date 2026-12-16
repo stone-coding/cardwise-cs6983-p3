@@ -1,0 +1,61 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 C:/dev/cardwise-27
+
+ ❯ src/app/page.test.ts (4 tests | 2 failed) 22ms
+   ❯ dashboard (4)
+     × lists the five modules in scope order, then the wallet 8ms
+     × tells anonymous users that the tools need sign-in 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/page.test.ts > dashboard > lists the five modules in scope order, then the wallet
+AssertionError: expected [ '/optimizer', '/compare', …(4) ] to deeply equal [ '/optimizer', '/compare', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "/optimizer",
+    "/compare",
+    "/cpp",
++   "/wallet",
+    "/tracker",
+    "/annual-fee",
+-   "/wallet",
+  ]
+
+ ❯ src/app/page.test.ts:33:33
+     31|   it("lists the five modules in scope order, then the wallet", async (…
+     32|     mocks.getOptionalUser.mockResolvedValue({ id: "u1", role: "USER" }…
+     33|     expect(hrefs(await Home())).toEqual([
+       |                                 ^
+     34|       "/optimizer",
+     35|       "/compare",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/page.test.ts > dashboard > tells anonymous users that the tools need sign-in
+AssertionError: expected 'CardWiseEstimate which credit card in…' to contain 'to use the tools'
+
+Expected: "to use the tools"
+Received: "CardWiseEstimate which credit card in your wallet earns the most. Rates are illustrative estimates, not guaranteed rewards.Rewards OptimizerBest card in your wallet for a purchaseCard ComparisonCompare two or three cards side by sideTravel Points CalculatorCents per point on a redemption, compared with paying cashYour walletAdd or remove the card products you ownWelcome Bonus TrackerProgress toward each bonus spending target and deadlineAnnual Fee AnalyzerDo a card's rewards and benefits cover its fee?Sign in to save your wallet."
+
+ ❯ src/app/page.test.ts:45:34
+     43|   it("tells anonymous users that the tools need sign-in", async () => {
+     44|     mocks.getOptionalUser.mockResolvedValue(null);
+     45|     expect(textOf(await Home())).toContain("to use the tools");
+       |                                  ^
+     46|   });
+     47|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  01:54:21
+   Duration  392ms (import 70%, transform 13%, tests 13%, worker 5%)
+

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCatalogCards } from "@/lib/catalog/repository";
 import { requireUser } from "@/lib/auth/guards";
@@ -6,6 +7,8 @@ import { getDb } from "@/lib/db";
 import { listWalletCards } from "@/lib/wallet/repository";
 import { addCardAction, removeCardAction } from "./actions";
 import { WalletManager } from "./wallet-manager";
+
+export const metadata: Metadata = { title: "Your wallet" };
 
 export default async function WalletPage() {
   const user = await requireUser("/wallet");

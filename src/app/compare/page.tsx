@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { CardComparison } from "@/app/compare/card-comparison";
 import { requireUser } from "@/lib/auth/guards";
 import { getCatalogCards } from "@/lib/catalog/repository";
 import { compareCards } from "@/lib/comparison/compare";
 import { parseCardIds } from "@/lib/comparison/parse-card-ids";
+
+export const metadata: Metadata = { title: "Card Comparison" };
 
 export default async function ComparePage({
   searchParams,

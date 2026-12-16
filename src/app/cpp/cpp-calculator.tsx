@@ -1,4 +1,5 @@
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import type { CppError, CppResult, CppVerdict } from "@/lib/cpp/types";
 
 export const CPP_FIELDS = ["cashPrice", "taxesFees", "pointsRequired", "baselineCpp"] as const;
@@ -104,9 +105,9 @@ export function CppCalculator({ values, result, baselineCpp }: CppCalculatorProp
               defaultValue={values[field.name]}
               aria-describedby={`${field.name}-hint`}
               aria-invalid={invalidField === field.name ? true : undefined}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-600"
+              className={`${inputClass} aria-invalid:border-red-600`}
             />
-            <p id={`${field.name}-hint`} className="mt-1 text-xs text-slate-500">
+            <p id={`${field.name}-hint`} className="mt-1 text-xs text-slate-600">
               {field.hint}
             </p>
           </div>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   AnnualFeeAnalyzer,
   FORM_FIELDS,
@@ -10,6 +11,8 @@ import { requireUser } from "@/lib/auth/guards";
 import { getCatalogCards } from "@/lib/catalog/repository";
 
 type SearchParams = Record<string, string | string[] | undefined>;
+
+export const metadata: Metadata = { title: "Annual Fee Analyzer" };
 
 export default async function AnnualFeePage({
   searchParams,

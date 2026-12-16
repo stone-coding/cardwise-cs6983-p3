@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import { optimizeRewards } from "@/lib/rewards/optimizer";
 import { parseAmount } from "@/lib/rewards/parse-amount";
 import {
@@ -90,7 +91,7 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
             placeholder="e.g. 85.50"
             value={amountText}
             onChange={(e) => setAmountText(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className={inputClass}
           />
         </div>
 
@@ -103,7 +104,7 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
             name="category"
             value={category}
             onChange={(e) => setCategory(e.target.value as SpendCategory)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+            className={inputClass}
           >
             {SPEND_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -181,7 +182,7 @@ export function RewardsOptimizer({ walletCards, walletHref = "/wallet" }: Reward
         )}
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Estimates only. Card names are fictional and rates are simplified and illustrative (no caps,
         activation, or merchant-category nuances). Not financial advice.
       </p>

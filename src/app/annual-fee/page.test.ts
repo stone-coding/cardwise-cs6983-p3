@@ -1,7 +1,9 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { findElement, textOf } from "@/test/find-element";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AnnualFeeAnalyzer,
+  FORM_FIELDS,
   type AnnualFeeAnalyzerProps,
 } from "@/app/annual-fee/annual-fee-analyzer";
 import type { CatalogCard } from "@/lib/catalog/types";
@@ -112,5 +114,28 @@ describe("/annual-fee results", () => {
     );
     expect(props.values.spendOther).toBe("");
     expect(props.result).toEqual({ ok: false, error: "INVALID_SPEND" });
+  });
+});
+
+describe("AnnualFeeAnalyzer states", () => {
+  const EMPTY_VALUES = Object.fromEntries(
+    FORM_FIELDS.map((field) => [field, ""]),
+  ) as AnnualFeeAnalyzerProps["values"];
+  const CARDS = [{ id: DINING_PLUS.id, name: DINING_PLUS.name, annualFeeCents: 9500 }];
+
+  it("explains what to do before the form is submitted", () => {
+    const tree = AnnualFeeAnalyzer({ cards: CARDS, values: EMPTY_VALUES, result: null });
+    expect(textOf(tree)).toContain("Choose a card and enter your yearly spend");
+  });
+
+  it("shows an empty-catalog message instead of the form when there are no cards", () => {
+    const tree = AnnualFeeAnalyzer({ cards: [], values: EMPTY_VALUES, result: null });
+    expect(textOf(tree)).toContain("The card catalog is empty");
+    expect(findElement(tree, (e) => e.type === "form")).toBeNull();
+  });
+
+  it("lets the server report a missing card instead of the browser's validation bubble", () => {
+    const tree = AnnualFeeAnalyzer({ cards: CARDS, values: EMPTY_VALUES, result: null });
+    expect(findElement(tree, (e) => e.type === "form")?.props.noValidate).toBe(true);
   });
 });

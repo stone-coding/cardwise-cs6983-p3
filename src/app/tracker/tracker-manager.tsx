@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { formatCents } from "@/app/format";
+import { inputClass } from "@/app/ui";
 import type { TrackerRecord } from "@/lib/tracker/repository";
 import type { TrackerProgress, TrackerStatus } from "@/lib/tracker/tracker";
 import {
@@ -37,8 +38,6 @@ const STATUS: Record<TrackerStatus, { label: string; className: string }> = {
   OVERDUE: { label: "Overdue", className: "bg-red-50 text-red-800" },
   COMPLETE: { label: "Complete", className: "bg-sky-50 text-sky-800" },
 };
-
-const inputClass = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2";
 
 function ActionError({ state }: { state: TrackerActionState }) {
   if (!state || state.ok) return null;
@@ -95,9 +94,9 @@ function TrackerItem({ tracker }: { tracker: TrackerView }) {
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
-        <form action={updateAction} className="flex items-end gap-2">
+        <form action={updateAction} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="trackerId" value={tracker.id} />
-          <div>
+          <div className="min-w-0 flex-1">
             <label htmlFor={`spent-${tracker.id}`} className="text-sm text-slate-700">
               Amount spent so far (USD)
             </label>
@@ -224,7 +223,7 @@ export function TrackerManager({ trackers, cards }: TrackerManagerProps) {
         </div>
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         You enter every amount yourself. CardWise never connects to your bank or reads transactions.
         Bonus terms vary by issuer; check your card&apos;s terms for what counts as eligible spend.
       </p>

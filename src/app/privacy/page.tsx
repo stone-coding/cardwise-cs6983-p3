@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy Policy · CardWise" };
+export const metadata: Metadata = { title: "Privacy Policy" };
 
 const REPO_URL = "https://github.com/stone-coding/cardwise-cs6983-p3";
 
