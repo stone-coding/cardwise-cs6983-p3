@@ -56,9 +56,62 @@
 - Blockers:
 - Links:
 
-## Status (added 2026-12-15)
+## Status (updated 2026-12-15)
 
-No Sprint 2 standups were posted by either partner on the proposed dates above. Togzhan's standup for 2026-12-12 (posted 2026-12-14 23:02 PST) falls in this sprint's period; it is recorded in [`sprint-1/STANDUPS.md`](../sprint-1/STANDUPS.md), where she filed it. **Requirement (≥3 per partner): not met.**
+Neither partner posted a standup on the proposed dates above.
+
+- **Togzhan:** posted 3 Sprint 2 standups, listed below (2026-12-14, 2026-12-15 morning, 2026-12-15 evening). Her standup for 2026-12-12 also falls in this sprint's period. It was posted 2026-12-13 08:03 PST (an earlier version of this note said 2026-12-14 23:02, which was the wrong permalink; see the correction note in sprint-1) and is recorded in [`sprint-1/STANDUPS.md`](../sprint-1/STANDUPS.md), where she filed it.
+- **Haomiao:** posted no Sprint 2 standups.
+
+**Requirement (≥3 per partner):** met for Togzhan; not met for Haomiao, so not met at the team level.
+
+## Togzhan's standups (as posted)
+
+Copied verbatim from Togzhan's messages. Only the bullet characters were changed to Markdown list items.
+
+### Standup — 2026-12-14 (Togzhan)
+- Posted (actual date/time): 2026-12-14 23:02:20 PST (Slack)
+- Done (since 12-06)
+  - #9 /review-pr: fixed both blocking findings on PR #33 (v2.1). Testing showed settings.json still allowed git show --output, so I added a PreToolUse hook protect-git-options.mjs with TDD (2 RED rounds -> GREEN), re-ran security-reviewer and fixed the High bypasses.
+  - #10: fixed the doc findings on PR #52 and added --isolated (merged).
+  - #6 /cpp page: parseCppInput with RED -> GREEN -> REFACTOR, server-side GET form, manual check with screenshots. PR #54, ready for review.
+  - #5 Card Comparison: 4 TDD cycles + REFACTOR, /compare page, security-reviewer Medium fixed with access tests, manual check. PR #55, ready for review.
+  - #7: #5 and #6 built in parallel worktrees, evidence in worktrees.md.
+  - #20: built the tracker in parallel in PR #70 (6 TDD cycles, 96 integration tests) before I saw it was reassigned and merged as #60.
+  - Ported #70's security hardening into /tracker: card numbers with any separators (Luhn), invisible characters, card id format. 2 TDD cycles + 2 security reviews. PR #73, ready for review.
+  - Fixed integration test setup on Windows (npx): PR #69.
+  - Set up local Postgres + my own GitHub OAuth app, so I can run the app and integration tests locally.
+  - #14: reviewed #57, #58, #59 with /review-pr + my own C.L.E.A.R. review (approved #58, requested changes on #57 and #59).
+- Next
+  - Merge #33, #54, #55, #73 after review (merge commit, no squash); close #70
+  - E2E tests for /compare and /cpp; Windows setup section for the README
+  - Sprint 1 retro, my reflection, blog post (#29)
+- Blockers
+  - Waiting for review of #33, #54, #55, #69, #73
+  - Vercel previews fail on new PRs (likely the Neon branch limit)
+- Links: https://aicodingneusj.slack.com/archives/D0C5PKXH269/p1797318140977189
+
+### Standup — 2026-12-15, morning (Togzhan)
+- Posted (actual date/time): 2026-12-15 01:11:15 PST (Slack)
+- Done
+  - #33, #54 and #55 merged (thanks for the reviews!): /review-pr skill + git-options hook, /cpp page, /compare page
+  - #24: E2E tests for /compare and /cpp (7 new tests, 23 passed locally), PR opened. Also fixed two things needed to run E2E on Windows: npx in the E2E global setup, and the sign-in fixture writing local time instead of UTC (every fixture session looked expired on a non-UTC Postgres). CI unchanged
+  - #1: my Sprint 1 standups and retro draft in PR #74
+  - #29: first draft of the blog post (your section on platform/CI/deploy is left for you)
+- Next
+  - Close #70 as a duplicate of #60
+  - README: “Local setup on Windows” section
+  - My reflection, video segment, Sprint 2 standups in the repo
+- Blockers
+  - Waiting for review: #69, #73, #74, and the E2E PR
+- Links: https://aicodingneusj.slack.com/archives/D0C5PKXH269/p1797325875321209
+
+### Standup — 2026-12-15, evening (Togzhan)
+- Posted (actual date/time): recorded directly in this file on 2026-12-15 (evening); no Slack link
+- Standup 12/15 (evening)
+- Done: merged my PRs #69, #73, #75, #78, #79 (agent /review-pr review on each since partner review wasn't available); closed #7, #9, #14 with evidence comments.
+- Next: Sprint 2 standups + evidence docs PR, reflection, my video segment.
+- Blockers: Vercel preview fails on every PR (deployment, not code), needs a look from whoever has Vercel access.
 
 ## Haomiao: reconstructed activity summaries (compiled 2026-12-15; NOT standups)
 
