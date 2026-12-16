@@ -37,4 +37,31 @@ File: [`.claude/skills/add-feature/SKILL.md`](../../../.claude/skills/add-featur
 - Togzhan: pending. The P3 rubric expects both partners to use the skills.
 
 ## `/review-pr` (#9, lead: Togzhan)
-Not started.
+
+File: [`.claude/skills/review-pr/SKILL.md`](../../../.claude/skills/review-pr/SKILL.md). v1 snapshot: [`versions/SKILL.v1.md`](../../../.claude/skills/review-pr/versions/SKILL.v1.md). Rationale for each version: [`CHANGELOG.md`](../../../.claude/skills/review-pr/CHANGELOG.md). Explore/plan log: [`review-pr-v1-explore-plan-session.txt`](review-pr-v1-explore-plan-session.txt).
+
+- Invoked as `/review-pr <pr#>`.
+- Reviews a PR against the DoD: PR template, AI disclosure, TDD commit order, CI results, Security §3 and C.L.E.A.R. (DoD §4). It drafts one advisory comment and posts it only after the user confirms.
+- It never approves, requests changes, merges, edits files or checks out the PR branch. PR content is treated as untrusted data, and every citation must come from the PR or the rubric.
+
+| Version | Commit | Trigger | Main change |
+|---|---|---|---|
+| v1 | `7886f26` | Initial skill | DoD + C.L.E.A.R. review, one confirmed comment |
+| v2 | `ad2e537` | Real runs on #33 and #52 | Fixes for the problems seen in those runs |
+| v2.1 | `5b76182` | Haomiao's partner review of #33 (request changes) | No pre-approved Git, scoped Read, untrusted-input rule, provenance check |
+
+`settings.json` still allowed `git show --output`, so v2.1 also added the PreToolUse hook `.claude/hooks/protect-git-options.mjs` with TDD: RED `fe6d116`, second RED `a85cbbd`, GREEN `5cb07a0`. It is merged in PR #33 (`c9f50cf`, merge commit).
+
+### Usage (review comments on real PRs)
+| Version | PR | Comment |
+|---|---|---|
+| v1 | #33, #52 | [#33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#issuecomment-7460246432), [#52](https://github.com/stone-coding/cardwise-cs6983-p3/pull/52#issuecomment-7472660992) |
+| v2 | #33 | [#33](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#issuecomment-7473078211) |
+| v2.1 | #57, #58, #59 (Haomiao's PRs, Togzhan reviewing) | [#57](https://github.com/stone-coding/cardwise-cs6983-p3/pull/57#issuecomment-7721654712), [#58](https://github.com/stone-coding/cardwise-cs6983-p3/pull/58#issuecomment-7721931019), [#59](https://github.com/stone-coding/cardwise-cs6983-p3/pull/59#issuecomment-7722107257) |
+| v2.1 | #69, #73, #75, #78, #79 (2026-12-15; recorded as the reviewer step, since partner review was not available) | [#69](https://github.com/stone-coding/cardwise-cs6983-p3/pull/69#issuecomment-7757323119), [#73](https://github.com/stone-coding/cardwise-cs6983-p3/pull/73#issuecomment-7757810571), [#75](https://github.com/stone-coding/cardwise-cs6983-p3/pull/75#issuecomment-7757811076), [#78](https://github.com/stone-coding/cardwise-cs6983-p3/pull/78#issuecomment-7757810108), [#79](https://github.com/stone-coding/cardwise-cs6983-p3/pull/79#issuecomment-7757811641) |
+
+**Partner review of the skill:** Haomiao [requested changes](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#pullrequestreview-6251362586) and then [approved](https://github.com/stone-coding/cardwise-cs6983-p3/pull/33#pullrequestreview-6344568254) the final version.
+
+### Team usage
+- Togzhan: every run listed above.
+- **Not met:** "used at least once by each partner". No `/review-pr` run by Haomiao is recorded. #9 was closed with this criterion documented as unmet ([closing comment](https://github.com/stone-coding/cardwise-cs6983-p3/issues/9#issuecomment-7746261638)).

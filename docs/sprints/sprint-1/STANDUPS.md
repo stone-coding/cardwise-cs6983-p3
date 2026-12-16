@@ -104,7 +104,7 @@ These were not posted on the proposed dates above, so they are listed separately
 - Blockers:
   - No access to Vercel preview deployments (access request sent)
   - No local database/.env, so I can’t run the app locally (resolved 2026-12-13: local Postgres set up and app run locally)
-- Links: https://aicodingneusj.slack.com/archives/D0C5PKXH269/p1797318140977189
+- Links: https://aicodingneusj.slack.com/archives/D0C5PKXH269/p1797177793508449
 
 ## Posting times (added at consolidation, 2026-12-15)
 
@@ -114,7 +114,9 @@ Decoded from each Slack permalink's message timestamp (`p…` = Unix time), show
 |---|---|---|---|
 | Togzhan 1 | 2026-11-25 | 2026-12-06 23:11:38 | `p1796627498452099` |
 | Togzhan 2 | 2026-12-06 | 2026-12-06 23:11:58 | `p1796627518613039` |
-| Togzhan 3 | 2026-12-12 | 2026-12-14 23:02:20 | `p1797318140977189` |
+| Togzhan 3 | 2026-12-12 | 2026-12-13 08:03:13 | `p1797177793508449` |
+
+**Correction (2026-12-15):** the 2026-12-12 standup was first recorded with the permalink `p1797318140977189` (posted 2026-12-14 23:02:20 PST). That message is Togzhan's 2026-12-14 standup, which is now in [`sprint-2/STANDUPS.md`](../sprint-2/STANDUPS.md). Togzhan confirmed that `p1797177793508449` is the 12-12 standup, so the link and the posting time above were corrected. The standup text is unchanged.
 
 **Haomiao:** posted no Sprint 1 standups. The template entries above stay blank and have not been backfilled. A reconstructed activity summary, clearly labelled and **not** a standup, is at the end of this file.
 
