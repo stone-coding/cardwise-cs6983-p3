@@ -114,6 +114,48 @@ New accounts are `USER`s. To try the admin pages locally, promote your own accou
 docker exec cardwise-pg psql -U cardwise -d cardwise_dev -c "UPDATE \"User\" SET role='ADMIN' WHERE email='<your-email>';"
 ```
 
+### Local setup on Windows (without Docker)
+
+Uses native [PostgreSQL for Windows](https://www.postgresql.org/download/windows/) on its default port **5432**, not Docker on 5433.
+
+1. **Databases.** Open *SQL Shell (psql)* as the `postgres` superuser and run:
+
+   ```sql
+   CREATE USER cardwise WITH PASSWORD 'cardwise';
+   CREATE DATABASE cardwise_dev OWNER cardwise;
+   CREATE DATABASE cardwise_test OWNER cardwise;
+   CREATE DATABASE cardwise_e2e_test OWNER cardwise;
+   ```
+
+2. **GitHub OAuth app.** Create your own app for localhost: Homepage URL `http://localhost:3000`, callback URL `http://localhost:3000/api/auth/callback/github`. Google sign-in is optional.
+3. **`.env`** (gitignored, never commit it): set `DATABASE_URL` to `postgresql://cardwise:cardwise@localhost:5432/cardwise_dev`, plus `AUTH_SECRET`, `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`. Generate `AUTH_SECRET` with:
+
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+   ```
+
+4. **Install, migrate, seed, run:**
+
+   ```powershell
+   npm install
+   npx prisma migrate deploy
+   npm run db:seed
+   npm run dev        # http://localhost:3000
+   ```
+
+5. **Tests.** The integration and E2E configs fall back to port 5433 and do not read `.env`, so set the URLs in the shell first:
+
+   ```powershell
+   $env:TEST_DATABASE_URL = "postgresql://cardwise:cardwise@localhost:5432/cardwise_test"
+   npm run test:integration
+   $env:E2E_DATABASE_URL = "postgresql://cardwise:cardwise@localhost:5432/cardwise_e2e_test"
+   npm run test:e2e
+   ```
+
+- **Worktrees.** Each new git worktree needs its own `npm install` and its own copy of `.env`.
+- **Line endings.** With `core.autocrlf=true`, local `npm run lint` can report Prettier errors on files you did not change (Prettier expects LF). CI is the source of truth.
+- **`npx`/`npm` spawn errors.** On Windows these need a shell. The fixes are in #53 (Stop hook), #69 (integration global setup) and #75 (E2E global setup).
+
 ## Environment variables
 
 Names only. Values live in `.env` (gitignored) locally, and in Vercel → Settings → Environment Variables for Preview and Production. Never commit values. `.env.example` holds placeholders only.
