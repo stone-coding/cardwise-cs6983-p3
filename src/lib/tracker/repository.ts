@@ -12,6 +12,9 @@ import type { TrackerInput } from "./tracker";
 
 export const MAX_TRACKERS_PER_USER = 20;
 
+/** Catalog ids are short kebab-case strings (`cw-dining-plus`); anything else is never looked up. */
+const CARD_ID = /^[a-z0-9-]{1,64}$/;
+
 export type TrackerRecord = TrackerInput & { id: string; cardProductId: string | null };
 
 export type CreateTrackerResult =
@@ -72,6 +75,7 @@ export async function createTracker(
 
   const cardProductId = input.cardProductId ?? null;
   if (cardProductId !== null) {
+    if (!CARD_ID.test(cardProductId)) return { ok: false, error: "UNKNOWN_CARD" };
     const card = await db.cardProduct.findUnique({
       where: { id: cardProductId },
       select: { id: true },

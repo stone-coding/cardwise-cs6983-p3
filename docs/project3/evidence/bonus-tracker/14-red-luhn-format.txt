@@ -1,0 +1,566 @@
+$ NO_COLOR=1 npx vitest run src/lib/tracker   # at RED (security review 2), 2026-12-15T06:51:48Z
+# Output saved verbatim except that 35 characters printed in received labels (invisible format,
+# line-separator and no-break-space characters, and full-width digits) are written as backslash-u escapes.
+# sha256 of the unescaped raw output: 6cd3180fd4a07b49c5e0e0c8e28946a57911a6fea8685c843c94900b354b83d6
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 C:/dev/cardwise-tracker
+
+ ❯ src/lib/tracker/tracker.test.ts (78 tests | 20 failed) 63ms
+   ❯ parseTrackerInput: label hardening (security review, #70) (39)
+     × rejects a card number written with dots 15ms
+     × rejects a card number written with slashes 2ms
+     × rejects a card number written with double spaces 2ms
+     × rejects a card number written with spaced dashes 1ms
+     × rejects a card number written with U+00A0 no-break spaces 2ms
+     × rejects a card number written with U+200D zero-width joiners 2ms
+     × rejects a card number written with U+200B zero-width spaces 1ms
+     × rejects a card number written with full-width digits 1ms
+     × still accepts ordinary numbers in a label ("2026-12-01-2027-03-01") 2ms
+     × still accepts ordinary numbers in a label ("1234567890123") 1ms
+     × rejects a label with an invisible format character (U+200B zero-width space) 1ms
+     × rejects a label with an invisible format character (U+200C zero-width non-joiner) 1ms
+     × rejects a label with an invisible format character (U+200E left-to-right mark) 1ms
+     × rejects a label with an invisible format character (U+200F right-to-left mark) 1ms
+     × rejects a label with an invisible format character (U+061C Arabic letter mark) 1ms
+     × rejects a label with an invisible format character (U+2060 word joiner) 1ms
+     × rejects a label with an invisible format character (U+FEFF byte order mark) 1ms
+     × rejects a label with an invisible format character (U+00AD soft hyphen) 1ms
+     × rejects a label with an invisible format character (U+2028 line separator) 1ms
+     × rejects a label with an invisible format character (U+2029 paragraph separator) 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with dots
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111.1111.1111.1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with slashes
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111/1111/1111/1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with double spaces
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111  1111  1111  1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with spaced dashes
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111 - 1111 - 1111 - 1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with U+00A0 no-break spaces
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111\u00A01111\u00A01111\u00A01111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with U+200D zero-width joiners
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111\u200D1111\u200D1111\u200D1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with U+200B zero-width spaces
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111\u200B1111\u200B1111\u200B1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a card number written with full-width digits
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "\uFF14\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11\uFF11",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:204:52
+    202|     { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+    203|   ])("rejects a card number written with $name", ({ label }) => {
+    204|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    205|   });
+    206|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > still accepts ordinary numbers in a label ("2026-12-01-2027-03-01")
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > still accepts ordinary numbers in a label ("1234567890123")
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/tracker/tracker.test.ts:214:55
+    212|     "1234567890123",
+    213|   ])("still accepts ordinary numbers in a label (%j)", (label) => {
+    214|     expect(parseTrackerInput({ ...VALID, label }).ok).toBe(true);
+       |                                                       ^
+    215|   });
+    216|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+200B zero-width space)
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u200Bb",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+200C zero-width non-joiner)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u200Cb",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+200E left-to-right mark)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u200Eb",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+200F right-to-left mark)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u200Fb",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+061C Arabic letter mark)
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u061Cb",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+2060 word joiner)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u2060b",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+FEFF byte order mark)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\uFEFFb",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+00AD soft hyphen)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u00ADb",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+2028 line separator)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u2028b",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an invisible format character (U+2029 paragraph separator)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u2029b",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:248:52
+    246|     { name: "U+2029 paragraph separator", label: "a\u2029b" },
+    247|   ])("rejects a label with an invisible format character ($name)", ({ …
+    248|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    249|   });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  20 failed | 65 passed (85)
+   Start at  22:51:47
+   Duration  1.21s (transform 44%, import 24%, tests 24%, worker 8%)
+

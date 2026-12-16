@@ -68,6 +68,47 @@ export type TrackerInput = {
 export type ParsedTrackerInput =
   { ok: true; value: TrackerInput } | { ok: false; error: TrackerInputError };
 
+/** C0/C1 control characters anywhere in the label (trim() only removes them at the ends). */
+const CONTROL_CHARS = /\p{Cc}/u;
+/**
+ * Invisible format characters (Cf: bidi controls and marks, zero-width spaces, BOM, soft hyphen)
+ * and the U+2028/2029 line separators. U+200D stays allowed for emoji sequences; emoji variation
+ * selectors (U+FE0E/F) are Mn, not Cf, so they pass too.
+ */
+const FORMAT_CHARS = /(?!\u200D)[\p{Cf}\u2028\u2029]/u;
+/** Letters end a digit sequence; anything else between digits counts as a separator. */
+const LETTERS = /\p{L}+/u;
+
+function passesLuhn(digits: string): boolean {
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let digit = Number(digits[digits.length - 1 - i]);
+    if (i % 2 === 1) digit = digit * 2 > 9 ? digit * 2 - 9 : digit * 2;
+    sum += digit;
+  }
+  return sum % 10 === 0;
+}
+
+/**
+ * True if the label holds something that looks like a card number (A04): any contiguous sequence
+ * of digit groups, with whatever separators between them, that joins to 13-19 digits passing the
+ * Luhn check. NFKC first turns full-width digits and no-break spaces into ASCII.
+ */
+function containsCardNumber(label: string): boolean {
+  for (const segment of label.normalize("NFKC").split(LETTERS)) {
+    const groups = segment.match(/\d+/g) ?? [];
+    for (let start = 0; start < groups.length; start++) {
+      let digits = "";
+      for (const group of groups.slice(start)) {
+        digits += group;
+        if (digits.length > 19) break;
+        if (digits.length >= 13 && passesLuhn(digits)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 /** Anything a form or query can deliver (string, string[], File, null, undefined); only strings pass. */
 type RawField = unknown;
 
@@ -90,6 +131,9 @@ export function parseTrackerInput(raw: RawTrackerInput): ParsedTrackerInput {
   if (typeof raw.label !== "string") return { ok: false, error: "INVALID_LABEL" };
   const label = raw.label.trim();
   if (label === "" || label.length > MAX_LABEL_LENGTH) return { ok: false, error: "INVALID_LABEL" };
+  if (CONTROL_CHARS.test(label) || FORMAT_CHARS.test(label) || containsCardNumber(label)) {
+    return { ok: false, error: "INVALID_LABEL" };
+  }
 
   const targetSpendCents = centsFrom(raw.targetSpend, toCents);
   if (targetSpendCents === null) return { ok: false, error: "INVALID_TARGET" };

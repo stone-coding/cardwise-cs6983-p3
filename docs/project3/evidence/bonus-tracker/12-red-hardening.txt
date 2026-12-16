@@ -1,0 +1,565 @@
+$ NO_COLOR=1 npx vitest run src/lib/tracker   # at RED, 2026-12-15T06:28:51Z
+# Output saved verbatim except that 7 characters printed in received values (6 control/bidi
+# characters in labels and one U+00E9 in a card id) are written as backslash-u escapes.
+# sha256 of the unescaped raw output: 4e3b104fb7a5d2a53caf0aa7653905de592d17894751720256c05cd1c7cf900b
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 C:/dev/cardwise-tracker
+
+ ❯ src/lib/tracker/repository.test.ts (7 tests | 6 failed) 34ms
+   ❯ createTracker: card id format check before any DB lookup (security review, #70) (7)
+     × rejects a card id with 65 characters as UNKNOWN_CARD without querying 19ms
+     × rejects a card id with upper case as UNKNOWN_CARD without querying 3ms
+     × rejects a card id with a space as UNKNOWN_CARD without querying 2ms
+     × rejects a card id with an underscore as UNKNOWN_CARD without querying 1ms
+     × rejects a card id with markup as UNKNOWN_CARD without querying 2ms
+     × rejects a card id with a non-ASCII letter as UNKNOWN_CARD without querying 1ms
+ ❯ src/lib/tracker/tracker.test.ts (55 tests | 12 failed) 65ms
+   ❯ parseTrackerInput: label hardening (security review, #70) (16)
+     × rejects a label containing a 13-19 digit run ("Visa 4111111111111111") 15ms
+     × rejects a label containing a 13-19 digit run ("4111 1111 1111 1111") 2ms
+     × rejects a label containing a 13-19 digit run ("4111-1111-1111-1111") 2ms
+     × rejects a label containing a 13-19 digit run ("Amex 378282246310005") 1ms
+     × rejects a label containing a 13-19 digit run ("1234567890123") 1ms
+     × rejects a label with a bidi control (U+202E right-to-left override) 1ms
+     × rejects a label with a bidi control (U+202A left-to-right embedding) 1ms
+     × rejects a label with a bidi control (U+2066 and U+2069 isolates) 1ms
+     × rejects a label with an interior control character (U+0000 NUL) 2ms
+     × rejects a label with an interior control character (U+000A line feed) 1ms
+     × rejects a label with an interior control character (U+0009 tab) 1ms
+     × rejects a label with an interior control character (U+007F delete) 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/tracker/repository.test.ts > createTracker: card id format check before any DB lookup (security review, #70) > rejects a card id with 65 characters as UNKNOWN_CARD without querying
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "select": Object {
+          "id": true,
+        },
+        "where": Object {
+          "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        },
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/tracker/repository.test.ts:38:28
+     36|       error: "UNKNOWN_CARD",
+     37|     });
+     38|     expect(findUnique).not.toHaveBeenCalled();
+       |                            ^
+     39|     expect(transaction).not.toHaveBeenCalled();
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+ FAIL  src/lib/tracker/repository.test.ts > createTracker: card id format check before any DB lookup (security review, #70) > rejects a card id with upper case as UNKNOWN_CARD without querying
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "select": Object {
+          "id": true,
+        },
+        "where": Object {
+          "id": "CW-TRAVEL-ELITE",
+        },
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/tracker/repository.test.ts:38:28
+     36|       error: "UNKNOWN_CARD",
+     37|     });
+     38|     expect(findUnique).not.toHaveBeenCalled();
+       |                            ^
+     39|     expect(transaction).not.toHaveBeenCalled();
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  src/lib/tracker/repository.test.ts > createTracker: card id format check before any DB lookup (security review, #70) > rejects a card id with a space as UNKNOWN_CARD without querying
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "select": Object {
+          "id": true,
+        },
+        "where": Object {
+          "id": "cw travel",
+        },
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/tracker/repository.test.ts:38:28
+     36|       error: "UNKNOWN_CARD",
+     37|     });
+     38|     expect(findUnique).not.toHaveBeenCalled();
+       |                            ^
+     39|     expect(transaction).not.toHaveBeenCalled();
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+ FAIL  src/lib/tracker/repository.test.ts > createTracker: card id format check before any DB lookup (security review, #70) > rejects a card id with an underscore as UNKNOWN_CARD without querying
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "select": Object {
+          "id": true,
+        },
+        "where": Object {
+          "id": "cw_travel",
+        },
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/tracker/repository.test.ts:38:28
+     36|       error: "UNKNOWN_CARD",
+     37|     });
+     38|     expect(findUnique).not.toHaveBeenCalled();
+       |                            ^
+     39|     expect(transaction).not.toHaveBeenCalled();
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/18]⎯
+
+ FAIL  src/lib/tracker/repository.test.ts > createTracker: card id format check before any DB lookup (security review, #70) > rejects a card id with markup as UNKNOWN_CARD without querying
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "select": Object {
+          "id": true,
+        },
+        "where": Object {
+          "id": "<script>",
+        },
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/tracker/repository.test.ts:38:28
+     36|       error: "UNKNOWN_CARD",
+     37|     });
+     38|     expect(findUnique).not.toHaveBeenCalled();
+       |                            ^
+     39|     expect(transaction).not.toHaveBeenCalled();
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/18]⎯
+
+ FAIL  src/lib/tracker/repository.test.ts > createTracker: card id format check before any DB lookup (security review, #70) > rejects a card id with a non-ASCII letter as UNKNOWN_CARD without querying
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "select": Object {
+          "id": true,
+        },
+        "where": Object {
+          "id": "cw-\u00E9",
+        },
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/tracker/repository.test.ts:38:28
+     36|       error: "UNKNOWN_CARD",
+     37|     });
+     38|     expect(findUnique).not.toHaveBeenCalled();
+       |                            ^
+     39|     expect(transaction).not.toHaveBeenCalled();
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label containing a 13-19 digit run ("Visa 4111111111111111")
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "Visa 4111111111111111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:186:52
+    184|     "1234567890123",
+    185|   ])("rejects a label containing a 13-19 digit run (%j)", (label) => {
+    186|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    187|   });
+    188|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label containing a 13-19 digit run ("4111 1111 1111 1111")
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111 1111 1111 1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:186:52
+    184|     "1234567890123",
+    185|   ])("rejects a label containing a 13-19 digit run (%j)", (label) => {
+    186|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    187|   });
+    188|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label containing a 13-19 digit run ("4111-1111-1111-1111")
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "4111-1111-1111-1111",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:186:52
+    184|     "1234567890123",
+    185|   ])("rejects a label containing a 13-19 digit run (%j)", (label) => {
+    186|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    187|   });
+    188|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label containing a 13-19 digit run ("Amex 378282246310005")
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "Amex 378282246310005",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:186:52
+    184|     "1234567890123",
+    185|   ])("rejects a label containing a 13-19 digit run (%j)", (label) => {
+    186|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    187|   });
+    188|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label containing a 13-19 digit run ("1234567890123")
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "1234567890123",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:186:52
+    184|     "1234567890123",
+    185|   ])("rejects a label containing a 13-19 digit run (%j)", (label) => {
+    186|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    187|   });
+    188|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with a bidi control (U+202E right-to-left override)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "evil\u202Etxt",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:202:52
+    200|     { name: "U+2066 and U+2069 isolates", label: "a\u2066b\u2069" },
+    201|   ])("rejects a label with a bidi control ($name)", ({ label }) => {
+    202|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    203|   });
+    204|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with a bidi control (U+202A left-to-right embedding)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u202Ab",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:202:52
+    200|     { name: "U+2066 and U+2069 isolates", label: "a\u2066b\u2069" },
+    201|   ])("rejects a label with a bidi control ($name)", ({ label }) => {
+    202|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    203|   });
+    204|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with a bidi control (U+2066 and U+2069 isolates)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u2066b\u2069",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:202:52
+    200|     { name: "U+2066 and U+2069 isolates", label: "a\u2066b\u2069" },
+    201|   ])("rejects a label with a bidi control ($name)", ({ label }) => {
+    202|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    203|   });
+    204|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an interior control character (U+0000 NUL)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "a\u0000b",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:211:52
+    209|     { name: "U+007F delete", label: "del\u007Fete" },
+    210|   ])("rejects a label with an interior control character ($name)", ({ …
+    211|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    212|   });
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an interior control character (U+000A line feed)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "line
++ break",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:211:52
+    209|     { name: "U+007F delete", label: "del\u007Fete" },
+    210|   ])("rejects a label with an interior control character ($name)", ({ …
+    211|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    212|   });
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an interior control character (U+0009 tab)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "tab	here",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:211:52
+    209|     { name: "U+007F delete", label: "del\u007Fete" },
+    210|   ])("rejects a label with an interior control character ($name)", ({ …
+    211|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    212|   });
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/18]⎯
+
+ FAIL  src/lib/tracker/tracker.test.ts > parseTrackerInput: label hardening (security review, #70) > rejects a label with an interior control character (U+007F delete)
+AssertionError: expected { ok: true, value: { …(4) } } to deeply equal { ok: false, error: 'INVALID_LABEL' }
+
+- Expected
++ Received
+
+  {
+-   "error": "INVALID_LABEL",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "deadline": "2027-03-01",
++     "label": "del\u007Fete",
++     "spentCents": 25050,
++     "targetSpendCents": 400000,
++   },
+  }
+
+ ❯ src/lib/tracker/tracker.test.ts:211:52
+    209|     { name: "U+007F delete", label: "del\u007Fete" },
+    210|   ])("rejects a label with an interior control character ($name)", ({ …
+    211|     expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false…
+       |                                                    ^
+    212|   });
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  18 failed | 44 passed (62)
+   Start at  22:28:51
+   Duration  829ms (tests 37%, import 30%, transform 23%, worker 10%)
+

@@ -33,5 +33,31 @@ The GREEN commit `fcd77ff` also widened the type annotation on the RED test's he
 
 Output after the fixes: `bonus-tracker/11-security-fixes.txt`.
 
+## Security review 2: input hardening
+Branch `feat/20-tracker-input-hardening` ports the security-review hardening from #70 (the parallel `/bonus` implementation) into `/tracker`. It closes items 3 and 6 of the first review above, which had been justified rather than fixed.
+
+| Cycle | RED | GREEN | REFACTOR | Output |
+|---|---|---|---|---|
+| 5. Port of #70: card-number-like labels, control and bidi characters, card id format before the DB lookup | `486987c` | `8851ce0` | skipped (14 lines, mirrors #70) | `bonus-tracker/12–13-*.txt` |
+| 6. Review 2 fixes: Luhn across any separator after NFKC, `\p{Cf}` and U+2028/2029, label message | `705fffd` | `705d01f` | skipped (no cleanup worth a commit) | `bonus-tracker/14–15-*.txt` |
+
+`2d1b7a6` merges `fix/integration-setup-windows` (spawn `npx` through a shell on Windows) so the integration suite runs locally. It is the same change #70 carries and is not part of the hardening.
+
+The RED logs (`12-…`, `14-…`) print the rejected labels. Their invisible characters are written as `\uXXXX` escapes, and each file's header records the count and the SHA-256 of the raw output. Every commit's staged diff passed a byte-level scan for literal control, format, bidi, zero-width, line-separator and no-break-space characters.
+
+- Raw report: [`bonus-tracker/security-review-2.md`](bonus-tracker/security-review-2.md). The `security-reviewer` sub-agent ran on 2026-12-14 against the diff at `8851ce0`. No High findings; one Medium (finding 1).
+
+| # | Severity | Finding | Resolution |
+|---|---|---|---|
+| 1 | Medium | Card-number check bypassed by other separators (`.`, `/`, double space, ` - `, NBSP, ZWJ, zero-width spaces) and full-width digits | **Fixed** in `705d01f`. The label is NFKC-normalised and split at letters. Any contiguous sequence of digit groups that joins to 13–19 digits and passes Luhn is rejected, whatever the separators. RED tests cover each bypass, plus a card number followed by an expiry date or an extra group. **Residual risk, accepted:** deliberate obfuscation can still get through, e.g. a card number glued to an extra digit with no separator, letters inserted between groups, or non-ASCII digit scripts that NFKC doesn't map. The rule targets accidental entry; no text filter stops a user determined to type their own card number into their own private label. |
+| 2 | Low | Other invisible format characters and U+2028/2029 allowed | **Fixed** in `705d01f`. All `\p{Cf}` except U+200D (needed for emoji sequences) and U+2028/2029 are rejected, replacing the narrower bidi list. Emoji variation selectors are `Mn`, not `Cf`, and stay valid (tested). U+200D is allowed anywhere, not only between emoji. A ZWJ between digits is still caught by the card-number check. |
+| 3 | Low | Label length and character rules not enforced by the DB | **Justified.** All writes go through `parseTrackerInput` in the server action, and React escapes output. A `CHECK` constraint needs a human-written migration, which is outside this time-boxed change. Rows created before this branch are not re-validated. |
+| 4 | Info | Misleading `INVALID_LABEL` message | **Fixed** in `705d01f`: "Enter a name of 1–60 characters, without card numbers or hidden characters." |
+| 5 | Info | Tracker card id pattern looser than the catalog's `KEBAB_ID` | **Justified.** The pattern only bounds input before the query; the catalog lookup stays the allowlist. Sharing one pattern can follow if the catalog validator is touched again. |
+| 6 | Info | Date ranges rejected as card numbers | **Fixed by Luhn** in `705d01f`. `2026-12-01-2027-03-01` is accepted (tested). A date range whose digits happen to pass Luhn is still rejected (about 1 in 5 generated date ranges, 1 in 10 for a single 13–19 digit run); the message tells the user why. |
+| 7 | Info | `shell: true` on Windows in the integration setup | **Justified.** Test-only code with fixed arguments; `DATABASE_URL` goes through `env` after `assertSafeTestDatabaseUrl`. Planting `npx.cmd` in the repo root already requires write access to the repo. The fix lives in its own branch, `fix/integration-setup-windows`. |
+
+Output after the fixes: `bonus-tracker/15-green-luhn-format.txt` (tracker 85/85, unit 644/644). Integration (103/103) was last run locally at `8851ce0`; cycle 6 changes no repository code, and CI runs the suite on the PR.
+
 ## Checks (local, 2026-12-13)
 `npm test`, `npm run test:integration`, `npm run typecheck`, `npm run lint` and `npm run build` all pass. `/tracker` builds as a dynamic route. The manual browser check and the CI run are still to be recorded on the PR.

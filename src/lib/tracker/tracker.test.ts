@@ -169,3 +169,91 @@ describe("parseTrackerInput: rejects invalid input (AC3, A03)", () => {
     });
   });
 });
+
+/**
+ * Security-review hardening ported from #70. Invisible characters are written only as \u
+ * escapes, and test titles name them instead of printing them.
+ */
+describe("parseTrackerInput: label hardening (security review, #70)", () => {
+  // A04: a free-text label must not become a place to store a card number. A card number is
+  // 13-19 digits passing the Luhn check, found in any contiguous sequence of digit groups.
+  it.each([
+    "Visa 4111111111111111",
+    "4111 1111 1111 1111",
+    "4111-1111-1111-1111",
+    "Amex 378282246310005",
+    "4222222222222",
+  ])("rejects a label containing a Luhn-valid card number (%j)", (label) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  // Security review 2 (finding 1): separators and digit forms that bypassed the first regex.
+  const pan = (separator: string) => ["4111", "1111", "1111", "1111"].join(separator);
+  it.each([
+    { name: "dots", label: pan(".") },
+    { name: "slashes", label: pan("/") },
+    { name: "double spaces", label: pan("  ") },
+    { name: "spaced dashes", label: pan(" - ") },
+    { name: "U+00A0 no-break spaces", label: pan("\u00A0") },
+    { name: "U+200D zero-width joiners", label: pan("\u200D") },
+    { name: "U+200B zero-width spaces", label: pan("\u200B") },
+    { name: "full-width digits", label: "\uFF14" + "\uFF11".repeat(15) },
+    { name: "an expiry date after it", label: `${pan(" ")} 12/27` },
+    { name: "an extra digit group after it", label: `${pan(" ")} 0` },
+  ])("rejects a card number written with $name", ({ label }) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  it.each([
+    "Spend 4000 by 2027-03-13",
+    "Bonus 2026 #2",
+    "123456789012",
+    "2026-12-01-2027-03-01",
+    "1234567890123",
+  ])("still accepts ordinary numbers in a label (%j)", (label) => {
+    expect(parseTrackerInput({ ...VALID, label }).ok).toBe(true);
+  });
+
+  // Bidi overrides and isolates can make a label render misleadingly.
+  it.each([
+    { name: "U+202E right-to-left override", label: "evil\u202Etxt" },
+    { name: "U+202A left-to-right embedding", label: "a\u202Ab" },
+    { name: "U+2066 and U+2069 isolates", label: "a\u2066b\u2069" },
+  ])("rejects a label with a bidi control ($name)", ({ label }) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  it.each([
+    { name: "U+0000 NUL", label: "a\u0000b" },
+    { name: "U+000A line feed", label: "line\u000Abreak" },
+    { name: "U+0009 tab", label: "tab\u0009here" },
+    { name: "U+007F delete", label: "del\u007Fete" },
+  ])("rejects a label with an interior control character ($name)", ({ label }) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  // Security review 2 (finding 2): other invisible format characters and line separators.
+  it.each([
+    { name: "U+200B zero-width space", label: "a\u200Bb" },
+    { name: "U+200C zero-width non-joiner", label: "a\u200Cb" },
+    { name: "U+200E left-to-right mark", label: "a\u200Eb" },
+    { name: "U+200F right-to-left mark", label: "a\u200Fb" },
+    { name: "U+061C Arabic letter mark", label: "a\u061Cb" },
+    { name: "U+2060 word joiner", label: "a\u2060b" },
+    { name: "U+FEFF byte order mark", label: "a\uFEFFb" },
+    { name: "U+00AD soft hyphen", label: "a\u00ADb" },
+    { name: "U+2028 line separator", label: "a\u2028b" },
+    { name: "U+2029 paragraph separator", label: "a\u2029b" },
+  ])("rejects a label with an invisible format character ($name)", ({ label }) => {
+    expect(parseTrackerInput({ ...VALID, label })).toEqual({ ok: false, error: "INVALID_LABEL" });
+  });
+
+  it("accepts an emoji sequence joined with U+200D zero-width joiners", () => {
+    const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+    expect(parseTrackerInput({ ...VALID, label: `Family ${family}` }).ok).toBe(true);
+  });
+
+  it("accepts an emoji with a U+FE0F variation selector", () => {
+    expect(parseTrackerInput({ ...VALID, label: "Travel \u2708\uFE0F bonus" }).ok).toBe(true);
+  });
+});
