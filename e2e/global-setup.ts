@@ -8,6 +8,10 @@ export default function globalSetup() {
   // prisma.config.ts prefers DATABASE_URL_UNPOOLED, so make sure an inherited one is never used.
   const env: NodeJS.ProcessEnv = { ...process.env, DATABASE_URL: E2E_DATABASE_URL };
   delete env.DATABASE_URL_UNPOOLED;
-  execFileSync("npx", ["prisma", "migrate", "deploy"], { stdio: "inherit", env });
-  execFileSync("npx", ["prisma", "db", "seed"], { stdio: "inherit", env });
+  // On Windows `npx` is npx.cmd, which spawns only through a shell (ENOENT otherwise), the same
+  // fix as the integration setup (#69). The arguments are fixed strings; macOS/Linux and CI are
+  // unchanged.
+  const shell = process.platform === "win32";
+  execFileSync("npx", ["prisma", "migrate", "deploy"], { stdio: "inherit", env, shell });
+  execFileSync("npx", ["prisma", "db", "seed"], { stdio: "inherit", env, shell });
 }

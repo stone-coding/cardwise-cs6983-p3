@@ -27,16 +27,19 @@ export const test = base.extend<Fixtures>({
     const userIds: string[] = [];
     await provide(async (context, role = "USER") => {
       const userId = `e2e-${randomUUID()}`;
+      // Prisma stores DateTime as `timestamp without time zone` holding UTC, so write UTC
+      // explicitly: a bare now() uses the server's TimeZone, and on a non-UTC local Postgres the
+      // session would already look expired to Auth.js.
       await db.query(
         `INSERT INTO "User" ("id", "email", "name", "role", "updatedAt")
-         VALUES ($1, $2, $3, $4::"Role", now())`,
+         VALUES ($1, $2, $3, $4::"Role", timezone('UTC', now()))`,
         [userId, `${userId}@test.invalid`, `E2E ${role}`, role],
       );
       userIds.push(userId);
       const sessionToken = randomBytes(32).toString("hex");
       await db.query(
         `INSERT INTO "Session" ("sessionToken", "userId", "expires", "updatedAt")
-         VALUES ($1, $2, now() + interval '1 hour', now())`,
+         VALUES ($1, $2, timezone('UTC', now()) + interval '1 hour', timezone('UTC', now()))`,
         [sessionToken, userId],
       );
       await context.addCookies([
